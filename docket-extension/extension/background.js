@@ -28,8 +28,9 @@ async function summary() {
   const meUser = user(userId);
   const jobs = jobsAll.filter((j) => cf(j, 'hiring_manager') === userId);
   const people = users.filter((u) => cf(u, 'demo_role')).map((u) => ({ id: u.id, name: u.name, title: u.job_title, role: cf(u, 'demo_role') }));
-  const { atsUrl } = await chrome.storage.local.get('atsUrl');
-  const base = { atsUrl: atsUrl || null, me: meUser && { id: meUser.id, name: meUser.name, title: meUser.job_title, role: cf(meUser, 'demo_role') }, people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [] };
+  const { atsUrl, flags, snoozes } = await chrome.storage.local.get(['atsUrl', 'flags', 'snoozes']);
+  const snoozed = snoozes || {};
+  const base = { atsUrl: atsUrl || null, flags: flags || {}, me: meUser && { id: meUser.id, name: meUser.name, title: meUser.job_title, role: cf(meUser, 'demo_role') }, people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [] };
   if (!jobs.length) return base;
 
   const apps = await api.list('/applications', { job_ids: jobs.map((j) => j.id), status: 'in_process' });
@@ -66,6 +67,7 @@ async function summary() {
       plus: best && pick(best.notes, 'Strengths'), plusBy: best && (user(best.interviewer_id) || {}).first_name,
       minus: worst && pick(worst.notes, 'Concerns'), minusBy: worst && (user(worst.interviewer_id) || {}).first_name,
       next: next ? { id: next.id, name: next.name } : null,
+      snoozed: (snoozed[a.id] || 0) > Date.now(), snoozedUntil: snoozed[a.id] || 0,
     };
   }).sort((x, y) => (y.needsDecision - x.needsDecision) || (y.days - x.days));
 
@@ -90,7 +92,7 @@ async function summary() {
 async function refreshBadge(s) {
   try {
     s = s || await summary();
-    const owed = s.decisions.filter((d) => d.needsDecision);
+    const owed = s.decisions.filter((d) => d.needsDecision && !d.snoozed);
     await chrome.action.setBadgeText({ text: owed.length ? String(owed.length) : '' });
     await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) ? '#B0402F' : '#B98A00' });
   } catch (e) {}
@@ -106,6 +108,20 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (async () => {
     try {
       if (msg.type === 'docket:summary') { const s = await summary(); refreshBadge(s); return reply({ ok: true, data: s }); }
+      if (msg.type === 'docket:set-flag') {
+        const { flags } = await chrome.storage.local.get('flags');
+        await chrome.storage.local.set({ flags: { ...(flags || {}), [msg.key]: msg.value } }); return reply({ ok: true });
+      }
+      if (msg.type === 'docket:snooze') {   // until: a timestamp, or 0 to show it again now
+        const { snoozes } = await chrome.storage.local.get('snoozes');
+        const next = { ...(snoozes || {}) }; if (msg.until) next[msg.appId] = msg.until; else delete next[msg.appId];
+        await chrome.storage.local.set({ snoozes: next }); broadcast(); return reply({ ok: true });
+      }
+      if (msg.type === 'docket:unreject') {
+        const api = self.HarvestClient(config(await me()));
+        await api.post(`/applications/${msg.appId}/unreject`, {});
+        broadcast(); return reply({ ok: true });
+      }
       if (msg.type === 'docket:ats-seen') { await chrome.storage.local.set({ atsUrl: msg.url }); return reply({ ok: true }); }
       if (msg.type === 'docket:set-user') { await chrome.storage.local.set({ userId: Number(msg.userId) }); broadcast(); return reply({ ok: true }); }
       if (msg.type === 'docket:move') {

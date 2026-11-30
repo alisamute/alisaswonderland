@@ -104,6 +104,14 @@
   .m p { margin: 2px 0 0; }
   .composer { margin: 0 18px 92px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--soft); }
 
+  /* first-visit pointer at the Docket launcher */
+  .coach { position: fixed; right: 92px; bottom: 34px; z-index: 30; background: var(--ink); color: var(--paper); font-size: 13.5px; padding: 9px 13px; border-radius: 8px;
+    box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); animation: nudge 1.6s ease-in-out infinite; }
+  .coach b { font: 700 14px var(--mono); }
+  .coach span { display: block; color: #d9d2c2; font-size: 12px; }
+  .coach::after { content: ""; position: absolute; right: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink); }
+  @keyframes nudge { 50% { transform: translateX(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .coach { animation: none; } }
   @media (max-width: 860px) {
     .mail { grid-template-columns: 1fr; } .mail nav { display: none; } .inbox { border-right: 0; max-height: 240px; }
     .chat { grid-template-columns: 1fr; } .chat nav { display: none; }
@@ -257,19 +265,40 @@
 </script>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js"></script>
-<script src="../extension/mock/data.js"></script>
-<script src="../extension/mock/harvest-mock.js"></script>
-<script src="../extension/mock/harvest-client.js"></script>
-<script>window.__docketCtx = 'bg';</script>
-<script src="../extension/background.js"></script>
+<script src="shim.js?v=0.3.0"></script>
+<script src="../extension/mock/data.js?v=0.3.0"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.3.0"></script>
+<script src="../extension/mock/harvest-client.js?v=0.3.0"></script>
+<script>
+  // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
+  if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
+  window.__docketCtx = 'bg';
+</script>
+<script src="../extension/background.js?v=0.3.0"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js"></script>
+<script src="../extension/content.js?v=0.3.0"></script>
 <script>
   /* ?embed hides the intro bar (for the case study), ?open opens the Docket window on load */
   const q = new URLSearchParams(location.search);
   if (q.has('embed')) document.querySelector('.intro').hidden = true;
   if (q.has('open')) setTimeout(() => chrome.tabs.sendMessage(1, { type: 'docket:toggle', quiet: true }), 900);
+
+  /* first visit: point at the launcher until it's been opened once */
+  const COACH = 'docket-try:coached';
+  let coached = false; try { coached = localStorage.getItem(COACH) === '1'; } catch (e) {}
+  if (!coached && !q.has('embed') && !q.has('open')) {
+    const tip = document.createElement('div');
+    tip.className = 'coach'; tip.setAttribute('role', 'note');
+    tip.innerHTML = 'Click <b>d.</b> to open Docket <span>or press Alt+Shift+D</span>';
+    document.body.append(tip);
+    // sit level with the launcher wherever it is (it moves up on Mail and Chat to clear their composers)
+    const place = () => { const l = document.getElementById('docket-host').shadowRoot.querySelector('.launcher').getBoundingClientRect();
+      tip.style.right = (innerWidth - l.left + 14) + 'px'; tip.style.top = (l.top + l.height / 2 - tip.offsetHeight / 2) + 'px'; tip.style.bottom = 'auto'; };
+    place(); const timer = setInterval(place, 300);
+    const done = () => { clearInterval(timer); tip.remove(); try { localStorage.setItem(COACH, '1'); } catch (e) {} };
+    document.getElementById('docket-host').addEventListener('click', done, { once: true });
+    document.addEventListener('keydown', (e) => { if (e.altKey && e.shiftKey && e.code === 'KeyD') done(); });
+  }
 </script>
 </body>
 </html>

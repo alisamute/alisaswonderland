@@ -22,7 +22,7 @@
   window.chrome = {
     runtime: {
       lastError: null,
-      getURL: (p) => new URL('../extension/' + p, location.href).href,
+      getURL: (p) => new URL('../extension/' + p + (p.endsWith('.css') ? '?v=0.3.0' : ''), location.href).href,
       onMessage: { addListener: (fn) => listeners[window.__docketCtx === 'bg' ? 'bg' : 'cs'].push(fn) },
       sendMessage: (msg, cb) => { const p = deliver(listeners.bg, msg, { tab: { id: 1 } }); if (cb) p.then(cb); return p; },
       onInstalled: ev(), onStartup: ev(),

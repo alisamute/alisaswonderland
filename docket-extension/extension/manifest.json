@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Docket",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Hiring decisions waiting on you, in the corner of Gmail, Google Calendar, Slack, Outlook and your ATS. Test mode with made-up data.",
   "permissions": [
     "storage"
@@ -58,5 +58,14 @@
         "https://www.alisaux.com/*"
       ]
     }
-  ]
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
+      },
+      "description": "Open Docket"
+    }
+  }
 }

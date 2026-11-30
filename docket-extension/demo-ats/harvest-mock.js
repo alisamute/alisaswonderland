@@ -251,11 +251,17 @@ self.HarvestMock = (() => {
     if (!to) return json(422, { message: 'Unprocessable Content', errors: ['to_stage_id is not a stage on this job.'] });
     if (to.id === app.job_interview_stage_id) return empty(204);
     const t = new Date().toISOString();
+    const curRow = db.application_stages.find((r) => r.application_id === id && r.current);
+    // remember where it came from, so moving straight back (an undo) restores it exactly
+    const back = app._prev && app._prev.stage === to.id ? app._prev : null;
+    const prev = { stage: app.job_interview_stage_id, needs: app.needs_decision, days: curRow ? curRow.days_in_stage : 0, entered: curRow ? curRow.entered_at : t };
     db.application_stages.filter((r) => r.application_id === id && r.current).forEach((r) => { r.current = false; r.exited_at = t; r.updated_at = t; });
     let row = db.application_stages.find((r) => r.application_id === id && r.job_interview_stage_id === to.id);
     if (!row) { row = { id: db._seq++, application_id: id, job_interview_stage_id: to.id, created_at: t }; db.application_stages.push(row); }
-    Object.assign(row, { entered_at: t, exited_at: null, days_in_stage: 0, current: true, updated_at: t });
-    Object.assign(app, { job_interview_stage_id: to.id, stage_id: row.id, stage_name: to.name, needs_decision: to.name === 'Hiring Manager Review', updated_at: t, last_activity_at: t });
+    Object.assign(row, back ? { entered_at: back.entered, exited_at: null, days_in_stage: back.days, current: true, updated_at: t }
+                            : { entered_at: t, exited_at: null, days_in_stage: 0, current: true, updated_at: t });
+    Object.assign(app, { job_interview_stage_id: to.id, stage_id: row.id, stage_name: to.name,
+      needs_decision: back ? back.needs : to.name === 'Hiring Manager Review', updated_at: t, last_activity_at: t, _prev: back ? null : prev });
     return empty(204);
   }
 
@@ -268,8 +274,20 @@ self.HarvestMock = (() => {
     if (!body || !db.rejection_reasons.some((r) => r.id === body.rejection_reason_id)) return json(422, { message: 'Unprocessable Content', errors: ['rejection_reason_id is required and must exist.'] });
     if (app.status === 'rejected') return json(422, { message: 'Unprocessable Content', errors: ['Application is already rejected.'] });
     const t = new Date().toISOString();
-    Object.assign(app, { status: 'rejected', rejected_at: t, rejection_reason_id: body.rejection_reason_id, needs_decision: false, updated_at: t, last_activity_at: t });
+    Object.assign(app, { status: 'rejected', rejected_at: t, rejection_reason_id: body.rejection_reason_id, _needsBefore: app.needs_decision, needs_decision: false, updated_at: t, last_activity_at: t });
     db.application_stages.filter((r) => r.application_id === id && r.current).forEach((r) => { r.current = false; r.updated_at = t; });
+    return empty(204);
+  }
+
+  // unreject: puts a rejected application back in process, on the stage it was on (the docs list this endpoint;
+  // the body wasn't read, so the mock accepts an empty one)
+  function unreject(db, id) {
+    const app = db.applications.find((a) => a.id === id);
+    if (!app) return json(404, { message: 'Not Found' });
+    if (app.status !== 'rejected') return json(422, { message: 'Unprocessable Content', errors: ['Application is not rejected.'] });
+    const t = new Date().toISOString();
+    Object.assign(app, { status: 'in_process', rejected_at: null, rejection_reason_id: null, needs_decision: app._needsBefore ?? app.stage_name === 'Hiring Manager Review', _needsBefore: undefined, updated_at: t, last_activity_at: t });
+    db.application_stages.filter((r) => r.application_id === id).forEach((r) => { r.current = r.job_interview_stage_id === app.job_interview_stage_id; });
     return empty(204);
   }
 
@@ -337,6 +355,7 @@ self.HarvestMock = (() => {
       let res;
       if (resource === 'applications' && action === 'move') res = move(db, Number(id), body, actor);
       else if (resource === 'applications' && action === 'reject') res = reject(db, Number(id), body);
+      else if (resource === 'applications' && action === 'unreject') res = unreject(db, Number(id));
       else if (resource === 'scorecards' && !id) res = createScorecard(db, body);
       else return json(404, { message: 'Not Found' });
       if (res.status < 300) await persist();
