@@ -121,8 +121,9 @@ self.HarvestMock = (() => {
         const st = stageOf(jid, iv.round) || stageOf(jid, 'Recruiter Screen');
         const id = 60000 + seq++;
         const when = iv.status === 'scheduled' ? -iv.inDays : iv.daysAgo;
+        const hr = 16 + (id % 6);   // spread interviews across the working day (UTC 16–21 is morning to mid-afternoon in the US)
         interviews.push({ id, application_id: aid, job_id: jid, job_interview_id: st.id * 10 + 2, organizer_id: userId[job.recruiter],
-          starts_at: iso(when, 17), ends_at: iso(when, 18), scheduled_at: iso(when + 3), availability_received_at: null,
+          starts_at: iso(when, hr), ends_at: iso(when, hr + 1), scheduled_at: iso(when + 3), availability_received_at: null,
           all_day_start_on: null, all_day_end_on: null, location: 'Video call', external_event_id: null, video_conferencing_url: null,
           status: iv.status === 'done' ? 'complete' : iv.status === 'due' ? 'awaiting_feedback' : 'scheduled',
           created_at: iso(when + 4), updated_at: iso(Math.max(when, 0)),

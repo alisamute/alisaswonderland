@@ -71,7 +71,7 @@
       href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap' }));
   }
   // sit above Gmail's compose windows and Slack's composer
-  const lift = () => el.style.setProperty('--lift', /Gmail|Outlook|Mail/.test(site()) ? '76px' : /Slack|Chat/.test(site()) ? '92px' : '0px');
+  const lift = () => el.style.setProperty('--lift', /Gmail|Outlook|Mail/.test(site()) ? '76px' : /Slack/.test(site()) ? '92px' : '0px');
   lift();
 
   const $ = (q) => root.querySelector(q);
@@ -96,10 +96,13 @@
       else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
     }
   });
-  // Alt+Shift+D anywhere on the page (the toolbar shortcut does the same in the installed extension)
+  // Alt+Shift+D (Option+Shift+D on a Mac) anywhere on the page; the toolbar shortcut does the same in the installed extension
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const KEYS = MAC ? '⌥ Option + Shift + D' : 'Alt + Shift + D';
   document.addEventListener('keydown', (e) => {
-    if (e.altKey && e.shiftKey && (e.code === 'KeyD' || e.key.toLowerCase() === 'd')) { e.preventDefault(); setOpen(!open); if (!open) launcher.focus(); }
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyD' || /^[dDÎ∂]$/.test(e.key))) { e.preventDefault(); setOpen(!open); if (!open) launcher.focus(); }
   }, true);
+  window.addEventListener('message', (e) => { if (e.source === window && e.data && e.data.source === 'docket-page' && e.data.type === 'open') setOpen(true); });
   chrome.runtime.onMessage.addListener((m) => {
     if (m.type === 'docket:toggle') setOpen(!open, !m.quiet);   // quiet: opened by the page itself, so don't move focus
     if (m.type === 'docket:changed') { load(); window.postMessage({ source: 'docket-ext', type: 'changed' }, location.origin); }
@@ -116,14 +119,15 @@
     const text = (document.body.innerText || '').toLowerCase();
     onPage = s.known.filter((k) => text.includes(k.name.toLowerCase()));
     $('.ping').hidden = !onPage.length;
-    launcher.title = onPage.length ? `Docket: ${onPage.map((k) => k.name).join(', ')} on this page` : 'Docket (Alt+Shift+D)';
+    launcher.title = onPage.length ? `Docket: ${onPage.map((k) => k.name).join(', ')} on this page` : `Docket (${KEYS})`;
   }
   const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed) : []);
+  const owedCards = () => (s ? s.scorecards : []);
   function badge() {
-    const n = waiting().length;
+    const n = waiting().length + owedCards().length;
     const c = $('.count'); c.hidden = !n; c.textContent = n;
-    c.classList.toggle('late', waiting().some((d) => d.days > d.goal));
-    if (lastCount !== null && n !== lastCount) live.textContent = `Docket: ${n} ${n === 1 ? 'decision' : 'decisions'} waiting on you.`;
+    c.classList.toggle('late', waiting().some((d) => d.days > d.goal) || owedCards().some((x) => x.days > x.goal));
+    if (lastCount !== null && n !== lastCount) live.textContent = `Docket: ${n} ${n === 1 ? 'thing' : 'things'} waiting on you.`;
     lastCount = n;
   }
 
@@ -151,11 +155,22 @@
       <p class="meta">Docket looks for candidate names on the page only on your computer. Nothing from the page is sent or stored.</p>
       <button type="button" class="go small" data-intro>Got it</button></section>`);
 
+    if (s.scorecards.length) parts.push(`<section><h3>${s.scorecards.length === 1 ? 'Your scorecard is' : `${s.scorecards.length} scorecards are`} due</h3>${s.scorecards.map((c, i) => `
+      <form class="card sc-form" data-sc="${i}">
+        <div class="r"><b class="nm">${esc(c.candidate)}</b>${onPageIds.has(c.appId) ? '<span class="here-tag">On this page</span>' : ''}</div>
+        <div class="meta">${esc(c.round)} · ${esc(c.job)} · waiting ${days(c.days)} ${tag(c.days, c.goal)}</div>
+        <fieldset class="rate"><legend>Your recommendation</legend>
+          ${[['strong_yes', 'Strong yes'], ['yes', 'Yes'], ['no', 'No'], ['strong_no', 'Strong no']].map(([v, l]) => `<label><input type="radio" name="rating-${i}" value="${v}" required> ${l}</label>`).join('')}
+        </fieldset>
+        <label class="fld">What went well<textarea name="strengths" rows="2" required placeholder="One or two specifics"></textarea></label>
+        <label class="fld">Main concern<textarea name="concerns" rows="2" required placeholder="What would you want the next interviewer to probe?"></textarea></label>
+        <div class="acts"><button type="submit" class="go">Submit scorecard</button><span class="meta timer" data-clock>about 2 minutes</span></div>
+      </form>`).join('')}</section>`);
     if (pageOnly.length) parts.push(`<section><h3>On this page</h3><ul class="here">${pageOnly.map((k) => `
       <li><span><b>${esc(k.name)}</b> <span class="meta">${esc(k.job)} · ${esc(k.stage)}</span></span>
         <span class="st">${esc(k.status)} · ${days(k.days)}</span></li>`).join('')}</ul></section>`);
 
-    if (!s.jobs.length) parts.push(`<p class="empty">${esc(s.me ? s.me.name : 'You')} isn't the hiring manager on an open job, so there are no decisions to show. Switch to Jordan Park or Dana Kim below.</p>`);
+    if (!s.jobs.length) { if (!s.scorecards.length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
     else {
       parts.push(`<section><h3>${owed.length ? `${owed.length} ${owed.length === 1 ? 'decision' : 'decisions'} waiting on you` : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
       if (s.chase.length) parts.push(`<section><h3>Holding things up</h3><ul class="chase">${s.chase.map((c, i) => `
@@ -197,6 +212,20 @@
     const intro = win.querySelector('[data-intro]');
     if (intro) intro.addEventListener('click', async () => { await ask({ type: 'docket:set-flag', key: 'seenIntro', value: true }).catch(() => {}); s.flags.seenIntro = true; draw(); });
 
+    win.querySelectorAll('form.sc-form').forEach((f) => {
+      const c = s.scorecards[Number(f.dataset.sc)], clock = f.querySelector('[data-clock]'); let t0 = 0, tick;
+      f.addEventListener('focusin', () => { if (t0) return; t0 = Date.now(); tick = setInterval(() => { const x = Math.round((Date.now() - t0) / 1000); clock.textContent = `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; }, 1000); });
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); clearInterval(tick);
+        const fd = new FormData(f), btn = f.querySelector('button[type="submit"]'), secs = t0 ? Math.round((Date.now() - t0) / 1000) : 0;
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          await ask({ type: 'docket:scorecard', appId: c.appId, kitId: c.kitId, interviewedAt: c.interviewedAt, rating: fd.get(`rating-${f.dataset.sc}`), strengths: String(fd.get('strengths')).trim(), concerns: String(fd.get('concerns')).trim() });
+          await load();
+          say(`Scorecard for ${c.candidate.split(' ')[0]} sent to Greenhouse${secs ? ` in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : ''}.`);
+        } catch (err) { btn.disabled = false; btn.textContent = 'Submit scorecard'; say(`Couldn't send: ${err.message}`); }
+      });
+    });
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
       act(b, { type: 'docket:move', appId, from, to }, `Moved to ${b.dataset.toName}.`, { type: 'docket:move', appId, from: to, to: from });

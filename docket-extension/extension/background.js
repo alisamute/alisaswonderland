@@ -27,10 +27,12 @@ async function summary() {
   const user = (id) => users.find((u) => u.id === id) || null;
   const meUser = user(userId);
   const jobs = jobsAll.filter((j) => cf(j, 'hiring_manager') === userId);
-  const people = users.filter((u) => cf(u, 'demo_role')).map((u) => ({ id: u.id, name: u.name, title: u.job_title, role: cf(u, 'demo_role') }));
+  const people = users.filter((u) => cf(u, 'demo_role')).map((u) => ({ id: u.id, name: u.name, first: u.first_name, title: u.job_title, role: cf(u, 'demo_role'), email: u.primary_email }));
   const { atsUrl, flags, snoozes } = await chrome.storage.local.get(['atsUrl', 'flags', 'snoozes']);
   const snoozed = snoozes || {};
-  const base = { atsUrl: atsUrl || null, flags: flags || {}, me: meUser && { id: meUser.id, name: meUser.name, title: meUser.job_title, role: cf(meUser, 'demo_role') }, people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [] };
+  const base = { atsUrl: atsUrl || null, flags: flags || {}, me: meUser && { id: meUser.id, name: meUser.name, first: meUser.first_name, title: meUser.job_title, role: cf(meUser, 'demo_role'), email: meUser.primary_email },
+    people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [], scorecards: [], calendar: [] };
+  await mine(api, by, base, userId, users, jobsAll);
   if (!jobs.length) return base;
 
   const apps = await api.list('/applications', { job_ids: jobs.map((j) => j.id), status: 'in_process' });
@@ -80,12 +82,53 @@ async function summary() {
   }).sort((x, y) => y.days - x.days);
 
   // everyone in your pipelines, so Docket can spot them on Gmail, Calendar, Slack…
-  base.known = apps.map((a) => {
+  base.known = base.known.concat(apps.map((a) => {
     const c = cand(a), owed = base.chase.find((x) => x.appId === a.id), dec = base.decisions.find((x) => x.appId === a.id);
     return { appId: a.id, name: `${c.first_name} ${c.last_name}`, job: job(a).name, stage: a.stage_name, days: days(a), goal: goal(a),
       status: dec && dec.needsDecision ? 'Waiting on you' : owed && owed.interviewer ? `Waiting on ${owed.interviewer.first}'s feedback` : `${a.stage_name}` };
-  });
+  })).filter((k, i, arr) => arr.findIndex((x) => x.appId === k.appId) === i);
+  // the hiring manager's calendar: every interview on their jobs
+  base.calendar = base.calendar.concat(await calendarFor(api, by, ivs, apps, cands, jobs, stages, users)).filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i);
   return base;
+}
+
+// what this person owes as an interviewer, and the interviews on their own calendar
+async function mine(api, by, base, userId, users, jobsAll) {
+  const rows = await api.list('/interviewers', { user_ids: [userId] });
+  if (!rows.length) return;
+  const ivs = await by('/interviews', 'ids', rows.map((r) => r.interview_id));
+  const apps = await by('/applications', 'ids', [...new Set(ivs.map((i) => i.application_id))]);
+  const [cands, cur, stages] = await Promise.all([
+    by('/candidates', 'ids', [...new Set(apps.map((a) => a.candidate_id))]),
+    by('/application_stages', 'application_ids', apps.map((a) => a.id), { current: true }),
+    api.list('/job_interview_stages', { job_ids: [...new Set(apps.map((a) => a.job_id))] }),
+  ]);
+  const jobOf = (a) => jobsAll.find((j) => j.id === a.job_id) || { name: 'Job' };
+  const candOf = (a) => cands.find((c) => c.id === a.candidate_id);
+  const days = (a) => (cur.find((x) => x.application_id === a.id) || {}).days_in_stage || 0;
+  base.scorecards = ivs.filter((i) => i.status === 'awaiting_feedback').map((i) => {
+    const a = apps.find((x) => x.id === i.application_id), c = candOf(a), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
+    return { appId: a.id, interviewId: i.id, candidate: `${c.first_name} ${c.last_name}`, job: jobOf(a).name, round: st ? st.name : 'Interview',
+      kitId: st ? st.id * 10 + 1 : null, interviewedAt: i.starts_at, days: days(a), goal: cf(jobOf(a), 'decision_goal_days') || 2 };
+  });
+  base.known = apps.filter((a) => a.status === 'in_process').map((a) => {
+    const c = candOf(a), owe = base.scorecards.find((x) => x.appId === a.id);
+    return { appId: a.id, name: `${c.first_name} ${c.last_name}`, job: jobOf(a).name, stage: a.stage_name, days: days(a), goal: 2,
+      status: owe ? 'Your scorecard is due' : a.stage_name };
+  });
+  base.calendar = await calendarFor(api, by, ivs, apps, cands, jobsAll, stages, users);
+}
+
+async function calendarFor(api, by, ivs, apps, cands, jobs, stages, users) {
+  if (!ivs.length) return [];
+  const people = await by('/interviewers', 'interview_ids', ivs.map((i) => i.id));
+  return ivs.filter((i) => i.starts_at).map((i) => {
+    const a = apps.find((x) => x.id === i.application_id); if (!a) return null;
+    const c = cands.find((x) => x.id === a.candidate_id), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
+    const who = people.filter((p) => p.interview_id === i.id).map((p) => (users.find((u) => u.id === p.user_id) || {}).name).filter(Boolean);
+    return { id: `iv-${i.id}`, appId: a.id, title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
+      job: (jobs.find((j) => j.id === a.job_id) || {}).name || '', start: i.starts_at, end: i.ends_at, status: i.status, people: who, location: i.location };
+  }).filter(Boolean);
 }
 
 // ---------- badge ----------
@@ -93,8 +136,9 @@ async function refreshBadge(s) {
   try {
     s = s || await summary();
     const owed = s.decisions.filter((d) => d.needsDecision && !d.snoozed);
-    await chrome.action.setBadgeText({ text: owed.length ? String(owed.length) : '' });
-    await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) ? '#B0402F' : '#B98A00' });
+    const n = owed.length + s.scorecards.length;
+    await chrome.action.setBadgeText({ text: n ? String(n) : '' });
+    await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) || s.scorecards.some((c) => c.days > c.goal) ? '#B0402F' : '#26251F' });
   } catch (e) {}
 }
 async function broadcast() {
@@ -116,6 +160,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const { snoozes } = await chrome.storage.local.get('snoozes');
         const next = { ...(snoozes || {}) }; if (msg.until) next[msg.appId] = msg.until; else delete next[msg.appId];
         await chrome.storage.local.set({ snoozes: next }); broadcast(); return reply({ ok: true });
+      }
+      if (msg.type === 'docket:scorecard') {
+        const userId = await me();
+        const api = self.HarvestClient(config(userId));
+        await api.post('/scorecards', { interview_kit_id: msg.kitId, interviewer_id: userId, submitter_id: userId, interviewed_at: msg.interviewedAt,
+          application_id: msg.appId, status: 'complete', candidate_rating: msg.rating, notes: `Strengths: ${msg.strengths}\nConcerns: ${msg.concerns}` });
+        broadcast(); return reply({ ok: true });
       }
       if (msg.type === 'docket:unreject') {
         const api = self.HarvestClient(config(await me()));

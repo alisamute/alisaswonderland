@@ -9,91 +9,107 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Try-it demo for the Docket extension. The mail, calendar and chat apps here are generic stand-ins
-     (not any real product) so the real Docket code has somewhere to live. Data is made up. */
-  /* Docket's palette, from the case study and prototype: paper, ink, manila tabs; yellow means "ready for you" only */
-  :root { --bg: #EAE4D6; --app: #FCFCFB; --paper: #F3EFE6; --ink: #26251F; --soft: #6F6C62; --line: #E1E0D9; --hover: #F3EFE6; --accent: #26251F; --sel: #EAE4D6;
+  /* Try-it demo for the Docket extension: a pretend mail app, calendar and team chat that actually work, shared
+     by everyone in the made-up company. Switch who you are and their mail, calendar and Docket change with you.
+     The apps are generic stand-ins, not any real product. Everything stays in this browser. */
+  :root { --bg: #EAE4D6; --app: #FCFCFB; --paper: #F3EFE6; --ink: #26251F; --soft: #6F6C62; --line: #E1E0D9; --hover: #F3EFE6; --sel: #EAE4D6;
     --manila: #E6D6A8; --manila-ink: #5E4B17; --note: #FFF7C2; --red: #B0402F; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
-    --demo: #26251F; --demo-ink: #F3EFE6; --coral: #eb6834;
     --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); display: grid; grid-template-rows: auto auto 1fr; }
-  button { font: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
 
-  /* what this page is */
-  .intro { background: var(--demo); color: var(--demo-ink); padding: 12px max(16px, 3vw); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
-  .intro b { font: 700 20px/1 var(--mono); letter-spacing: -.03em; }
-  .intro b i { font-style: normal; color: #D2563F; }
-  .intro b span { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #d9d2c2; margin-left: 10px; vertical-align: 3px; }
-  .intro p { margin: 0; color: #d9d2c2; font-size: 13.5px; max-width: 72ch; }
-  .intro .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-  .intro .acts a, .intro .acts button { color: var(--demo-ink); border: 1px solid rgba(243,239,230,.3); background: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .intro { grid-row: 1; background: var(--ink); color: var(--paper); padding: 12px max(16px, 3vw); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .intro > b { font: 700 20px/1 var(--mono); letter-spacing: -.03em; }
+  .intro > b i { font-style: normal; color: #D2563F; }
+  .intro > b span { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #d9d2c2; margin-left: 10px; vertical-align: 3px; }
+  .intro p { margin: 0; color: #d9d2c2; font-size: 13.5px; max-width: 70ch; }
+  .intro .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .intro .acts a, .intro .acts button { color: var(--paper); border: 1px solid rgba(243,239,230,.3); background: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; text-decoration: none; }
+  .kbd { font: 600 12px var(--mono); }
 
-  /* app switcher, like browser tabs */
-  .tabs { display: flex; gap: 4px; padding: 8px max(16px, 3vw) 0; background: var(--manila); overflow-x: auto; }
-  .tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 7px 7px 0 0; color: var(--manila-ink); font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; cursor: pointer; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+  .bar { grid-row: 2; display: flex; gap: 4px 12px; align-items: flex-end; flex-wrap: wrap; padding: 8px max(16px, 3vw) 0; background: var(--manila); }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; }
+  .tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 7px 7px 0 0; color: var(--manila-ink); font: 12.5px var(--mono); letter-spacing: .04em; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
   .tabs button[aria-selected="true"] { background: var(--app); color: var(--ink); font-weight: 600; }
   .tabs .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .tabs .unread { font: 600 10.5px var(--mono); background: var(--ink); color: var(--paper); border-radius: 8px; padding: 0 6px; }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-bottom: 6px; font-size: 13px; color: var(--manila-ink); }
+  .me select { border: 1px solid rgba(94,75,23,.35); border-radius: 6px; background: var(--paper); padding: 3px 6px; color: var(--ink); }
 
-  .intro { grid-row: 1; } .tabs { grid-row: 2; }
-  .view { grid-row: 3; background: var(--app); min-height: 0; overflow: auto; }
+  .view { grid-row: 3; background: var(--app); min-height: 0; overflow: auto; position: relative; }
   .hint { margin: 0; padding: 8px max(16px, 3vw); background: var(--note); color: var(--manila-ink); font-size: 13px; border-bottom: 1px solid #efe3a6; }
+  .empty { color: var(--soft); padding: 24px 28px; margin: 0; }
+  .btn { border: 1px solid var(--line); background: var(--app); border-radius: 6px; padding: 5px 12px; font-size: 13px; }
+  .btn.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
   /* mail */
-  .mail { display: grid; grid-template-columns: 200px minmax(240px, 340px) minmax(0, 1fr); min-height: 100%; }
+  .mail { display: grid; grid-template-columns: 190px minmax(240px, 340px) minmax(0, 1fr); min-height: 100%; }
   .mail nav { padding: 14px 10px; border-right: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
-  .mail nav span { padding: 6px 10px; border-radius: 6px; color: var(--soft); }
-  .mail nav span.on { background: var(--sel); color: var(--ink); font-weight: 600; }
-  .compose-btn { margin: 0 0 10px; border: 0; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 9px 12px; font-weight: 600; cursor: pointer; text-align: left; }
-  .inbox { border-right: 1px solid var(--line); overflow: auto; }
-  .inbox button { display: grid; gap: 2px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 14px; cursor: pointer; color: var(--ink); }
-  .inbox button:hover { background: var(--hover); }
-  .inbox button[aria-current="true"] { background: var(--sel); }
-  .inbox .from { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
-  .inbox .from small { color: var(--soft); font-weight: 400; }
-  .inbox .sub { font-size: 13px; }
-  .inbox .snip { font-size: 12.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail nav button.f { border: 0; background: none; text-align: left; padding: 6px 10px; border-radius: 6px; color: var(--soft); display: flex; justify-content: space-between; }
+  .mail nav button.f[aria-current="true"] { background: var(--sel); color: var(--ink); font-weight: 600; }
+  .compose-btn { margin: 0 0 10px; border: 0; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 9px 12px; font-weight: 600; text-align: left; }
+  .list { border-right: 1px solid var(--line); overflow: auto; }
+  .list button { display: grid; gap: 2px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 14px; color: var(--ink); }
+  .list button:hover { background: var(--hover); }
+  .list button[aria-current="true"] { background: var(--sel); }
+  .list button.unread .from, .list button.unread .sub { font-weight: 700; }
+  .list .from { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .list .from small { color: var(--soft); font-weight: 400; }
+  .list .sub { font-size: 13px; }
+  .list .snip { font-size: 12.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reader { padding: 20px 28px; max-width: 760px; }
   .reader h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
-  .reader .meta { color: var(--soft); font-size: 13px; margin-bottom: 16px; }
-  .reader p { margin: 0 0 12px; }
+  .reader .meta { color: var(--soft); font-size: 13px; margin-bottom: 14px; }
+  .reader .tools { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .reader p { margin: 0 0 12px; white-space: pre-wrap; }
 
-  /* compose window opened by Docket's "Remind" */
-  .compose { position: fixed; right: 100px; bottom: 0; width: min(460px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 10px 10px 0 0;
+  .compose { position: fixed; right: 100px; bottom: 0; width: min(480px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 10px 10px 0 0;
     box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); display: grid; grid-template-rows: auto auto auto 1fr auto; z-index: 10; }
   .compose header { background: var(--ink); color: var(--paper); padding: 8px 12px; border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; font-size: 13.5px; }
-  .compose header button { border: 0; background: none; color: #fff; cursor: pointer; }
+  .compose header button { border: 0; background: none; color: var(--paper); }
   .compose label { display: grid; grid-template-columns: 60px 1fr; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 12px; font-size: 13px; color: var(--soft); }
-  .compose input, .compose textarea { border: 0; font: inherit; color: var(--ink); width: 100%; }
-  .compose textarea { min-height: 120px; padding: 10px 12px; resize: vertical; }
-  .compose .bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); }
-  .compose .send { background: var(--ink); color: var(--paper); border: 0; border-radius: 6px; padding: 6px 18px; font-weight: 600; cursor: pointer; }
+  .compose input, .compose textarea { border: 0; width: 100%; background: none; color: var(--ink); }
+  .compose input:focus, .compose textarea:focus { outline: none; }
+  .compose textarea { min-height: 140px; padding: 10px 12px; resize: vertical; }
+  .compose .cbar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); }
   .compose small { color: var(--soft); }
+  .compose .err { color: var(--red); }
 
   /* calendar */
-  .cal { padding: 16px max(16px, 2vw); display: grid; gap: 10px; min-width: 760px; }
-  .cal-head { display: flex; justify-content: space-between; align-items: baseline; }
-  .cal-head h2 { margin: 0; font: 600 18px var(--mono); }
-  .week { display: grid; grid-template-columns: 56px repeat(5, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .cal { padding: 16px max(16px, 2vw); display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+  .cal-main { display: grid; gap: 10px; min-width: 620px; }
+  .cal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cal-head h2 { margin: 0 8px 0 0; font: 600 18px var(--mono); }
+  .week { display: grid; grid-template-columns: 52px repeat(5, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--app); }
   .week .dh { background: var(--paper); padding: 8px; font-weight: 600; border-left: 1px solid var(--line); font-size: 13px; }
   .week .dh.today { color: var(--red); }
-  .week .hr { font-size: 11.5px; color: var(--soft); padding: 2px 6px; height: 52px; border-top: 1px solid var(--line); }
-  .week .cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); height: 52px; position: relative; }
-  .ev { position: absolute; left: 4px; right: 4px; top: 4px; border-radius: 4px; padding: 4px 7px; font-size: 12px; line-height: 1.3; background: #E3EDFA; border-left: 3px solid var(--s1); overflow: hidden; }
-  .ev.green { background: #DDF3E8; border-left-color: var(--s3); }
-  .ev.amber { background: #F2E9CF; border-left-color: var(--manila-ink); }
-  .ev.new { background: #FBE6DC; border-left-color: var(--s2); box-shadow: 0 0 0 2px #F5C7B1; }
-  .ev b { display: block; }
+  .week .hr { font-size: 11.5px; color: var(--soft); padding: 2px 6px; height: 50px; border-top: 1px solid var(--line); }
+  .week .cell { border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); height: 50px; position: relative; background: none; padding: 0; text-align: left; }
+  .week .cell:hover { background: var(--hover); }
+  .ev { position: absolute; left: 3px; right: 3px; top: 3px; border-radius: 4px; padding: 3px 6px; font-size: 11.5px; line-height: 1.25; background: #E3EDFA; border: 0; border-left: 3px solid var(--s1); overflow: hidden; text-align: left; z-index: 1; }
+  .ev.done { background: #EDEBE4; border-left-color: #A9A497; color: var(--soft); }
+  .ev.due { background: #FBE6DC; border-left-color: var(--s2); }
+  .ev.mine { background: #DDF3E8; border-left-color: var(--s3); }
+  .ev.sel { box-shadow: 0 0 0 2px var(--ink); }
+  .ev b { display: block; font-weight: 600; }
+  .side { border: 1px solid var(--line); border-radius: 8px; background: var(--app); padding: 14px; display: grid; gap: 8px; position: sticky; top: 16px; }
+  .side h3 { margin: 0; font-size: 15px; }
+  .side .meta { color: var(--soft); font-size: 13px; }
+  .side label { display: grid; gap: 3px; font-size: 12.5px; color: var(--soft); }
+  .side input, .side select { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; color: var(--ink); }
+  .side .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
   /* chat */
   .chat { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100%; }
   .chat nav { background: var(--ink); color: #d9d2c2; padding: 14px 10px; display: grid; gap: 2px; align-content: start; }
   .chat nav b { color: var(--paper); padding: 0 8px 10px; }
-  .chat nav span { padding: 4px 8px; border-radius: 5px; }
-  .chat nav span.on { background: rgba(243,239,230,.16); color: var(--paper); }
+  .chat nav button { border: 0; background: none; color: inherit; text-align: left; padding: 4px 8px; border-radius: 5px; }
+  .chat nav button[aria-current="true"] { background: rgba(243,239,230,.16); color: var(--paper); }
   .chat nav small { padding: 12px 8px 2px; opacity: .7; }
   .thread { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; }
   .thread header { padding: 12px 18px; border-bottom: 1px solid var(--line); font-weight: 700; }
@@ -101,123 +117,163 @@
   .m { display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
   .m .av { width: 34px; height: 34px; border-radius: 6px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
   .m b { margin-right: 6px; } .m small { color: var(--soft); }
-  .m p { margin: 2px 0 0; }
-  .composer { margin: 0 18px 92px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--soft); }
+  .m p { margin: 2px 0 0; white-space: pre-wrap; }
+  .composer { margin: 0 96px 24px 18px; display: flex; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
+  .composer input { flex: 1; border: 0; padding: 4px 6px; background: none; }
+  .composer input:focus { outline: none; }
+
+  .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; font-size: 13px; z-index: 40; max-width: calc(100vw - 32px); }
 
   /* first-visit pointer at the Docket launcher */
-  .coach { position: fixed; right: 92px; bottom: 34px; z-index: 30; background: var(--ink); color: var(--paper); font-size: 13.5px; padding: 9px 13px; border-radius: 8px;
+  .coach { position: fixed; z-index: 30; border: 0; text-align: left; background: var(--ink); color: var(--paper); font-size: 13.5px; padding: 9px 13px; border-radius: 8px;
     box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); animation: nudge 1.6s ease-in-out infinite; }
   .coach b { font: 700 14px var(--mono); }
   .coach span { display: block; color: #d9d2c2; font-size: 12px; }
   .coach::after { content: ""; position: absolute; right: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink); }
   @keyframes nudge { 50% { transform: translateX(-4px); } }
   @media (prefers-reduced-motion: reduce) { .coach { animation: none; } }
+  @media (max-width: 980px) { .cal { grid-template-columns: 1fr; } .side { position: static; } }
   @media (max-width: 860px) {
-    .mail { grid-template-columns: 1fr; } .mail nav { display: none; } .inbox { border-right: 0; max-height: 240px; }
-    .chat { grid-template-columns: 1fr; } .chat nav { display: none; }
+    .mail { grid-template-columns: 1fr; } .mail nav { grid-template-columns: repeat(5, auto); overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .list { border-right: 0; max-height: 260px; }
+    .chat { grid-template-columns: 1fr; } .chat nav { display: flex; flex-wrap: wrap; } .cal-main { min-width: 0; overflow-x: auto; } .week { min-width: 620px; }
   }
 </style>
 </head>
 <body>
 <div class="intro" role="note">
   <b>docket<i>.</i><span>Try it</span></b>
-  <p>This simulates the Docket browser extension. The mail, calendar and chat apps are pretend, and so is everyone in them. Click the <b style="font-family:'IBM Plex Mono',monospace;font-weight:700">d.</b> in the bottom-right corner.</p>
+  <p>A working pretend workplace: mail, calendar and chat for a made-up company. Click the <b class="kbd">d.</b> in the corner to open Docket, or press <span class="kbd" id="keys">Alt + Shift + D</span>. Switch who you are on the right to see the other side.</p>
   <div class="acts"><button type="button" id="reset">Reset demo</button><a href="../demo-ats/" target="_blank" rel="noopener">Open the demo ATS</a></div>
 </div>
 
-<div class="tabs" role="tablist" aria-label="Pretend apps">
-  <button type="button" role="tab" id="t-mail" aria-controls="v-mail" aria-selected="true" style="--c:var(--s1)"><span class="dot"></span>Mail</button>
-  <button type="button" role="tab" id="t-cal" aria-controls="v-cal" aria-selected="false" style="--c:var(--s3)"><span class="dot"></span>Calendar</button>
-  <button type="button" role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" style="--c:var(--s2)"><span class="dot"></span>Chat</button>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Pretend apps">
+    <button type="button" role="tab" id="t-mail" aria-controls="v-mail" aria-selected="true" style="--c:var(--s1)"><span class="dot"></span>Mail <span class="unread" id="unread" hidden></span></button>
+    <button type="button" role="tab" id="t-cal" aria-controls="v-cal" aria-selected="false" style="--c:var(--s3)"><span class="dot"></span>Calendar</button>
+    <button type="button" role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" style="--c:var(--s2)"><span class="dot"></span>Chat</button>
+  </div>
+  <label class="me">Signed in as <select id="me" aria-label="Who you are in the demo"></select></label>
 </div>
 
-<!-- MAIL -->
 <section class="view" id="v-mail" role="tabpanel" aria-labelledby="t-mail">
-  <p class="hint">You're Jordan Park, a design director hiring a Senior Product Designer. Open an email: Docket notices which candidates it mentions.</p>
+  <p class="hint" id="mail-hint"></p>
   <div class="mail">
-    <nav aria-label="Folders"><button class="compose-btn" type="button" id="compose-new">Compose</button><span class="on">Inbox</span><span>Starred</span><span>Sent</span><span>Drafts</span></nav>
-    <div class="inbox" id="inbox"></div>
+    <nav aria-label="Folders"><button class="compose-btn" type="button" id="compose-new">Compose</button><div id="folders"></div></nav>
+    <div class="list" id="list"></div>
     <article class="reader" id="reader"></article>
   </div>
-  <div class="compose" id="compose" hidden role="dialog" aria-label="New message">
-    <header><span>New message</span><button type="button" id="compose-close" aria-label="Close">×</button></header>
-    <label>To <input id="c-to"></label>
-    <label>Subject <input id="c-su"></label>
-    <textarea id="c-body" aria-label="Message"></textarea>
-    <div class="bar"><button type="button" class="send" id="c-send">Send</button><small id="c-note">Drafted by Docket. You decide whether to send it.</small></div>
+</section>
+
+<section class="view" id="v-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
+  <p class="hint">Interviews come straight from the ATS. Click one for details, or click an empty slot to add your own event.</p>
+  <div class="cal">
+    <div class="cal-main">
+      <div class="cal-head"><h2 id="cal-title">This week</h2><button class="btn" type="button" id="prev" aria-label="Previous week">←</button><button class="btn" type="button" id="today">Today</button><button class="btn" type="button" id="next" aria-label="Next week">→</button></div>
+      <div class="week" id="week"></div>
+    </div>
+    <aside class="side" id="side" aria-live="polite"></aside>
   </div>
 </section>
 
-<!-- CALENDAR -->
-<section class="view" id="v-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
-  <p class="hint">Interviews on your calendar mention candidates too. Try "Block 15 min to decide" in Docket.</p>
-  <div class="cal"><div class="cal-head"><h2 id="cal-title">This week</h2><span class="meta" style="color:var(--soft)">Halden Group · Jordan Park</span></div>
-    <div class="week" id="week"></div></div>
-</section>
-
-<!-- CHAT -->
 <section class="view" id="v-chat" role="tabpanel" aria-labelledby="t-chat" hidden>
   <div class="chat">
-    <nav aria-label="Channels"><b>Halden Group</b><small>Channels</small><span># design</span><span class="on"># hiring-senior-pd</span><span># general</span><small>Direct messages</small><span>Sam Ortiz</span><span>Rae Lindqvist</span></nav>
-    <div class="thread"><header># hiring-senior-pd</header>
-      <div class="msgs">
-        <div class="m" style="--c:var(--s2)"><span class="av">SO</span><div><b>Sam Ortiz</b><small>9:12 AM</small><p>Morning! References for Leo Brandt are in progress, should be back by Thursday.</p></div></div>
-        <div class="m" style="--c:var(--s3)"><span class="av">RL</span><div><b>Rae Lindqvist</b><small>9:40 AM</small><p>Sorry, I'm behind on scorecards this week. Will get to Hannah Okafor today.</p></div></div>
-        <div class="m" style="--c:var(--s1)"><span class="av">MW</span><div><b>Marcus Webb</b><small>10:05 AM</small><p>Team panel with Maya Chen is set for Thursday. Anything specific you want us to dig into?</p></div></div>
-      </div>
-      <div class="composer">Message #hiring-senior-pd</div>
-    </div>
+    <nav aria-label="Channels" id="channels"></nav>
+    <div class="thread"><header id="ch-title"></header><div class="msgs" id="msgs"></div>
+      <form class="composer" id="composer"><input id="chat-input" autocomplete="off" aria-label="Message"><button class="btn dark" type="submit">Send</button></form></div>
   </div>
 </section>
 
+<div class="compose" id="compose" hidden role="dialog" aria-label="New message">
+  <header><span id="c-title">New message</span><button type="button" id="compose-close" aria-label="Close and save draft">×</button></header>
+  <label>To <input id="c-to" list="people-emails" autocomplete="off"></label>
+  <label>Subject <input id="c-su"></label>
+  <textarea id="c-body" aria-label="Message"></textarea>
+  <div class="cbar"><button type="button" class="btn dark" id="c-send">Send</button><button type="button" class="btn" id="c-discard">Discard</button><small id="c-note"></small></div>
+</div>
+<datalist id="people-emails"></datalist>
+
+<!-- the real Docket extension code, running on this page -->
+<script src="shim.js?v=0.4.0"></script>
 <script>
-  /* ---------- pretend apps ---------- */
-  const EMAILS = [
-    { from: 'Sam Ortiz', when: '8:02 AM', subject: 'Senior PD loop: where things stand', body: [
-      'Hi Jordan,', 'Quick update on the Senior Product Designer loop. Priya Nair finished her team panel and the panel was really positive. She is ready for your call.',
-      'Hannah Okafor did her design exercise on Tuesday. We are still waiting on Rae\'s scorecard before we can move her.', 'Thanks, Sam'] },
-    { from: 'Rae Lindqvist', when: 'Yesterday', subject: 'Notes from Maya\'s design exercise', body: [
-      'Jordan, I submitted my scorecard for Maya Chen. She asked about the permissions model before drawing anything, which was great to see.', 'She ran short on time for edge cases, so the team panel might want to probe that.', 'Rae'] },
-    { from: 'Tess Moreau', when: 'Mon', subject: 'Offsite logistics', body: ['Hi all, the offsite agenda is attached. Lunch is at noon on Friday.', 'Tess'] },
-    { from: 'Calendar', when: 'Mon', subject: 'Invitation: Team panel · Maya Chen', body: ['Thursday 11:00–12:00 · Video call', 'Panel: Marcus Webb, Rae Lindqvist'] },
-  ];
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const inbox = document.getElementById('inbox'), reader = document.getElementById('reader');
-  function openMail(i) {
-    const e = EMAILS[i];
-    inbox.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-    reader.innerHTML = `<h2>${esc(e.subject)}</h2><div class="meta">${esc(e.from)} · to Jordan Park · ${esc(e.when)}</div>${e.body.map((p) => `<p>${esc(p)}</p>`).join('')}`;
-  }
-  inbox.innerHTML = EMAILS.map((e, i) => `<button type="button"><span class="from">${esc(e.from)}<small>${esc(e.when)}</small></span><span class="sub">${esc(e.subject)}</span><span class="snip">${esc(e.body[1] || e.body[0])}</span></button>`).join('');
-  inbox.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => openMail(i)));
-  openMail(0);
+  // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
+  if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
+  window.__docketCtx = 'bg';
+</script>
+<script src="../extension/mock/data.js?v=0.4.0"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.4.0"></script>
+<script src="../extension/mock/harvest-client.js?v=0.4.0"></script>
+<script src="../extension/background.js?v=0.4.0"></script>
+<script>window.__docketCtx = 'cs';</script>
+<script src="../extension/content.js?v=0.4.0"></script>
 
-  // calendar: this week, Mon–Fri, 9:00–16:00
-  const week = document.getElementById('week');
-  const monday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
-  const DAYS = [...Array(5)].map((_, i) => new Date(monday.getTime() + i * 86400000));
-  const EVENTS = [
-    { day: 1, hour: 10, title: '1:1 with Sam', cls: '' },
-    { day: 2, hour: 14, title: 'Design exercise review · Hannah Okafor', cls: 'green' },
-    { day: 3, hour: 11, title: 'Team panel · Maya Chen', cls: 'amber' },
-    { day: 4, hour: 9, title: 'Design crit', cls: '' },
-  ];
-  let added = [];
-  function drawWeek() {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    let h = '<div></div>' + DAYS.map((d) => `<div class="dh ${d.getTime() === today.getTime() ? 'today' : ''}">${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</div>`).join('');
-    for (let hr = 9; hr <= 16; hr++) {
-      h += `<div class="hr">${hr}:00</div>`;
-      for (let d = 0; d < 5; d++) {
-        const ev = [...EVENTS, ...added].find((e) => e.day === d && e.hour === hr);
-        h += `<div class="cell">${ev ? `<div class="ev ${ev.cls}"><b>${esc(ev.title)}</b>${ev.note ? esc(ev.note) : ''}</div>` : ''}</div>`;
-      }
-    }
-    week.innerHTML = h;
-  }
-  drawWeek();
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('embed')) document.querySelector('.intro').hidden = true;
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  document.getElementById('keys').textContent = MAC ? '⌥ Option + Shift + D' : 'Alt + Shift + D';
 
-  // app tabs
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ask = (msg) => new Promise((ok, no) => chrome.runtime.sendMessage(msg, (r) => (r && r.ok ? ok(r.data) : no(new Error((r && r.error) || 'No answer')))));
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const DAY = 86400000, now = Date.now();
+  const flash = (t) => { const n = document.createElement('div'); n.className = 'flash'; n.setAttribute('role', 'status'); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 3200); };
+  const fmt = (t) => { const d = new Date(t), diff = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY);
+    return diff === 0 ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : diff === 1 ? 'Yesterday' : diff < 7 ? d.toLocaleDateString(undefined, { weekday: 'short' }) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+  const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  const COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#8a5cd6', '#c2569b', '#3b8c8c', '#b07a2a', '#5c6b74'];
+  const colorOf = (email) => COLORS[[...String(email)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+  let S = null, me = null, people = [];
+  const person = (email) => people.find((p) => p.email === String(email).trim().toLowerCase());
+  const nameOf = (email) => (person(email) || { name: email }).name;
+
+  /* ---------- seed: everyone's mail and chat, once ---------- */
+  const MAIL = 'docket-try:mail', CAL = 'docket-try:cal', CHAT = 'docket-try:chat';
+  function seed() {
+    if (load(MAIL, null)) return;
+    const e = (first, last) => `${first}.${last}@halden.example`;
+    const J = e('jordan', 'park'), R = e('rae', 'lindqvist'), S1 = e('sam', 'ortiz'), M = e('marcus', 'webb'), D = e('dana', 'kim'), T = e('tess', 'moreau'), K = e('ken', 'ito'), O = e('omar', 'haddad');
+    let id = 1; const mk = (from, to, subject, body, hoursAgo) => ({ id: id++, from, to: [to], subject, body, at: now - hoursAgo * 3600000, readBy: [], starredBy: [], trashedBy: [] });
+    save(MAIL, [
+      mk(S1, J, 'Senior PD loop: where things stand', 'Hi Jordan,\n\nQuick update on the Senior Product Designer loop. Priya Nair finished her team panel and the panel was really positive. She is ready for your call.\n\nHannah Okafor did her design exercise on Tuesday. We are still waiting on Rae\'s scorecard before we can move her.\n\nThanks, Sam', 2),
+      mk(R, J, 'Notes from Maya\'s design exercise', 'Jordan, I submitted my scorecard for Maya Chen. She asked about the permissions model before drawing anything, which was great to see.\n\nShe ran short on time for edge cases, so the team panel might want to probe that.\n\nRae', 20),
+      mk(T, J, 'Offsite logistics', 'Hi all, the offsite agenda is attached. Lunch is at noon on Friday.\n\nTess', 50),
+      mk(S1, R, 'Interview kit: Hannah Okafor, design exercise', 'Hi Rae,\n\nThanks for running Hannah Okafor\'s design exercise. The kit is in the ATS. Could you get your scorecard in this week? Jordan is waiting on it to move her forward.\n\nSam', 70),
+      mk(M, R, 'Panel prep: Maya Chen on Thursday', 'Rae, you and I are on Maya Chen\'s team panel. Want to split the questions? I\'ll take collaboration, you take craft.\n\nMarcus', 26),
+      mk(T, D, 'Staff Frontend loop: two finalists waiting on you', 'Hi Dana,\n\nNoah Fischer and Sofia Marquez have both finished their loops. Noah has been waiting four days now, so a quick call would help.\n\nTess', 30),
+      mk(J, S1, 'Re: Hannah\'s feedback', 'Sam, can you nudge Rae on Hannah Okafor\'s scorecard? I don\'t want to lose her.\n\nJordan', 10),
+      mk(K, T, 'Arjun Mehta coding round', 'Tess, I\'ll have my scorecard for Arjun Mehta in by end of day.\n\nKen', 5),
+      ...[M, K, O].map((to) => mk('hello@halden.example', to, 'Welcome to the demo', 'This inbox belongs to a made-up person at a made-up company. Try sending someone a message, then switch to them to see it arrive.', 80)),
+    ]);
+    save(CHAT, {
+      '#hiring-senior-pd': [
+        { from: S1, text: 'Morning! References for Leo Brandt are in progress, should be back by Thursday.', at: now - 5 * 3600000 },
+        { from: R, text: 'Sorry, I\'m behind on scorecards this week. Will get to Hannah Okafor today.', at: now - 4.5 * 3600000 },
+        { from: M, text: 'Team panel with Maya Chen is set for Thursday. Anything specific you want us to dig into?', at: now - 4 * 3600000 }],
+      '#design': [{ from: R, text: 'Crit moved to 2pm today.', at: now - 26 * 3600000 }],
+      '#general': [{ from: T, text: 'Reminder: offsite lunch Friday at noon.', at: now - 48 * 3600000 }],
+    });
+  }
+
+  /* ---------- who you are ---------- */
+  async function refresh() {
+    S = await ask({ type: 'docket:summary' });
+    // a new person always lands on their own inbox
+    if (me && S.me && me.id !== S.me.id) { folder = 'inbox'; mailSel = null; calSel = null; compose.hidden = true; }
+    me = S.me; people = S.people;
+    const sel = $('#me');
+    sel.innerHTML = people.map((p) => `<option value="${p.id}"${me && p.id === me.id ? ' selected' : ''}>${esc(p.name)} · ${esc({ 'hiring-manager': 'Hiring manager', recruiter: 'Recruiter', interviewer: 'Interviewer' }[p.role])}</option>`).join('');
+    $('#people-emails').innerHTML = people.map((p) => `<option value="${esc(p.email)}">${esc(p.name)}</option>`).join('');
+    renderMail(); renderCal(); renderChat();
+  }
+  $('#me').addEventListener('change', async (e) => { await ask({ type: 'docket:set-user', userId: Number(e.target.value) }); mailSel = null; await refresh(); flash(`You're now ${me.name}.`); });
+  chrome.runtime.onMessage.addListener((m) => { if (m.type === 'docket:changed') refresh(); });   // Docket's own switcher, or a save in Docket
+
+  /* ---------- tabs ---------- */
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function show(id) {
     tabs.forEach((t) => { const on = t.id === id; t.setAttribute('aria-selected', String(on)); document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
@@ -225,80 +281,232 @@
   }
   tabs.forEach((t) => t.addEventListener('click', () => show(t.id)));
 
-  // compose window
-  const compose = document.getElementById('compose');
-  const openCompose = (to = '', su = '', body = '', fromDocket = false) => {
-    show('t-mail'); compose.hidden = false;
-    document.getElementById('c-to').value = to; document.getElementById('c-su').value = su; document.getElementById('c-body').value = body;
-    document.getElementById('c-note').textContent = fromDocket ? 'Drafted by Docket. You decide whether to send it.' : '';
-  };
-  document.getElementById('compose-new').addEventListener('click', () => openCompose());
-  document.getElementById('compose-close').addEventListener('click', () => (compose.hidden = true));
-  document.getElementById('c-send').addEventListener('click', () => { compose.hidden = true; document.getElementById('c-note').textContent = ''; flash('Pretend sent. Nothing leaves this page.'); });
+  /* ---------- mail ---------- */
+  let folder = 'inbox', mailSel = null, draftId = null;
+  const mails = () => load(MAIL, []);
+  const mine = (m) => m.to.includes(me.email);
+  function inFolder(m) {
+    const trashed = m.trashedBy.includes(me.email);
+    if (folder === 'trash') return trashed && (mine(m) || m.from === me.email);
+    if (trashed) return false;
+    if (folder === 'inbox') return mine(m) && !m.draft;
+    if (folder === 'starred') return m.starredBy.includes(me.email) && !m.draft;
+    if (folder === 'sent') return m.from === me.email && !m.draft;
+    if (folder === 'drafts') return m.draft && m.from === me.email;
+  }
+  function renderMail() {
+    if (!me) return;
+    const all = mails();
+    const unread = all.filter((m) => mine(m) && !m.draft && !m.readBy.includes(me.email) && !m.trashedBy.includes(me.email)).length;
+    $('#unread').hidden = !unread; $('#unread').textContent = unread;
+    $('#mail-hint').textContent = `You're ${me.name}, ${me.title.toLowerCase()}. ${me.role === 'interviewer' ? 'Open Docket to see the scorecards you owe.' : 'Open an email: Docket notices which candidates it mentions.'}`;
+    const count = (f) => { const o = folder; folder = f; const n = all.filter(inFolder).length; folder = o; return n; };
+    $('#folders').innerHTML = [['inbox', 'Inbox', unread], ['starred', 'Starred'], ['sent', 'Sent'], ['drafts', 'Drafts', count('drafts')], ['trash', 'Trash']]
+      .map(([k, l, n]) => `<button type="button" class="f" data-f="${k}" aria-current="${folder === k}"><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('');
+    document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { folder = b.dataset.f; mailSel = null; renderMail(); }));
+    const list = all.filter(inFolder).sort((a, b) => b.at - a.at);
+    $('#list').innerHTML = list.length ? list.map((m) => `<button type="button" data-m="${m.id}" aria-current="${m.id === mailSel}" class="${mine(m) && !m.readBy.includes(me.email) ? 'unread' : ''}">
+        <span class="from">${esc(folder === 'sent' || folder === 'drafts' ? `To: ${m.to.map(nameOf).join(', ') || '(no one yet)'}` : nameOf(m.from))}<small>${fmt(m.at)}</small></span>
+        <span class="sub">${m.starredBy.includes(me.email) ? '★ ' : ''}${esc(m.subject || '(no subject)')}</span><span class="snip">${esc(m.body.replace(/\s+/g, ' ').slice(0, 90))}</span></button>`).join('')
+      : `<p class="empty">${{ inbox: 'Your inbox is empty.', starred: 'No starred mail.', sent: 'Nothing sent yet.', drafts: 'No drafts.', trash: 'Trash is empty.' }[folder]}</p>`;
+    document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+      const m = mails().find((x) => x.id === Number(b.dataset.m));
+      if (m.draft) return openCompose(m.to.join(', '), m.subject, m.body, false, m.id);
+      mailSel = m.id; markRead(m.id); renderMail();
+    }));
+    if (!mailSel && folder === 'inbox' && list[0]) { mailSel = list[0].id; markRead(mailSel); return renderMail(); }
+    const m = all.find((x) => x.id === mailSel && inFolder(x));
+    $('#reader').innerHTML = m ? `<h2>${esc(m.subject || '(no subject)')}</h2>
+        <div class="meta">From ${esc(nameOf(m.from))} &lt;${esc(m.from)}&gt; · to ${esc(m.to.map(nameOf).join(', '))} · ${new Date(m.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>
+        <div class="tools"><button class="btn dark" type="button" id="reply">Reply</button><button class="btn" type="button" id="fwd">Forward</button>
+          <button class="btn" type="button" id="star">${m.starredBy.includes(me.email) ? '★ Starred' : '☆ Star'}</button><button class="btn" type="button" id="trash">${folder === 'trash' ? 'Restore' : 'Delete'}</button></div>
+        ${m.body.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join('')}` : `<p class="empty">Pick a message on the left.</p>`;
+    if (m) {
+      $('#reply').addEventListener('click', () => openCompose(m.from === me.email ? m.to.join(', ') : m.from, /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject}`, `\n\n--- ${nameOf(m.from)} wrote ---\n${m.body}`));
+      $('#fwd').addEventListener('click', () => openCompose('', `Fwd: ${m.subject}`, `\n\n--- Forwarded from ${nameOf(m.from)} ---\n${m.body}`));
+      $('#star').addEventListener('click', () => update(m.id, (x) => { x.starredBy = x.starredBy.includes(me.email) ? x.starredBy.filter((e) => e !== me.email) : [...x.starredBy, me.email]; }));
+      $('#trash').addEventListener('click', () => { const restoring = folder === 'trash'; update(m.id, (x) => { x.trashedBy = restoring ? x.trashedBy.filter((e) => e !== me.email) : [...x.trashedBy, me.email]; }); mailSel = null; flash(restoring ? 'Moved back to your mail.' : 'Moved to Trash.'); renderMail(); });
+    }
+  }
+  function update(id, fn) { const all = mails(); const m = all.find((x) => x.id === id); if (m) fn(m); save(MAIL, all); renderMail(); }
+  function markRead(id) { const all = mails(); const m = all.find((x) => x.id === id); if (m && !m.readBy.includes(me.email)) { m.readBy.push(me.email); save(MAIL, all); } }
 
-  /* Docket's "Remind in Gmail" and "Block 15 min" open real Gmail / Google Calendar links in the extension.
-     Here they open the pretend apps instead, so nothing leaves the demo. */
+  const compose = $('#compose');
+  function openCompose(to = '', su = '', body = '', fromDocket = false, existingDraft = null) {
+    show('t-mail'); compose.hidden = false; draftId = existingDraft;
+    $('#c-to').value = to; $('#c-su').value = su; $('#c-body').value = body;
+    $('#c-title').textContent = existingDraft ? 'Draft' : 'New message';
+    const n = $('#c-note'); n.className = ''; n.textContent = fromDocket ? 'Drafted by Docket. Read it, then press Send.' : '';
+    (to ? $('#c-body') : $('#c-to')).focus();
+  }
+  const parseTo = () => $('#c-to').value.split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  function closeCompose(keepDraft) {
+    const to = parseTo(), su = $('#c-su').value.trim(), body = $('#c-body').value;
+    const all = mails().filter((m) => m.id !== draftId);
+    if (keepDraft && (to.length || su || body.trim())) { all.push({ id: Date.now(), from: me.email, to, subject: su, body, at: Date.now(), draft: true, readBy: [], starredBy: [], trashedBy: [] }); flash('Saved to Drafts.'); }
+    save(MAIL, all); compose.hidden = true; draftId = null; renderMail();
+  }
+  $('#compose-new').addEventListener('click', () => openCompose());
+  $('#compose-close').addEventListener('click', () => closeCompose(true));
+  $('#c-discard').addEventListener('click', () => closeCompose(false));
+  $('#c-send').addEventListener('click', () => {
+    const to = parseTo(), n = $('#c-note');
+    const bad = to.filter((x) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (!to.length || bad.length) { n.className = 'err'; n.textContent = !to.length ? 'Add someone to send it to.' : `Check this address: ${bad[0]}`; $('#c-to').focus(); return; }
+    const all = mails().filter((m) => m.id !== draftId);
+    all.push({ id: Date.now(), from: me.email, to, subject: $('#c-su').value.trim(), body: $('#c-body').value.trim(), at: Date.now(), readBy: [me.email], starredBy: [], trashedBy: [] });
+    save(MAIL, all); compose.hidden = true; draftId = null;
+    const names = to.map((x) => (person(x) ? person(x).first : x));
+    flash(`Sent to ${names.join(', ')}.${to.some(person) ? ` Switch to ${names[0]} on the right to see it arrive.` : ''}`);
+    folder = 'sent'; mailSel = null; renderMail();
+  });
+
+  /* ---------- calendar ---------- */
+  let weekOff = 0, calSel = null;
+  const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + weekOff * 7); return d; };
+  const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const custom = () => load(CAL, []).filter((e) => e.owner === me.email);
+  function events() {
+    return [...(S ? S.calendar : []).map((e) => ({ ...e, kind: 'iv' })), ...custom().map((e) => ({ ...e, kind: 'mine' }))];
+  }
+  function slotOf(e) {   // place an event in the visible week: day 0–4, hour 8–17
+    const d = new Date(e.start), m = monday(); const day = Math.floor((new Date(d).setHours(0, 0, 0, 0) - m) / DAY);
+    if (day < 0 || day > 4) return null;
+    return { day, hour: Math.min(17, Math.max(8, d.getHours())) };
+  }
+  function renderCal() {
+    if (!me) return;
+    const m = monday(), days = [...Array(5)].map((_, i) => new Date(m.getTime() + i * DAY)), today = new Date().setHours(0, 0, 0, 0);
+    $('#cal-title').textContent = `${days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${days[4].toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    const placed = {}; events().forEach((e) => { const s = slotOf(e); if (!s) return; const k = `${s.day}-${s.hour}`; (placed[k] = placed[k] || []).push(e); });
+    let h = '<div></div>' + days.map((d) => `<div class="dh ${d.getTime() === today ? 'today' : ''}">${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</div>`).join('');
+    HOURS.forEach((hr) => {
+      h += `<div class="hr">${hr > 12 ? hr - 12 : hr}${hr >= 12 ? 'pm' : 'am'}</div>`;
+      for (let d = 0; d < 5; d++) {
+        const evs = placed[`${d}-${hr}`] || [];
+        h += `<button type="button" class="cell" data-slot="${d}-${hr}" aria-label="Add an event ${days[d].toLocaleDateString(undefined, { weekday: 'long' })} at ${hr}:00">${evs.slice(0, 1).map((e) => `
+          <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
+      }
+    });
+    $('#week').innerHTML = h;
+    document.querySelectorAll('[data-ev]').forEach((x) => {
+      const pick = (ev) => { ev.stopPropagation(); calSel = x.dataset.ev; renderCal(); };
+      x.addEventListener('click', pick); x.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') pick(ev); });
+    });
+    document.querySelectorAll('[data-slot]').forEach((c) => c.addEventListener('click', () => { const [d, hr] = c.dataset.slot.split('-').map(Number); calSel = null; newEventForm(d, hr); }));
+    const e = events().find((x) => x.id === calSel);
+    if (e) eventDetails(e); else if (!$('#side').dataset.form) $('#side').innerHTML = `<h3>Your week</h3><p class="meta">${events().filter((x) => slotOf(x)).length} events this week. Click one for details, or an empty slot to add an event.</p>`;
+  }
+  function eventDetails(e) {
+    const s = new Date(e.start), en = new Date(e.end || s.getTime() + 3600000), k = S.known.find((x) => x.appId === e.appId);
+    $('#side').dataset.form = '';
+    $('#side').innerHTML = `<h3>${esc(e.title)}</h3>
+      <p class="meta">${s.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}–${en.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</p>
+      ${e.kind === 'iv' ? `<p class="meta">${esc(e.job)} · ${esc(e.location || 'Video call')}<br>Interviewers: ${esc(e.people.join(', ') || '—')}<br>${{ complete: 'Done, scorecard in', awaiting_feedback: 'Done, scorecard still due', scheduled: 'Scheduled' }[e.status] || esc(e.status)}${k ? `<br>Candidate status: ${esc(k.status)}` : ''}</p>
+        <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>`
+      : `<p class="meta">${esc(e.note || 'Your event')}</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
+    const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.'); renderCal(); });
+    const askD = $('#ask-docket'); if (askD) askD.addEventListener('click', () => window.postMessage({ source: 'docket-page', type: 'open' }, location.origin));
+  }
+  function newEventForm(day, hour) {
+    const d = new Date(monday().getTime() + day * DAY); d.setHours(hour, 0, 0, 0);
+    $('#side').dataset.form = '1';
+    $('#side').innerHTML = `<h3>New event</h3><p class="meta">${d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
+      <form id="new-ev" class="side" style="border:0;padding:0;position:static">
+        <label>Title<input id="ev-title" required placeholder="e.g. Decide on Priya"></label>
+        <label>Starts<input id="ev-time" type="time" value="${String(hour).padStart(2, '0')}:00" step="900"></label>
+        <label>Length<select id="ev-len"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hour</option></select></label>
+        <div class="row"><button class="btn dark" type="submit">Save</button><button class="btn" type="button" id="ev-cancel">Cancel</button></div></form>`;
+    $('#ev-title').focus();
+    $('#ev-cancel').addEventListener('click', () => { delete $('#side').dataset.form; renderCal(); });
+    $('#new-ev').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const [hh, mm] = $('#ev-time').value.split(':').map(Number); const st = new Date(d); st.setHours(hh, mm, 0, 0);
+      const item = { id: `my-${Date.now()}`, owner: me.email, title: $('#ev-title').value.trim(), start: st.toISOString(), end: new Date(st.getTime() + Number($('#ev-len').value) * 60000).toISOString() };
+      save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id; flash('Event saved.'); renderCal();
+    });
+  }
+  $('#prev').addEventListener('click', () => { weekOff--; renderCal(); });
+  $('#next').addEventListener('click', () => { weekOff++; renderCal(); });
+  $('#today').addEventListener('click', () => { weekOff = 0; renderCal(); });
+
+  /* ---------- chat ---------- */
+  let channel = '#hiring-senior-pd';
+  const dmKey = (a, b) => `dm:${[a, b].sort().join('|')}`;
+  function renderChat() {
+    if (!me) return;
+    const chat = load(CHAT, {});
+    const chans = ['#hiring-senior-pd', '#design', '#general'];
+    const dms = people.filter((p) => p.email !== me.email);
+    if (!chans.includes(channel) && !channel.includes(me.email)) channel = '#hiring-senior-pd';
+    $('#channels').innerHTML = `<b>Halden Group</b><small>Channels</small>${chans.map((c) => `<button type="button" data-ch="${c}" aria-current="${channel === c}">${c}</button>`).join('')}
+      <small>Direct messages</small>${dms.map((p) => `<button type="button" data-ch="${dmKey(me.email, p.email)}" aria-current="${channel === dmKey(me.email, p.email)}">${esc(p.name)}</button>`).join('')}`;
+    document.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => { channel = b.dataset.ch; renderChat(); $('#chat-input').focus(); }));
+    const other = channel.startsWith('dm:') ? channel.slice(3).split('|').find((e) => e !== me.email) : null;
+    $('#ch-title').textContent = other ? nameOf(other) : channel;
+    $('#chat-input').placeholder = `Message ${other ? nameOf(other) : channel}`;
+    const msgs = chat[channel] || [];
+    $('#msgs').innerHTML = msgs.length ? msgs.map((m) => `<div class="m" style="--c:${colorOf(m.from)}"><span class="av">${esc(initials(nameOf(m.from)))}</span>
+      <div><b>${esc(nameOf(m.from))}</b><small>${fmt(m.at)}</small><p>${esc(m.text)}</p></div></div>`).join('') : `<p class="empty" style="padding:0">No messages yet. Say hi.</p>`;
+  }
+  $('#composer').addEventListener('submit', (e) => {
+    e.preventDefault(); const t = $('#chat-input').value.trim(); if (!t) return;
+    const chat = load(CHAT, {}); (chat[channel] = chat[channel] || []).push({ from: me.email, text: t, at: Date.now() }); save(CHAT, chat);
+    $('#chat-input').value = ''; renderChat();
+  });
+
+  /* ---------- Docket's "Remind" and "Block 15 min" land in these apps instead of real Gmail / Calendar ---------- */
   const realOpen = window.open.bind(window);
   window.open = (url, ...rest) => {
     try {
       const u = new URL(url, location.href);
       if (u.hostname === 'mail.google.com') { openCompose(u.searchParams.get('to') || '', u.searchParams.get('su') || '', u.searchParams.get('body') || '', true); return null; }
       if (u.hostname === 'calendar.google.com') {
-        const start = (u.searchParams.get('dates') || '').split('/')[0];
-        const when = start ? new Date(start.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, '$1-$2-$3T$4:$5:$6Z')) : new Date();
-        let day = (when.getDay() + 6) % 7, hour = when.getHours();
-        if (day > 4) day = 4; if (hour < 9 || hour > 16) hour = 16;
-        while ([...EVENTS, ...added].some((e) => e.day === day && e.hour === hour) && hour > 9) hour--;
-        added.push({ day, hour, title: u.searchParams.get('text') || 'Decide', note: ' · added by Docket', cls: 'new' });
-        show('t-cal'); drawWeek(); return null;
+        const [a, b] = (u.searchParams.get('dates') || '').split('/');
+        const p = (x) => new Date(x.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, '$1-$2-$3T$4:$5:$6Z'));
+        let st = a ? p(a) : new Date(); const len = b ? p(b) - st : 15 * 60000;
+        // working hours only: push weekends and evenings to the next morning at 9
+        if (st.getHours() >= 17 || st.getDay() === 0 || st.getDay() === 6) { do { st = new Date(st.getTime() + DAY); } while (st.getDay() === 0 || st.getDay() === 6); st.setHours(9, 0, 0, 0); }
+        else if (st.getHours() < 8) st.setHours(9, 0, 0, 0);
+        const item = { id: `my-${Date.now()}`, owner: me.email, title: u.searchParams.get('text') || 'Decide', note: (u.searchParams.get('details') || '').split('\n')[0], start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() };
+        save(CAL, [...load(CAL, []), item]);
+        const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+        weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY)); calSel = item.id;
+        show('t-cal'); renderCal(); flash('Added to your calendar. Click it to see or delete it.'); return null;
       }
     } catch (e) {}
     return realOpen(url, ...rest);
   };
-  function flash(t) { const n = document.createElement('div'); n.textContent = t; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26251F;color:#F3EFE6;padding:8px 14px;border-radius:6px;font-size:13px;z-index:20'; document.body.append(n); setTimeout(() => n.remove(), 2600); }
 
-  document.getElementById('reset').addEventListener('click', async () => {
+  /* ---------- reset ---------- */
+  $('#reset').addEventListener('click', async () => {
     await self.HarvestMock.reset();
-    try { localStorage.removeItem('docket-try:storage'); } catch (e) {}
+    ['docket-try:storage', MAIL, CAL, CHAT].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
-</script>
 
-<!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.3.0"></script>
-<script src="../extension/mock/data.js?v=0.3.0"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.3.0"></script>
-<script src="../extension/mock/harvest-client.js?v=0.3.0"></script>
-<script>
-  // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
-  if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
-  window.__docketCtx = 'bg';
-</script>
-<script src="../extension/background.js?v=0.3.0"></script>
-<script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.3.0"></script>
-<script>
-  /* ?embed hides the intro bar (for the case study), ?open opens the Docket window on load */
-  const q = new URLSearchParams(location.search);
-  if (q.has('embed')) document.querySelector('.intro').hidden = true;
+  /* ?open opens the Docket window on load (used by the case study embed) */
   if (q.has('open')) setTimeout(() => chrome.tabs.sendMessage(1, { type: 'docket:toggle', quiet: true }), 900);
 
-  /* first visit: point at the launcher until it's been opened once */
+  /* first visit: a pointer at the launcher, which opens Docket when clicked */
   const COACH = 'docket-try:coached';
-  let coached = false; try { coached = localStorage.getItem(COACH) === '1'; } catch (e) {}
-  if (!coached && !q.has('embed') && !q.has('open')) {
-    const tip = document.createElement('div');
-    tip.className = 'coach'; tip.setAttribute('role', 'note');
-    tip.innerHTML = 'Click <b>d.</b> to open Docket <span>or press Alt+Shift+D</span>';
+  if (!load(COACH, false) && !q.has('embed') && !q.has('open')) {
+    const tip = document.createElement('button');
+    tip.type = 'button'; tip.className = 'coach';
+    tip.innerHTML = `Click <b>d.</b> to open Docket <span>or press ${MAC ? '⌥ Option + Shift + D' : 'Alt + Shift + D'}</span>`;
     document.body.append(tip);
-    // sit level with the launcher wherever it is (it moves up on Mail and Chat to clear their composers)
-    const place = () => { const l = document.getElementById('docket-host').shadowRoot.querySelector('.launcher').getBoundingClientRect();
-      tip.style.right = (innerWidth - l.left + 14) + 'px'; tip.style.top = (l.top + l.height / 2 - tip.offsetHeight / 2) + 'px'; tip.style.bottom = 'auto'; };
+    const place = () => { const host = document.getElementById('docket-host'); if (!host) return; const l = host.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+      tip.style.right = (innerWidth - l.left + 14) + 'px'; tip.style.top = (l.top + l.height / 2 - tip.offsetHeight / 2) + 'px'; };
     place(); const timer = setInterval(place, 300);
-    const done = () => { clearInterval(timer); tip.remove(); try { localStorage.setItem(COACH, '1'); } catch (e) {} };
+    const done = () => { clearInterval(timer); tip.remove(); save(COACH, true); };
+    tip.addEventListener('click', () => { done(); window.postMessage({ source: 'docket-page', type: 'open' }, location.origin); });
     document.getElementById('docket-host').addEventListener('click', done, { once: true });
     document.addEventListener('keydown', (e) => { if (e.altKey && e.shiftKey && e.code === 'KeyD') done(); });
   }
+
+  seed();
+  refresh();
+})();
 </script>
 </body>
 </html>
