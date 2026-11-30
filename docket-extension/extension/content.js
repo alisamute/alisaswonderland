@@ -83,7 +83,7 @@
 
   // ---------- window ----------
   const frame = (body) => `
-    <header><span class="wm" aria-label="Docket">docket<i>.</i></span>
+    <header><span class="logo" aria-hidden="true">D<i>.</i></span><span class="wm" aria-label="Docket">docket<i>.</i></span>
       <div class="who"><small>${s && s.me ? `${esc(s.me.name)} · on ${esc(site())}` : esc(site())}</small></div>
       <button class="close" type="button" aria-label="Close Docket">×</button></header>
     <div class="scroll">${body}</div>

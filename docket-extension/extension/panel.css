@@ -15,8 +15,8 @@
 
 /* the bubble in the corner */
 .launcher { position: fixed; right: 22px; bottom: calc(22px + var(--lift)); width: 54px; height: 54px; border-radius: 50%;
-  border: 0; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding-top: 6px;
-  background: linear-gradient(var(--binding) 0 11px, var(--pad) 11px);
+  border: 0; color: var(--ink); cursor: pointer; display: grid; place-items: center;
+  background: var(--pad);
   box-shadow: 0 12px 28px -12px rgba(38,37,31,.65), 0 0 0 1px rgba(59,53,44,.18); transition: transform .15s; }
 .launcher:hover { transform: translateY(-2px); }
 .launcher .mark { font: 700 23px/1 var(--mono); letter-spacing: -.03em; margin-top: -2px; }
@@ -34,14 +34,15 @@
   box-shadow: 0 24px 60px -20px rgba(28,27,23,.55); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
   transform-origin: bottom right; animation: pop .18s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
-header { display: flex; align-items: center; gap: 12px; padding: 18px 14px 12px; border-bottom: 1px solid rgba(59,53,44,.18);
-  background: linear-gradient(var(--binding) 0 8px, var(--pad) 8px); }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.logo { width: 32px; height: 32px; border-radius: 50%; background: var(--pad); box-shadow: 0 0 0 1px rgba(59,53,44,.18) inset;
+  display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--mono); letter-spacing: -.03em; color: var(--ink); flex: none; }
+.logo i { font-style: normal; color: var(--red); }
 .wm { font: 700 20px/1 var(--mono); letter-spacing: -.03em; color: var(--ink); flex: none; }
 .wm i { font-style: normal; color: var(--red); }
-.who { display: grid; min-width: 0; border-left: 1px solid rgba(59,53,44,.25); padding-left: 12px; }
-.who small { color: #5E5638 !important; }
+.who { display: grid; min-width: 0; border-left: 1px solid var(--line); padding-left: 12px; }
 .who small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.close { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; color: #5E5638; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.close { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
 .scroll { overflow-y: auto; background: var(--paper-3); padding: 12px 14px 14px; display: grid; gap: 14px; align-content: start; }
 footer { border-top: 1px solid var(--line); padding: 8px 14px; background: var(--paper); font-size: 12px; color: var(--muted); }
 footer label { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
