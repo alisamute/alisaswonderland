@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Docket",
+  "version": "0.2.1",
+  "description": "Hiring decisions waiting on you, in the corner of Gmail, Google Calendar, Slack, Outlook and your ATS. Test mode with made-up data.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "Open Docket",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://calendar.google.com/*",
+        "https://app.slack.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.live.com/*",
+        "https://alisaux.com/docket-extension/demo-ats/*",
+        "https://www.alisaux.com/docket-extension/demo-ats/*",
+        "http://localhost/docket-extension/demo-ats/*",
+        "http://127.0.0.1/docket-extension/demo-ats/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.css"
+      ],
+      "matches": [
+        "https://mail.google.com/*",
+        "https://calendar.google.com/*",
+        "https://app.slack.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.live.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "https://alisaux.com/*",
+        "https://www.alisaux.com/*"
+      ]
+    }
+  ]
+}

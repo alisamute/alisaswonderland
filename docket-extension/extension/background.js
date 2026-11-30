@@ -1,0 +1,139 @@
+// Docket background: stands in for Docket's server.
+// In a real build this is a small server that holds the Greenhouse OAuth secret and calls
+// harvest.greenhouse.io. In the MVP it runs the mock Harvest v3 API (mock/harvest-mock.js) right here,
+// so Docket works on any site the hiring manager uses: Gmail, Calendar, Slack, Outlook, the ATS.
+importScripts('mock/data.js', 'mock/harvest-mock.js', 'mock/harvest-client.js');
+
+const MOCK = 'https://harvest.mock';                       // fake origin: requests never leave the extension
+const mockFetch = (url, init) => self.HarvestMock.handle(new Request(url, init), '');
+const config = (sub) => ({ authUrl: `${MOCK}/token`, baseUrl: `${MOCK}/v3`, clientId: self.HarvestMock.CLIENT_ID, clientSecret: self.HarvestMock.CLIENT_SECRET, sub, fetchImpl: mockFetch });
+const admin = self.HarvestClient(config());
+const FINAL = ['Hiring Manager Review', 'Reference Check', 'Offer'];
+const RANK = { strong_yes: 4, yes: 3, no_decision: 2, no: 1, strong_no: 0 };
+const RATING = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no', no_decision: 'No decision' };
+const DEFAULT_USER = 4001;                                 // Jordan Park, hiring manager (test mode)
+
+async function me() { const { userId } = await chrome.storage.local.get('userId'); return Number(userId) || DEFAULT_USER; }
+const cf = (o, k) => (o && o.custom_fields && o.custom_fields[k] ? o.custom_fields[k].value : null);
+const pick = (notes, label) => { const m = new RegExp(label + ':\\s*(.*)', 'i').exec(notes || ''); return m ? m[1] : null; };
+const chunks = (a) => { const o = []; for (let i = 0; i < a.length; i += 50) o.push(a.slice(i, i + 50)); return o; };
+
+// ---------- what the hiring manager needs to know, from the Harvest API ----------
+async function summary() {
+  const userId = await me();
+  const api = self.HarvestClient(config(userId));
+  const by = async (path, key, ids, extra) => (await Promise.all(chunks(ids).map((c) => api.list(path, { [key]: c, ...extra })))).flat();
+  const [users, jobsAll] = await Promise.all([admin.list('/users'), api.list('/jobs', { status: 'open' })]);
+  const user = (id) => users.find((u) => u.id === id) || null;
+  const meUser = user(userId);
+  const jobs = jobsAll.filter((j) => cf(j, 'hiring_manager') === userId);
+  const people = users.filter((u) => cf(u, 'demo_role')).map((u) => ({ id: u.id, name: u.name, title: u.job_title, role: cf(u, 'demo_role') }));
+  const { atsUrl } = await chrome.storage.local.get('atsUrl');
+  const base = { atsUrl: atsUrl || null, me: meUser && { id: meUser.id, name: meUser.name, title: meUser.job_title, role: cf(meUser, 'demo_role') }, people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [] };
+  if (!jobs.length) return base;
+
+  const apps = await api.list('/applications', { job_ids: jobs.map((j) => j.id), status: 'in_process' });
+  if (!apps.length) return base;
+  const ids = apps.map((a) => a.id);
+  const [stages, cands, cur, ivs, cards] = await Promise.all([
+    api.list('/job_interview_stages', { job_ids: jobs.map((j) => j.id), active: true }),
+    by('/candidates', 'ids', [...new Set(apps.map((a) => a.candidate_id))]),
+    by('/application_stages', 'application_ids', ids, { current: true }),
+    by('/interviews', 'application_ids', ids),
+    by('/scorecards', 'application_ids', ids, { status: 'complete' }),
+  ]);
+  const owedIvs = ivs.filter((i) => i.status === 'awaiting_feedback');
+  const ivPeople = owedIvs.length ? await by('/interviewers', 'interview_ids', owedIvs.map((i) => i.id)) : [];
+
+  const days = (a) => (cur.find((s) => s.application_id === a.id) || {}).days_in_stage || 0;
+  const cand = (a) => cands.find((c) => c.id === a.candidate_id);
+  const job = (a) => jobs.find((j) => j.id === a.job_id);
+  const goal = (a) => cf(job(a), 'decision_goal_days') || 2;
+  const stageName = (id) => (stages.find((s) => s.id === id) || {}).name;
+
+  base.decisions = apps.filter((a) => a.needs_decision || FINAL.includes(a.stage_name)).map((a) => {
+    const c = cand(a), sc = cards.filter((s) => s.application_id === a.id), mine = ivs.filter((i) => i.application_id === a.id);
+    const best = [...sc].sort((x, y) => RANK[y.candidate_rating] - RANK[x.candidate_rating])[0];
+    const worst = [...sc].sort((x, y) => RANK[x.candidate_rating] - RANK[y.candidate_rating])[0];
+    const jobStages = stages.filter((s) => s.job_id === a.job_id).sort((x, y) => x.sort_order - y.sort_order);
+    const next = jobStages[jobStages.findIndex((s) => s.id === a.job_interview_stage_id) + 1];
+    const tally = Object.entries(sc.reduce((m, s) => ((m[s.candidate_rating] = (m[s.candidate_rating] || 0) + 1), m), {}))
+      .sort((x, y) => RANK[y[0]] - RANK[x[0]]).map(([k, n]) => `${n} ${RATING[k]}`).join(' · ');
+    return {
+      appId: a.id, name: `${c.first_name} ${c.last_name}`, job: job(a).name, stage: a.stage_name, stageId: a.job_interview_stage_id,
+      needsDecision: !!a.needs_decision, days: days(a), goal: goal(a), tally,
+      interviews: { done: mine.filter((i) => i.status === 'complete').length, total: mine.length, pending: mine.some((i) => i.status !== 'complete' && i.status !== 'skipped') },
+      plus: best && pick(best.notes, 'Strengths'), plusBy: best && (user(best.interviewer_id) || {}).first_name,
+      minus: worst && pick(worst.notes, 'Concerns'), minusBy: worst && (user(worst.interviewer_id) || {}).first_name,
+      next: next ? { id: next.id, name: next.name } : null,
+    };
+  }).sort((x, y) => (y.needsDecision - x.needsDecision) || (y.days - x.days));
+
+  base.chase = owedIvs.map((i) => {
+    const a = apps.find((x) => x.id === i.application_id), c = cand(a);
+    const who = user((ivPeople.find((p) => p.interview_id === i.id) || {}).user_id);
+    const since = days(a);   // Greenhouse's days_in_stage: the same number the ATS shows
+    return { appId: a.id, candidate: `${c.first_name} ${c.last_name}`, job: job(a).name, round: stageName(Math.floor(i.job_interview_id / 10)) || 'Interview',
+      interviewer: who ? { name: who.name, first: who.first_name, email: who.primary_email } : null, days: since, goal: goal(a) };
+  }).sort((x, y) => y.days - x.days);
+
+  // everyone in your pipelines, so Docket can spot them on Gmail, Calendar, Slack…
+  base.known = apps.map((a) => {
+    const c = cand(a), owed = base.chase.find((x) => x.appId === a.id), dec = base.decisions.find((x) => x.appId === a.id);
+    return { appId: a.id, name: `${c.first_name} ${c.last_name}`, job: job(a).name, stage: a.stage_name, days: days(a), goal: goal(a),
+      status: dec && dec.needsDecision ? 'Waiting on you' : owed && owed.interviewer ? `Waiting on ${owed.interviewer.first}'s feedback` : `${a.stage_name}` };
+  });
+  return base;
+}
+
+// ---------- badge ----------
+async function refreshBadge(s) {
+  try {
+    s = s || await summary();
+    const owed = s.decisions.filter((d) => d.needsDecision);
+    await chrome.action.setBadgeText({ text: owed.length ? String(owed.length) : '' });
+    await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) ? '#B0402F' : '#B98A00' });
+  } catch (e) {}
+}
+async function broadcast() {
+  refreshBadge();
+  const tabs = await chrome.tabs.query({});
+  tabs.forEach((t) => t.id && chrome.tabs.sendMessage(t.id, { type: 'docket:changed' }).catch(() => {}));
+}
+
+// ---------- messages from content scripts ----------
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  (async () => {
+    try {
+      if (msg.type === 'docket:summary') { const s = await summary(); refreshBadge(s); return reply({ ok: true, data: s }); }
+      if (msg.type === 'docket:ats-seen') { await chrome.storage.local.set({ atsUrl: msg.url }); return reply({ ok: true }); }
+      if (msg.type === 'docket:set-user') { await chrome.storage.local.set({ userId: Number(msg.userId) }); broadcast(); return reply({ ok: true }); }
+      if (msg.type === 'docket:move') {
+        const api = self.HarvestClient(config(await me()));
+        await api.post(`/applications/${msg.appId}/move`, { from_stage_id: msg.from, to_stage_id: msg.to });
+        broadcast(); return reply({ ok: true });
+      }
+      if (msg.type === 'docket:reject') {
+        const api = self.HarvestClient(config(await me()));
+        const [reason] = await api.list('/rejection_reasons');
+        await api.post(`/applications/${msg.appId}/reject`, { rejection_reason_id: reason.id });
+        broadcast(); return reply({ ok: true });
+      }
+      // the demo ATS page, when the extension is installed, sends its raw API calls here so both share one dataset
+      if (msg.type === 'docket:raw') {
+        const res = await self.HarvestMock.handle(new Request(MOCK + msg.path, { method: msg.method, headers: msg.headers, body: msg.body || undefined }), '');
+        const headers = {}; res.headers.forEach((v, k) => { headers[k] = k.toLowerCase() === 'link' ? v.replace(MOCK, msg.base) : v; });
+        const body = await res.text();
+        if (msg.method !== 'GET' && res.status < 300 && !msg.path.startsWith('/token')) broadcast();
+        return reply({ ok: true, status: res.status, headers, body });
+      }
+      reply({ ok: false, error: 'Unknown request' });
+    } catch (e) { reply({ ok: false, error: e.message }); }
+  })();
+  return true;   // async reply
+});
+
+// toolbar button: open the Docket window on the current tab
+chrome.action.onClicked.addListener((tab) => { if (tab.id) chrome.tabs.sendMessage(tab.id, { type: 'docket:toggle' }).catch(() => {}); });
+chrome.runtime.onInstalled.addListener(() => refreshBadge());
+chrome.runtime.onStartup.addListener(() => refreshBadge());

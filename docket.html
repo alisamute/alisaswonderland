@@ -994,20 +994,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         <div class="pad-body">
           <div class="pad-head"><span class="tag">Concept &middot; In Testing</span><span class="pad-date">Hiring &middot; B2B SaaS</span></div>
           <h1 class="pad-title">docket<em>.</em></h1>
-          <p class="pad-desc">After interviews, feedback often comes in late and nobody can see who is holding it up. Docket shows hiring managers which candidates are waiting on them and for how long.</p>
+          <p class="pad-desc">After interviews, feedback often comes in late and nobody can see who is holding it up. Docket is a browser plugin that shows hiring managers which candidates are waiting on them and for how long, inside the mail, calendar and chat they already use.</p>
           <ul class="pad-list">
             <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg>Research</li>
-            <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg>Clickable prototype</li>
-            <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg>6 testers, 7 sessions</li>
+            <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg><a href="docket-extension/try/" target="_blank" rel="noopener">Plugin you can try</a></li>
+            <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg>6 testers, 7 sessions (web version)</li>
             <li class="done"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.2c2.1 1.4 3.6 3.2 4.9 5.6C11 12 15.2 7 20.8 4.2"/></svg><a href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">Figma file</a></li>
           </ul>
-          <div class="pad-meta"><span><b>Role</b> Product Designer &middot; UX/UI</span><span><b>Platform</b> Web, desktop-first</span></div>
+          <div class="pad-meta"><span><b>Role</b> Product Designer &middot; UX/UI</span><span><b>Platform</b> Chrome plugin &middot; works with Greenhouse</span></div>
         </div>
       </div>
       <figure class="clip-shot">
         <svg class="clip" viewBox="0 0 40 96" aria-hidden="true"><path d="M26 30V14a8 8 0 0 0-16 0v58a12 12 0 0 0 24 0V22"/></svg>
-        <img decoding="async" src="img/docket_hero_list.png" alt="The Docket candidate list, showing who each candidate is waiting on and for how long">
-        <figcaption class="scrawl"><svg viewBox="0 0 58 52" aria-hidden="true"><path d="M54 44C36 46 16 38 10 8"/><path d="M3 16 10 7l8 8"/></svg>who is waiting on whom,<br>and for how long</figcaption>
+        <img decoding="async" src="img/docket_hero_plugin.png" alt="The Docket plugin open over an email inbox, listing the candidates mentioned in the email and the decisions waiting on the hiring manager">
+        <figcaption class="scrawl"><svg viewBox="0 0 58 52" aria-hidden="true"><path d="M54 44C36 46 16 38 10 8"/><path d="M3 16 10 7l8 8"/></svg>who is waiting on you,<br>right in your inbox</figcaption>
       </figure>
     </div>
   </section>
@@ -1038,12 +1038,21 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div class="eyebrow">Key Screens</div>
 
     <div class="sv-tabs" role="tablist" aria-label="Key Screens">
-      <button class="sv-tab on" type="button" role="tab" id="ks-tab-cand" aria-controls="ks-cand" aria-selected="true">Candidates</button>
+      <button class="sv-tab on" type="button" role="tab" id="ks-tab-plug" aria-controls="ks-plug" aria-selected="true">Plugin</button>
+      <button class="sv-tab" type="button" role="tab" id="ks-tab-cand" aria-controls="ks-cand" aria-selected="false">Candidates</button>
       <button class="sv-tab" type="button" role="tab" id="ks-tab-rec" aria-controls="ks-rec" aria-selected="false">Record</button>
       <button class="sv-tab" type="button" role="tab" id="ks-tab-comp" aria-controls="ks-comp" aria-selected="false">Compare</button>
     </div>
 
-    <div class="sv-panel" id="ks-cand" role="tabpanel" aria-labelledby="ks-tab-cand">
+    <div class="sv-panel" id="ks-plug" role="tabpanel" aria-labelledby="ks-tab-plug">
+      <h2 style="font-size:clamp(26px,3.2vw,34px); margin-bottom:22px;">Docket comes to you.</h2>
+          <div class="ks">
+            <div class="ks-frame" aria-hidden="true"><iframe src="docket-extension/try/?embed&amp;open" tabindex="-1" loading="lazy" title=""></iframe></div>
+            <div><ol class="ks-notes"><li><span>Hiring managers rarely open the ATS, but they read their mail all day. So Docket is a small launcher in the corner of the mail, calendar and chat they already use, with a count of decisions waiting on them.</span></li><li><span>"On this page" lists the candidates mentioned in the email, invite or channel that is open. It matches names on the device and sends nothing anywhere.</span></li><li><span>Each decision shows the stage, how long it has waited against the team's 2-day goal, the votes, and one strength and one concern in an interviewer's own words.</span></li><li><span>"Holding things up" names who owes feedback. Remind opens a ready-to-send email draft. Docket never sends anything by itself.</span></li><li><span>Moving or rejecting a candidate saves straight to the ATS through Greenhouse's API, so nothing lives in two places.</span></li><li><span>Open in ATS goes to the full view: the three screens in the next tabs, which I designed and tested first as a web app.</span></li></ol><a class="ks-open" href="docket-extension/try/" target="_blank" rel="noopener">Try the plugin &rarr;</a></div>
+          </div>
+    </div>
+
+    <div class="sv-panel" id="ks-cand" role="tabpanel" aria-labelledby="ks-tab-cand" hidden>
       <h2 style="font-size:clamp(26px,3.2vw,34px); margin-bottom:22px;">See who is waiting on you.</h2>
           <div class="ks">
             <div class="ks-frame" aria-hidden="true"><iframe src="docket-prototype.html?clean#/" tabindex="-1" loading="lazy" title=""></iframe><span class="mk" style="left:15.2%; top:12.8%;">1</span><span class="mk" style="left:48.8%; top:50.9%;">2</span><span class="mk" style="left:65.4%; top:51.1%;">3</span><span class="mk" style="left:69.5%; top:17.9%;">4</span><span class="mk" style="left:25.1%; top:29.6%;">5</span><span class="mk" style="left:61.7%; top:35.5%;">6</span></div>
@@ -1069,15 +1078,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </section></div>
 <div class="slide-shell alt"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
-    <h2 style="font-size:30px; margin-bottom:8px;">Clickable prototype.</h2>
-    <p class="lead" style="margin-bottom:24px;">A working version of the three main screens: the candidate list, a candidate's record
-      and the compare view. The candidates are made up. The reasons behind each decision are on the Key Screens pages.</p>
-    <a class="proto-live" href="docket-prototype.html" target="_blank" rel="noopener" aria-label="Open the clickable Docket prototype">
-      <iframe src="docket-prototype.html?clean" title="Docket prototype preview" tabindex="-1" loading="lazy"></iframe>
-      <span class="open">Open prototype &rarr;</span>
+    <h2 style="font-size:30px; margin-bottom:8px;">Try the plugin.</h2>
+    <p class="lead" style="margin-bottom:24px;">The real plugin code, running in a pretend mail inbox, calendar and team chat. It reads and writes
+      through a copy of Greenhouse's real API (Harvest v3) filled with made-up candidates, so nothing here needs installing.
+      The first web version, the one I tested with 6 people, is linked below.</p>
+    <a class="proto-live" href="docket-extension/try/" target="_blank" rel="noopener" aria-label="Try the Docket plugin">
+      <iframe src="docket-extension/try/?embed" title="Docket plugin demo preview" tabindex="-1" loading="lazy"></iframe>
+      <span class="open">Try the plugin &rarr;</span>
     </a>
-    <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:0 28px;"><a class="ks-open" href="docket-prototype.html" target="_blank" rel="noopener">Open the clickable prototype &rarr;</a><a class="ks-open" href="https://www.figma.com/proto/qJU9Q3aXhqH1N3NSiAkZaW/Docket?node-id=27-1311&amp;p=f&amp;t=vNnb1InqCniyRpNH-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=27%3A1311&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the Figma prototype &rarr;</a><a class="ks-open" href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">View the Figma file &rarr;</a></div>
-    <div class="proto-meta"><span><b>3</b> screens</span><span><b>9</b> sample candidates</span><span>Interactive HTML version</span><span>Figma prototype, 4 flows</span><span>Tested with 6 people, 7 sessions</span></div>
+    <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:0 28px;"><a class="ks-open" href="docket-extension/try/" target="_blank" rel="noopener">Try the plugin &rarr;</a><a class="ks-open" href="docket-prototype.html" target="_blank" rel="noopener">Open the first web version &rarr;</a><a class="ks-open" href="https://www.figma.com/proto/qJU9Q3aXhqH1N3NSiAkZaW/Docket?node-id=27-1311&amp;p=f&amp;t=vNnb1InqCniyRpNH-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=27%3A1311&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the Figma prototype &rarr;</a><a class="ks-open" href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">View the Figma file &rarr;</a></div>
+    <div class="proto-meta"><span>Chrome plugin</span><span>Greenhouse Harvest v3 API</span><span><b>16</b> sample candidates</span><span>Figma prototype, 4 flows</span><span>Web version tested with 6 people, 7 sessions</span></div>
   </section></div>
 
   <!-- what the research changed -->
@@ -1365,6 +1375,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         <li>All text in the prototype meets WCAG AA contrast (4.5:1). I checked every screen and darkened the gray to pass.</li>
         <li>The compare chart has a table view with the same numbers.</li>
         <li>Each compare checkbox names the person it selects, and motion turns off for people who set their device to reduce it.</li>
+        <li>The plugin window is a labeled dialog. Escape closes it and focus goes back to the launcher.</li>
       </ul>
     </div>
   </section></div>
@@ -1461,11 +1472,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div style="margin-top:26px;">
     <div class="refl">
       <div><b>What surprised me</b><p>I went in sure the problem was lost information. The research pointed to slow feedback instead, and
-        recruiters' reviews said today's tools already work fine. So I changed Docket to focus on showing delays.</p></div>
+        recruiters' reviews said today's tools already work fine. So I changed Docket to focus on showing delays. Then building on
+        Greenhouse's real API showed that scorecards carry one overall recommendation, not a number per skill, so the plugin shows
+        votes and quotes instead of a score out of 20.</p></div>
       <div><b>What I would do differently</b><p>Research first, screens second. I built the prototype before the research, so the biggest change was
         added on top instead of shaping it from the start. I would also look harder for hiring managers' own words, since most public reviews
         come from recruiters.</p></div>
-      <div><b>What is next</b><p>Test the rebuilt Compare with someone new, since comparing is the task most testers missed. Then build rate before you read, the last change the research pointed to.</p></div>
+      <div><b>What is next</b><p>Test the plugin with hiring managers inside their own inbox, since my testing so far covers the web version only. Then test the rebuilt Compare with someone new and build rate before you read.</p></div>
     </div>
     </div>
   </section></div>
@@ -1476,9 +1489,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <h2 style="font-size:36px; max-width:720px; margin-bottom:24px;">Where it stands, and what is next.</h2>
     <table class="who-tbl" style="max-width:680px;">
       <tr><td>Research</td><td><span class="done">Done.</span> 15 firsthand accounts, 6 published sources, and 4 competing tools checked against their own help pages.</td></tr>
-      <tr><td>Prototype</td><td><span class="done">Sixth version.</span> Three clickable screens and a morning email, with the fixes from every round of testing.</td></tr>
-      <tr><td>Testing</td><td><span class="done">6 testers, 7 sessions.</span> Every fix worked except comparing, which I rebuilt after the last round.</td></tr>
-      <tr><td>Next</td><td>Test the rebuilt Compare with someone new. Then build rate before you read.</td></tr>
+      <tr><td>Prototype</td><td><span class="done">Plugin MVP.</span> A Chrome plugin on a copy of Greenhouse's Harvest v3 API, built on the sixth web version and its fixes from every round of testing.</td></tr>
+      <tr><td>Testing</td><td><span class="done">6 testers, 7 sessions</span> on the web version. Every fix worked except comparing, which I rebuilt after the last round. The plugin has not been tested yet.</td></tr>
+      <tr><td>Next</td><td>Test the plugin with hiring managers in their own inbox. Then the rebuilt Compare, and rate before you read.</td></tr>
     </table>
     <p class="lead" style="margin-top:22px;">This is a concept, so the real test would be a hiring team using it for their actual hires.</p>
     <details class="src-more">

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en" data-docket-site="Mail">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Try Docket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Try-it demo for the Docket extension. The mail, calendar and chat apps here are generic stand-ins
+     (not any real product) so the real Docket code has somewhere to live. Data is made up. */
+  /* Docket's palette, from the case study and prototype: paper, ink, manila tabs; yellow means "ready for you" only */
+  :root { --bg: #EAE4D6; --app: #FCFCFB; --paper: #F3EFE6; --ink: #26251F; --soft: #6F6C62; --line: #E1E0D9; --hover: #F3EFE6; --accent: #26251F; --sel: #EAE4D6;
+    --manila: #E6D6A8; --manila-ink: #5E4B17; --note: #FFF7C2; --red: #B0402F; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+    --demo: #26251F; --demo-ink: #F3EFE6; --coral: #eb6834;
+    --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); display: grid; grid-template-rows: auto auto 1fr; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* what this page is */
+  .intro { background: var(--demo); color: var(--demo-ink); padding: 12px max(16px, 3vw); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .intro b { font: 600 15px var(--mono); }
+  .intro b i { font-style: normal; color: var(--coral); }
+  .intro p { margin: 0; color: #d9d2c2; font-size: 13.5px; max-width: 72ch; }
+  .intro .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .intro .acts a, .intro .acts button { color: var(--demo-ink); border: 1px solid rgba(243,239,230,.3); background: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; text-decoration: none; }
+
+  /* app switcher, like browser tabs */
+  .tabs { display: flex; gap: 4px; padding: 8px max(16px, 3vw) 0; background: var(--manila); overflow-x: auto; }
+  .tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 7px 7px 0 0; color: var(--manila-ink); font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; cursor: pointer; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+  .tabs button[aria-selected="true"] { background: var(--app); color: var(--ink); font-weight: 600; }
+  .tabs .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+
+  .intro { grid-row: 1; } .tabs { grid-row: 2; }
+  .view { grid-row: 3; background: var(--app); min-height: 0; overflow: auto; }
+  .hint { margin: 0; padding: 8px max(16px, 3vw); background: var(--note); color: var(--manila-ink); font-size: 13px; border-bottom: 1px solid #efe3a6; }
+
+  /* mail */
+  .mail { display: grid; grid-template-columns: 200px minmax(240px, 340px) minmax(0, 1fr); min-height: 100%; }
+  .mail nav { padding: 14px 10px; border-right: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
+  .mail nav span { padding: 6px 10px; border-radius: 6px; color: var(--soft); }
+  .mail nav span.on { background: var(--sel); color: var(--ink); font-weight: 600; }
+  .compose-btn { margin: 0 0 10px; border: 0; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 9px 12px; font-weight: 600; cursor: pointer; text-align: left; }
+  .inbox { border-right: 1px solid var(--line); overflow: auto; }
+  .inbox button { display: grid; gap: 2px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 14px; cursor: pointer; color: var(--ink); }
+  .inbox button:hover { background: var(--hover); }
+  .inbox button[aria-current="true"] { background: var(--sel); }
+  .inbox .from { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .inbox .from small { color: var(--soft); font-weight: 400; }
+  .inbox .sub { font-size: 13px; }
+  .inbox .snip { font-size: 12.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reader { padding: 20px 28px; max-width: 760px; }
+  .reader h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+  .reader .meta { color: var(--soft); font-size: 13px; margin-bottom: 16px; }
+  .reader p { margin: 0 0 12px; }
+
+  /* compose window opened by Docket's "Remind" */
+  .compose { position: fixed; right: 100px; bottom: 0; width: min(460px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 10px 10px 0 0;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); display: grid; grid-template-rows: auto auto auto 1fr auto; z-index: 10; }
+  .compose header { background: var(--ink); color: var(--paper); padding: 8px 12px; border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; font-size: 13.5px; }
+  .compose header button { border: 0; background: none; color: #fff; cursor: pointer; }
+  .compose label { display: grid; grid-template-columns: 60px 1fr; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 12px; font-size: 13px; color: var(--soft); }
+  .compose input, .compose textarea { border: 0; font: inherit; color: var(--ink); width: 100%; }
+  .compose textarea { min-height: 120px; padding: 10px 12px; resize: vertical; }
+  .compose .bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .compose .send { background: var(--ink); color: var(--paper); border: 0; border-radius: 6px; padding: 6px 18px; font-weight: 600; cursor: pointer; }
+  .compose small { color: var(--soft); }
+
+  /* calendar */
+  .cal { padding: 16px max(16px, 2vw); display: grid; gap: 10px; min-width: 760px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .cal-head h2 { margin: 0; font: 600 18px var(--mono); }
+  .week { display: grid; grid-template-columns: 56px repeat(5, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .week .dh { background: var(--paper); padding: 8px; font-weight: 600; border-left: 1px solid var(--line); font-size: 13px; }
+  .week .dh.today { color: var(--red); }
+  .week .hr { font-size: 11.5px; color: var(--soft); padding: 2px 6px; height: 52px; border-top: 1px solid var(--line); }
+  .week .cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); height: 52px; position: relative; }
+  .ev { position: absolute; left: 4px; right: 4px; top: 4px; border-radius: 4px; padding: 4px 7px; font-size: 12px; line-height: 1.3; background: #E3EDFA; border-left: 3px solid var(--s1); overflow: hidden; }
+  .ev.green { background: #DDF3E8; border-left-color: var(--s3); }
+  .ev.amber { background: #F2E9CF; border-left-color: var(--manila-ink); }
+  .ev.new { background: #FBE6DC; border-left-color: var(--s2); box-shadow: 0 0 0 2px #F5C7B1; }
+  .ev b { display: block; }
+
+  /* chat */
+  .chat { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100%; }
+  .chat nav { background: var(--ink); color: #d9d2c2; padding: 14px 10px; display: grid; gap: 2px; align-content: start; }
+  .chat nav b { color: var(--paper); padding: 0 8px 10px; }
+  .chat nav span { padding: 4px 8px; border-radius: 5px; }
+  .chat nav span.on { background: rgba(243,239,230,.16); color: var(--paper); }
+  .chat nav small { padding: 12px 8px 2px; opacity: .7; }
+  .thread { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; }
+  .thread header { padding: 12px 18px; border-bottom: 1px solid var(--line); font-weight: 700; }
+  .msgs { padding: 14px 18px; display: grid; gap: 14px; align-content: start; }
+  .m { display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
+  .m .av { width: 34px; height: 34px; border-radius: 6px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .m b { margin-right: 6px; } .m small { color: var(--soft); }
+  .m p { margin: 2px 0 0; }
+  .composer { margin: 0 18px 92px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--soft); }
+
+  @media (max-width: 860px) {
+    .mail { grid-template-columns: 1fr; } .mail nav { display: none; } .inbox { border-right: 0; max-height: 240px; }
+    .chat { grid-template-columns: 1fr; } .chat nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="intro" role="note">
+  <b>d<i>.</i> Try Docket</b>
+  <p>This simulates the Docket browser extension. The mail, calendar and chat apps are pretend, and so is everyone in them. Click the <b>d.</b> in the bottom-right corner.</p>
+  <div class="acts"><button type="button" id="reset">Reset demo</button><a href="../demo-ats/" target="_blank" rel="noopener">Open the demo ATS</a></div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Pretend apps">
+  <button type="button" role="tab" id="t-mail" aria-controls="v-mail" aria-selected="true" style="--c:var(--s1)"><span class="dot"></span>Mail</button>
+  <button type="button" role="tab" id="t-cal" aria-controls="v-cal" aria-selected="false" style="--c:var(--s3)"><span class="dot"></span>Calendar</button>
+  <button type="button" role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" style="--c:var(--s2)"><span class="dot"></span>Chat</button>
+</div>
+
+<!-- MAIL -->
+<section class="view" id="v-mail" role="tabpanel" aria-labelledby="t-mail">
+  <p class="hint">You're Jordan Park, a design director hiring a Senior Product Designer. Open an email: Docket notices which candidates it mentions.</p>
+  <div class="mail">
+    <nav aria-label="Folders"><button class="compose-btn" type="button" id="compose-new">Compose</button><span class="on">Inbox</span><span>Starred</span><span>Sent</span><span>Drafts</span></nav>
+    <div class="inbox" id="inbox"></div>
+    <article class="reader" id="reader"></article>
+  </div>
+  <div class="compose" id="compose" hidden role="dialog" aria-label="New message">
+    <header><span>New message</span><button type="button" id="compose-close" aria-label="Close">×</button></header>
+    <label>To <input id="c-to"></label>
+    <label>Subject <input id="c-su"></label>
+    <textarea id="c-body" aria-label="Message"></textarea>
+    <div class="bar"><button type="button" class="send" id="c-send">Send</button><small id="c-note">Drafted by Docket. You decide whether to send it.</small></div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="v-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
+  <p class="hint">Interviews on your calendar mention candidates too. Try "Block 15 min to decide" in Docket.</p>
+  <div class="cal"><div class="cal-head"><h2 id="cal-title">This week</h2><span class="meta" style="color:var(--soft)">Halden Group · Jordan Park</span></div>
+    <div class="week" id="week"></div></div>
+</section>
+
+<!-- CHAT -->
+<section class="view" id="v-chat" role="tabpanel" aria-labelledby="t-chat" hidden>
+  <div class="chat">
+    <nav aria-label="Channels"><b>Halden Group</b><small>Channels</small><span># design</span><span class="on"># hiring-senior-pd</span><span># general</span><small>Direct messages</small><span>Sam Ortiz</span><span>Rae Lindqvist</span></nav>
+    <div class="thread"><header># hiring-senior-pd</header>
+      <div class="msgs">
+        <div class="m" style="--c:var(--s2)"><span class="av">SO</span><div><b>Sam Ortiz</b><small>9:12 AM</small><p>Morning! References for Leo Brandt are in progress, should be back by Thursday.</p></div></div>
+        <div class="m" style="--c:var(--s3)"><span class="av">RL</span><div><b>Rae Lindqvist</b><small>9:40 AM</small><p>Sorry, I'm behind on scorecards this week. Will get to Hannah Okafor today.</p></div></div>
+        <div class="m" style="--c:var(--s1)"><span class="av">MW</span><div><b>Marcus Webb</b><small>10:05 AM</small><p>Team panel with Maya Chen is set for Thursday. Anything specific you want us to dig into?</p></div></div>
+      </div>
+      <div class="composer">Message #hiring-senior-pd</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* ---------- pretend apps ---------- */
+  const EMAILS = [
+    { from: 'Sam Ortiz', when: '8:02 AM', subject: 'Senior PD loop: where things stand', body: [
+      'Hi Jordan,', 'Quick update on the Senior Product Designer loop. Priya Nair finished her team panel and the panel was really positive. She is ready for your call.',
+      'Hannah Okafor did her design exercise on Tuesday. We are still waiting on Rae\'s scorecard before we can move her.', 'Thanks, Sam'] },
+    { from: 'Rae Lindqvist', when: 'Yesterday', subject: 'Notes from Maya\'s design exercise', body: [
+      'Jordan, I submitted my scorecard for Maya Chen. She asked about the permissions model before drawing anything, which was great to see.', 'She ran short on time for edge cases, so the team panel might want to probe that.', 'Rae'] },
+    { from: 'Tess Moreau', when: 'Mon', subject: 'Offsite logistics', body: ['Hi all, the offsite agenda is attached. Lunch is at noon on Friday.', 'Tess'] },
+    { from: 'Calendar', when: 'Mon', subject: 'Invitation: Team panel · Maya Chen', body: ['Thursday 11:00–12:00 · Video call', 'Panel: Marcus Webb, Rae Lindqvist'] },
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const inbox = document.getElementById('inbox'), reader = document.getElementById('reader');
+  function openMail(i) {
+    const e = EMAILS[i];
+    inbox.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    reader.innerHTML = `<h2>${esc(e.subject)}</h2><div class="meta">${esc(e.from)} · to Jordan Park · ${esc(e.when)}</div>${e.body.map((p) => `<p>${esc(p)}</p>`).join('')}`;
+  }
+  inbox.innerHTML = EMAILS.map((e, i) => `<button type="button"><span class="from">${esc(e.from)}<small>${esc(e.when)}</small></span><span class="sub">${esc(e.subject)}</span><span class="snip">${esc(e.body[1] || e.body[0])}</span></button>`).join('');
+  inbox.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => openMail(i)));
+  openMail(0);
+
+  // calendar: this week, Mon–Fri, 9:00–16:00
+  const week = document.getElementById('week');
+  const monday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
+  const DAYS = [...Array(5)].map((_, i) => new Date(monday.getTime() + i * 86400000));
+  const EVENTS = [
+    { day: 1, hour: 10, title: '1:1 with Sam', cls: '' },
+    { day: 2, hour: 14, title: 'Design exercise review · Hannah Okafor', cls: 'green' },
+    { day: 3, hour: 11, title: 'Team panel · Maya Chen', cls: 'amber' },
+    { day: 4, hour: 9, title: 'Design crit', cls: '' },
+  ];
+  let added = [];
+  function drawWeek() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let h = '<div></div>' + DAYS.map((d) => `<div class="dh ${d.getTime() === today.getTime() ? 'today' : ''}">${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</div>`).join('');
+    for (let hr = 9; hr <= 16; hr++) {
+      h += `<div class="hr">${hr}:00</div>`;
+      for (let d = 0; d < 5; d++) {
+        const ev = [...EVENTS, ...added].find((e) => e.day === d && e.hour === hr);
+        h += `<div class="cell">${ev ? `<div class="ev ${ev.cls}"><b>${esc(ev.title)}</b>${ev.note ? esc(ev.note) : ''}</div>` : ''}</div>`;
+      }
+    }
+    week.innerHTML = h;
+  }
+  drawWeek();
+
+  // app tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function show(id) {
+    tabs.forEach((t) => { const on = t.id === id; t.setAttribute('aria-selected', String(on)); document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+    document.documentElement.dataset.docketSite = { 't-mail': 'Mail', 't-cal': 'Calendar', 't-chat': 'Chat' }[id];
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.id)));
+
+  // compose window
+  const compose = document.getElementById('compose');
+  const openCompose = (to = '', su = '', body = '', fromDocket = false) => {
+    show('t-mail'); compose.hidden = false;
+    document.getElementById('c-to').value = to; document.getElementById('c-su').value = su; document.getElementById('c-body').value = body;
+    document.getElementById('c-note').textContent = fromDocket ? 'Drafted by Docket. You decide whether to send it.' : '';
+  };
+  document.getElementById('compose-new').addEventListener('click', () => openCompose());
+  document.getElementById('compose-close').addEventListener('click', () => (compose.hidden = true));
+  document.getElementById('c-send').addEventListener('click', () => { compose.hidden = true; document.getElementById('c-note').textContent = ''; flash('Pretend sent. Nothing leaves this page.'); });
+
+  /* Docket's "Remind in Gmail" and "Block 15 min" open real Gmail / Google Calendar links in the extension.
+     Here they open the pretend apps instead, so nothing leaves the demo. */
+  const realOpen = window.open.bind(window);
+  window.open = (url, ...rest) => {
+    try {
+      const u = new URL(url, location.href);
+      if (u.hostname === 'mail.google.com') { openCompose(u.searchParams.get('to') || '', u.searchParams.get('su') || '', u.searchParams.get('body') || '', true); return null; }
+      if (u.hostname === 'calendar.google.com') {
+        const start = (u.searchParams.get('dates') || '').split('/')[0];
+        const when = start ? new Date(start.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, '$1-$2-$3T$4:$5:$6Z')) : new Date();
+        let day = (when.getDay() + 6) % 7, hour = when.getHours();
+        if (day > 4) day = 4; if (hour < 9 || hour > 16) hour = 16;
+        while ([...EVENTS, ...added].some((e) => e.day === day && e.hour === hour) && hour > 9) hour--;
+        added.push({ day, hour, title: u.searchParams.get('text') || 'Decide', note: ' · added by Docket', cls: 'new' });
+        show('t-cal'); drawWeek(); return null;
+      }
+    } catch (e) {}
+    return realOpen(url, ...rest);
+  };
+  function flash(t) { const n = document.createElement('div'); n.textContent = t; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26251F;color:#F3EFE6;padding:8px 14px;border-radius:6px;font-size:13px;z-index:20'; document.body.append(n); setTimeout(() => n.remove(), 2600); }
+
+  document.getElementById('reset').addEventListener('click', async () => {
+    await self.HarvestMock.reset();
+    try { localStorage.removeItem('docket-try:storage'); } catch (e) {}
+    location.reload();
+  });
+</script>
+
+<!-- the real Docket extension code, running on this page -->
+<script src="shim.js"></script>
+<script src="../extension/mock/data.js"></script>
+<script src="../extension/mock/harvest-mock.js"></script>
+<script src="../extension/mock/harvest-client.js"></script>
+<script>window.__docketCtx = 'bg';</script>
+<script src="../extension/background.js"></script>
+<script>window.__docketCtx = 'cs';</script>
+<script src="../extension/content.js"></script>
+<script>
+  /* ?embed hides the intro bar (for the case study), ?open opens the Docket window on load */
+  const q = new URLSearchParams(location.search);
+  if (q.has('embed')) document.querySelector('.intro').hidden = true;
+  if (q.has('open')) setTimeout(() => chrome.tabs.sendMessage(1, { type: 'docket:toggle', quiet: true }), 900);
+</script>
+</body>
+</html>

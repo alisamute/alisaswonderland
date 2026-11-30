@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your ATS · demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* A deliberately generic applicant tracking system: the hiring software a company already pays for.
+     Test mode only. You sign in by picking a made-up employee, with no passwords. */
+  /* Docket's palette, from the case study: paper, ink, manila; yellow only for "due", red for late */
+  :root { --top: #26251F; --top-ink: #F3EFE6; --bg: #F3EFE6; --card: #FFFFFF; --line: #E1E0D9; --line-2: #ECEBE6; --ink: #26251F; --soft: #6F6C62;
+    --chip: #EAE4D6; --ok: #135C40; --ok-bg: #DDF3E8; --warn: #6B5C05; --warn-bg: #FDE68A; --late: #FFFFFF; --late-bg: #B0402F; --focus: #2a78d6;
+    --manila: #E6D6A8; --manila-ink: #5E4B17; --coral: #eb6834;
+    --font: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+  a { color: var(--ink); }
+  button, select, input, textarea { font: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .testbar { background: var(--manila); color: var(--manila-ink); font-family: var(--mono); font-size: 13.5px; padding: 6px max(16px, 3vw); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
+  .testbar b { letter-spacing: .04em; }
+  .testbar button { margin-left: auto; background: none; border: 1px solid rgba(94,75,23,.35); border-radius: 4px; padding: 1px 10px; color: inherit; cursor: pointer; }
+  .top { background: var(--top); color: var(--top-ink); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 12px max(16px, 3vw); }
+  .top .brand { color: var(--top-ink); font: 600 15px var(--mono); letter-spacing: .02em; text-decoration: none; }
+  .top nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .top nav a { color: var(--top-ink); text-decoration: none; opacity: .85; }
+  .top nav a.on { opacity: 1; font-weight: 600; border-bottom: 2px solid var(--coral); }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .me button { background: rgba(243,239,230,.14); color: var(--top-ink); border: 0; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  .av { width: 28px; height: 28px; border-radius: 50%; background: var(--chip); color: var(--ink); display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+
+  main { max-width: 1120px; padding: 22px max(16px, 3vw) 60px; display: grid; gap: 16px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  .sub { color: var(--soft); margin: -8px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .empty { color: var(--soft); margin: 0; }
+  .crumb { color: var(--soft); font-size: 14px; }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { text-align: left; padding: 9px 8px; border-top: 1px solid var(--line-2); vertical-align: top; }
+  th { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--soft); border-top: 0; }
+  td small { color: var(--soft); }
+  .stage { background: var(--chip); border-radius: 10px; padding: 1px 9px; font-size: 13px; white-space: nowrap; }
+  .pill { font-size: 12px; font-weight: 600; border-radius: 3px; padding: 0 6px; white-space: nowrap; background: var(--chip); }
+  .pill.due { background: var(--warn-bg); color: var(--warn); }
+  .pill.late { background: var(--late-bg); color: var(--late); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line-2); align-items: center; }
+  .list li:first-child { border-top: 0; padding-top: 2px; }
+  .list .meta { color: var(--soft); font-size: 13.5px; }
+
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--top-ink); }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* sign-in */
+  .signin { max-width: 860px; margin: 0 auto; padding: 36px max(16px, 3vw) 60px; display: grid; gap: 18px; }
+  .signin h1 { font-size: 28px; }
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .person { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; cursor: pointer;
+    display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; align-items: start; color: var(--ink); }
+  .person:hover { border-color: var(--ink); }
+  .person .av { width: 36px; height: 36px; grid-row: span 3; }
+  .person b { font-size: 15.5px; }
+  .person .t { color: var(--soft); font-size: 13.5px; }
+  .person .n { font-size: 13px; }
+  .role-h { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 10px 0 -4px; }
+
+  /* candidate */
+  .cand-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .rounds { display: grid; gap: 12px; }
+  .round { border: 1px solid var(--line-2); border-radius: 6px; padding: 10px 12px; display: grid; gap: 4px; }
+  .round .hd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .round .sc { font-variant-numeric: tabular-nums; color: var(--soft); font-size: 14px; }
+  .round .plus { color: var(--ok); font-weight: 700; } .round .minus { color: var(--late); font-weight: 700; }
+  form.scorecard { display: grid; gap: 10px; border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; }
+  .ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 14px; }
+  label { display: grid; gap: 3px; font-size: 14px; }
+  select, textarea { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; background: #fff; color: var(--ink); }
+  textarea { min-height: 54px; resize: vertical; }
+  .timer { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+  .log { display: grid; gap: 4px; font-size: 14px; color: var(--soft); }
+  .log .new { color: var(--ok); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 6px; font-size: 14px; z-index: 50; }
+</style>
+</head>
+<body>
+<div class="testbar" role="note"><b>TEST MODE</b><span>Made-up company, people and candidates. Changes stay in this browser only.</span><button type="button" id="reset">Reset demo data</button></div>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="harvest-client.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
