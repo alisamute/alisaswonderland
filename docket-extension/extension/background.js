@@ -126,7 +126,7 @@ async function calendarFor(api, by, ivs, apps, cands, jobs, stages, users) {
     const a = apps.find((x) => x.id === i.application_id); if (!a) return null;
     const c = cands.find((x) => x.id === a.candidate_id), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
     const who = people.filter((p) => p.interview_id === i.id).map((p) => (users.find((u) => u.id === p.user_id) || {}).name).filter(Boolean);
-    return { id: `iv-${i.id}`, appId: a.id, title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
+    return { id: `iv-${i.id}`, interviewId: i.id, appId: a.id, title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
       job: (jobs.find((j) => j.id === a.job_id) || {}).name || '', start: i.starts_at, end: i.ends_at, status: i.status, people: who, location: i.location };
   }).filter(Boolean);
 }
@@ -166,6 +166,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const api = self.HarvestClient(config(userId));
         await api.post('/scorecards', { interview_kit_id: msg.kitId, interviewer_id: userId, submitter_id: userId, interviewed_at: msg.interviewedAt,
           application_id: msg.appId, status: 'complete', candidate_rating: msg.rating, notes: `Strengths: ${msg.strengths}\nConcerns: ${msg.concerns}` });
+        broadcast(); return reply({ ok: true });
+      }
+      if (msg.type === 'docket:reschedule') {
+        const api = self.HarvestClient(config(await me()));
+        await api.patch(`/interviews/${msg.interviewId}`, { starts_at: msg.start, ends_at: msg.end });
         broadcast(); return reply({ ok: true });
       }
       if (msg.type === 'docket:unreject') {

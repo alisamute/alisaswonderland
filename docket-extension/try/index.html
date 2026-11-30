@@ -97,8 +97,8 @@
   .ev.mine { background: #DDF3E8; border-left-color: var(--s3); }
   .ev.sel { box-shadow: 0 0 0 2px var(--ink); }
   .ev b { display: block; font-weight: 600; }
-  .ev.mine { cursor: grab; touch-action: none; }
-  .ev.mine:active { cursor: grabbing; }
+  .ev { cursor: grab; touch-action: none; }
+  .ev:active { cursor: grabbing; }
   .ev.lifted { opacity: .35; }
   .ghost { position: fixed; z-index: 50; pointer-events: none; border-radius: 4px; padding: 3px 6px; font-size: 11.5px; line-height: 1.25; background: #DDF3E8;
     border-left: 3px solid var(--s3); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
@@ -129,7 +129,9 @@
   .composer input { flex: 1; border: 0; padding: 4px 6px; background: none; }
   .composer input:focus { outline: none; }
 
-  .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; font-size: 13px; z-index: 40; max-width: calc(100vw - 32px); }
+  .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; font-size: 13px; z-index: 40; max-width: calc(100vw - 32px);
+    display: flex; gap: 12px; align-items: center; }
+  .flash .undo { font: 600 12.5px var(--font); color: #FBEB9C; background: none; border: 1px solid rgba(251,235,156,.5); border-radius: 4px; padding: 2px 9px; }
 
   /* first-visit pointer at the Docket launcher */
   .coach { position: fixed; z-index: 30; border: 0; text-align: left; background: var(--ink); color: var(--paper); font-size: 13.5px; padding: 9px 13px; border-radius: 8px;
@@ -173,7 +175,7 @@
 </section>
 
 <section class="view" id="v-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
-  <p class="hint">Interviews come straight from the ATS. Click one for details, click an empty slot to add your own event, and drag your own events to move them.</p>
+  <p class="hint">Interviews come straight from the ATS. Drag any event to move it (interviews are rescheduled in the ATS), click one for details, or click an empty slot to add your own.</p>
   <div class="cal">
     <div class="cal-main">
       <div class="cal-head"><h2 id="cal-title">This week</h2><button class="btn" type="button" id="prev" aria-label="Previous week">←</button><button class="btn" type="button" id="today">Today</button><button class="btn" type="button" id="next" aria-label="Next week">→</button></div>
@@ -202,18 +204,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.4.0"></script>
+<script src="shim.js?v=0.4.1"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.4.0"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.4.0"></script>
-<script src="../extension/mock/harvest-client.js?v=0.4.0"></script>
-<script src="../extension/background.js?v=0.4.0"></script>
+<script src="../extension/mock/data.js?v=0.4.1"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.4.1"></script>
+<script src="../extension/mock/harvest-client.js?v=0.4.1"></script>
+<script src="../extension/background.js?v=0.4.1"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.4.0"></script>
+<script src="../extension/content.js?v=0.4.1"></script>
 
 <script>
 (() => {
@@ -228,7 +230,12 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const DAY = 86400000, now = Date.now();
-  const flash = (t) => { const n = document.createElement('div'); n.className = 'flash'; n.setAttribute('role', 'status'); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 3200); };
+  const flash = (t, action) => {
+    document.querySelectorAll('.flash').forEach((x) => x.remove());
+    const n = document.createElement('div'); n.className = 'flash'; n.setAttribute('role', 'status'); n.textContent = t;
+    if (action) { const b = document.createElement('button'); b.type = 'button'; b.className = 'undo'; b.textContent = action.label; b.addEventListener('click', () => { n.remove(); action.run(); }); n.append(b); }
+    document.body.append(n); setTimeout(() => n.remove(), action ? 6500 : 3200);
+  };
   const fmt = (t) => { const d = new Date(t), diff = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY);
     return diff === 0 ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : diff === 1 ? 'Yesterday' : diff < 7 ? d.toLocaleDateString(undefined, { weekday: 'short' }) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
@@ -394,23 +401,21 @@
         const evs = placed[`${d}-${hr}`] || [];
         h += `<button type="button" class="cell" data-slot="${d}-${hr}" aria-label="Add an event ${days[d].toLocaleDateString(undefined, { weekday: 'long' })} at ${hr}:00">${evs.slice(0, 1).map((e) => `
           <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"
-            ${e.kind === 'mine' ? `aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move, or use arrow keys: up and down by 15 minutes, left and right by a day."` : ''}><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
+            aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move${e.kind === 'iv' ? ' (reschedules it in the ATS)' : ''}, or use arrow keys: up and down by 15 minutes, left and right by a day."><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
       }
     });
     $('#week').innerHTML = h;
     document.querySelectorAll('[data-ev]').forEach((x) => {
       const pick = (ev) => { ev.stopPropagation(); calSel = x.dataset.ev; renderCal(); };
-      const ownEvent = x.classList.contains('mine');
       x.addEventListener('click', (ev) => { ev.stopPropagation(); if (!x.dataset.dragged) pick(ev); delete x.dataset.dragged; });
       x.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter' || ev.key === ' ') return pick(ev);
-        if (!ownEvent) return;
         const step = { ArrowUp: -15, ArrowDown: 15, ArrowLeft: -1440, ArrowRight: 1440 }[ev.key];
         if (step == null) return;
         ev.preventDefault(); ev.stopPropagation();
         moveBy(x.dataset.ev, step, true);
       });
-      if (ownEvent) x.addEventListener('pointerdown', (ev) => startDrag(ev, x));
+      x.addEventListener('pointerdown', (ev) => startDrag(ev, x));
     });
     document.querySelectorAll('[data-slot]').forEach((c) => c.addEventListener('click', () => { const [d, hr] = c.dataset.slot.split('-').map(Number); calSel = null; newEventForm(d, hr); }));
     const e = events().find((x) => x.id === calSel);
@@ -423,7 +428,7 @@
       <p class="meta">${s.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}–${en.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</p>
       ${e.kind === 'iv' ? `<p class="meta">${esc(e.job)} · ${esc(e.location || 'Video call')}<br>Interviewers: ${esc(e.people.join(', ') || '—')}<br>${{ complete: 'Done, scorecard in', awaiting_feedback: 'Done, scorecard still due', scheduled: 'Scheduled' }[e.status] || esc(e.status)}${k ? `<br>Candidate status: ${esc(k.status)}` : ''}</p>
         <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>
-        <p class="meta">Interviews are booked in the ATS with the candidate and the panel, so they don't move here. Ask the recruiter to reschedule.</p>`
+        <p class="meta">Drag it to reschedule. That updates the interview in the ATS, so everyone's calendar moves with it.</p>`
       : `<p class="meta">${esc(e.note || 'Your event')}</p><p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
     const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.'); renderCal(); });
     const askD = $('#ask-docket'); if (askD) askD.addEventListener('click', () => window.postMessage({ source: 'docket-page', type: 'open' }, location.origin));
@@ -447,25 +452,41 @@
     });
   }
   /* ---- moving your own events ---- */
-  function setTime(id, start, keepFocus) {
-    const all = load(CAL, []), e = all.find((x) => x.id === id); if (!e) return;
-    const len = new Date(e.end) - new Date(e.start);
-    // keep it inside working hours on a weekday
+  const clamp = (start) => {   // keep it inside working hours on a weekday
     const st = new Date(start);
     if (st.getHours() < 8) st.setHours(8, 0, 0, 0);
     if (st.getHours() > 17 || (st.getHours() === 17 && st.getMinutes() > 45)) st.setHours(17, 45, 0, 0);
     while (st.getDay() === 0 || st.getDay() === 6) st.setTime(st.getTime() + (st.getDay() === 6 ? 2 : 1) * DAY);
-    e.start = st.toISOString(); e.end = new Date(st.getTime() + len).toISOString();
-    save(CAL, all); calSel = id;
-    // follow it into another week if it crossed over
+    return st;
+  };
+  const when = (d) => `${d.toLocaleDateString(undefined, { weekday: 'short' })} ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  function follow(id, st, keepFocus) {   // show the week it landed in, keep it selected and focused
     const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
-    weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY));
+    weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY)); calSel = id;
     renderCal();
     if (keepFocus) { const n = document.querySelector(`[data-ev="${CSS.escape(id)}"]`); if (n) n.focus(); }
-    $('#cal-live').textContent = `${e.title} moved to ${st.toLocaleDateString(undefined, { weekday: 'long' })} ${st.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`;
+  }
+  async function setTime(id, start, keepFocus, quiet) {
+    const e = events().find((x) => x.id === id); if (!e) return;
+    const len = new Date(e.end || new Date(e.start).getTime() + 3600000) - new Date(e.start), from = new Date(e.start), st = clamp(start);
+    if (st.getTime() === from.getTime()) return;
+    if (e.kind === 'mine') {
+      const all = load(CAL, []), m = all.find((x) => x.id === id);
+      m.start = st.toISOString(); m.end = new Date(st.getTime() + len).toISOString(); save(CAL, all);
+      follow(id, st, keepFocus);
+      if (!quiet) flash(`Moved to ${when(st)}.`, { label: 'Undo', run: () => setTime(id, from, false, true) });
+    } else {
+      // an interview: reschedule it in the ATS, then redraw from what the ATS says now
+      try {
+        await ask({ type: 'docket:reschedule', interviewId: e.interviewId, start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() });
+        await refresh(); follow(id, st, keepFocus);
+        if (!quiet) flash(`${e.title} rescheduled to ${when(st)}. Saved in the ATS.`, { label: 'Undo', run: () => setTime(id, from, false, true) });
+      } catch (err) { flash(`Couldn't reschedule: ${err.message}`); renderCal(); }
+    }
+    $('#cal-live').textContent = `${e.title} moved to ${when(st)}.`;
   }
   function moveBy(id, minutes, keepFocus) {
-    const e = load(CAL, []).find((x) => x.id === id); if (!e) return;
+    const e = events().find((x) => x.id === id); if (!e) return;
     setTime(id, new Date(new Date(e.start).getTime() + minutes * 60000), keepFocus);
   }
   function startDrag(ev, chip) {
@@ -490,9 +511,9 @@
       ghost.remove(); chip.classList.remove('lifted');
       if (target) {
         const [d, hr] = target.dataset.slot.split('-').map(Number);
-        const e = load(CAL, []).find((x) => x.id === id), mins = new Date(e.start).getMinutes();
+        const e = events().find((x) => x.id === id), mins = new Date(e.start).getMinutes();
         const st = new Date(monday().getTime() + d * DAY); st.setHours(hr, mins, 0, 0);
-        setTime(id, st); flash(`Moved to ${st.toLocaleDateString(undefined, { weekday: 'short' })} ${st.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
+        setTime(id, st);
       } else renderCal();
     };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);

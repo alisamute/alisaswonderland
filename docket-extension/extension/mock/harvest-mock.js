@@ -292,6 +292,23 @@ self.HarvestMock = (() => {
     return empty(204);
   }
 
+  // reschedule an interview. The v3 reference lists PATCH /v3/interviews/{id}; its body wasn't read, so this
+  // mock accepts { starts_at, ends_at } as ISO date-times (inferred).
+  function patchInterview(db, id, body) {
+    const iv = db.interviews.find((i) => i.id === id);
+    if (!iv) return json(404, { message: 'Not Found' });
+    const bad = Object.keys(body || {}).filter((k) => !['starts_at', 'ends_at', 'location', 'video_conferencing_url'].includes(k));
+    if (bad.length) return json(422, { message: 'Unprocessable Content', errors: [`Unknown properties: ${bad.join(', ')}`] });
+    const st = body.starts_at && new Date(body.starts_at), en = body.ends_at && new Date(body.ends_at);
+    if ((st && isNaN(st)) || (en && isNaN(en)) || (st && en && en <= st)) return json(422, { message: 'Unprocessable Content', errors: ['starts_at and ends_at must be valid, with ends_at after starts_at.'] });
+    const t = new Date().toISOString();
+    if (st) iv.starts_at = st.toISOString();
+    if (en) iv.ends_at = en.toISOString();
+    if (body.location !== undefined) iv.location = body.location;
+    iv.updated_at = t; iv.scheduled_at = t;
+    return json(200, strip(iv));
+  }
+
   function createScorecard(db, body) {
     const req = ['interview_kit_id', 'interviewer_id', 'interviewed_at', 'application_id', 'submitter_id'];
     const allowed = [...req, 'status', 'candidate_rating', 'notes', 'private_notes', 'public_notes', 'question_answers', 'candidate_attributes'];
@@ -350,6 +367,12 @@ self.HarvestMock = (() => {
     if (request.method === 'GET' && LISTS[resource] && id) {
       const row = db[resource].find((r) => r.id === Number(id));
       return row ? json(200, strip(row)) : json(404, { message: 'Not Found' });
+    }
+    if (request.method === 'PATCH' && resource === 'interviews' && id) {
+      let body = {}; try { body = await request.json(); } catch (e) {}
+      const res = patchInterview(db, Number(id), body);
+      if (res.status < 300) await persist();
+      return res;
     }
     if (request.method === 'POST') {
       let body = {}; try { body = await request.json(); } catch (e) {}

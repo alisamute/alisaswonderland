@@ -42,6 +42,7 @@ self.HarvestClient = function HarvestClient({ authUrl, baseUrl, clientId, client
   }
   const get = async (path) => (await call('GET', abs(path))).data;
   const post = async (path, body) => (await call('POST', abs(path), body)).data;
+  const patch = async (path, body) => (await call('PATCH', abs(path), body)).data;
 
-  return { list, get, post, getToken };
+  return { list, get, post, patch, getToken };
 };

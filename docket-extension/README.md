@@ -70,10 +70,11 @@ They behave like Greenhouse's:
 **Writes.**
 - `POST /v3/applications/{id}/move` with `{ from_stage_id, to_stage_id }` returns **204**. A `from_stage_id` that doesn't match the current stage gets a 422.
 - `POST /v3/applications/{id}/reject` with `{ rejection_reason_id }` returns **204**.
-- `POST /v3/scorecards` returns **201**. When a scorecard comes in, the interview flips from `awaiting_feedback` to `complete`, as it does in Greenhouse.
+- `POST /v3/scorecards` returns **201**.
+- `PATCH /v3/interviews/{id}` with `{ starts_at, ends_at }` returns **200** and reschedules the interview. Dragging an interview on the try-it calendar uses it. The docs list this endpoint, but the request format is inferred. When a scorecard comes in, the interview flips from `awaiting_feedback` to `complete`, as it does in Greenhouse.
 
 **Inferred** because the docs didn't spell them out, so check before a real build:
-- the shapes of `/v3/interviewers` and `/v3/rejection_reasons`;
+- the shapes of `/v3/interviewers` and `/v3/rejection_reasons`, and the request formats for `PATCH /v3/interviews/{id}` and `POST /v3/applications/{id}/unreject`;
 - how the hiring manager is attached to a job (carried here as user-type `custom_fields` on the job);
 - the rate limit of 75, which comes from the docs' example (the real number isn't published).
 
