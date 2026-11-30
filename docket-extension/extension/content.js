@@ -33,7 +33,7 @@
   const root = el.attachShadow({ mode: 'open' });
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('panel.css')}">
     <button class="launcher" type="button" aria-expanded="false" aria-controls="docket-win" aria-label="Open Docket">
-      <span class="mark" aria-hidden="true">D<i>.</i></span><b class="count" hidden></b><span class="ping" hidden></span></button>
+      <span class="mark" aria-hidden="true">d<i>.</i></span><b class="count" hidden></b><span class="ping" hidden></span></button>
     <section class="win" id="docket-win" role="dialog" aria-label="Docket" hidden></section>
     <div class="toast" role="status"></div>`;
   document.documentElement.append(el);
@@ -83,7 +83,7 @@
 
   // ---------- window ----------
   const frame = (body) => `
-    <header><span class="logo" aria-hidden="true">D<i>.</i></span><span class="wm" aria-label="Docket">docket<i>.</i></span>
+    <header><span class="logo" aria-hidden="true">d<i>.</i></span><span class="wm" aria-label="Docket">docket<i>.</i></span>
       <div class="who"><small>${s && s.me ? `${esc(s.me.name)} · on ${esc(site())}` : esc(site())}</small></div>
       <button class="close" type="button" aria-label="Close Docket">×</button></header>
     <div class="scroll">${body}</div>
