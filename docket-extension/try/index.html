@@ -130,8 +130,16 @@
   .chat nav button.muted { opacity: .75; font-style: italic; }
   .chat nav .badge { font: 600 10.5px var(--mono); background: #FBEB9C; color: var(--ink); border-radius: 8px; padding: 0 6px; }
   .app-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #FBEB9C; color: var(--ink); font: 700 10px var(--mono); margin-right: 4px; }
-  .m .av.docket { background: #FBEB9C; color: var(--ink); border-radius: 50%; font: 700 15px var(--mono); }
+  .m .av.docket { background: #FBEB9C; color: var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: 700 calc(34px * .46)/1 var(--mono); letter-spacing: -.03em; box-shadow: inset 0 0 0 1px rgba(59,53,44,.2); }
   .m .av.docket i { font-style: normal; color: var(--red); }
+  .app-mark { letter-spacing: -.03em; box-shadow: inset 0 0 0 1px rgba(59,53,44,.2); }
+  .sc-note { margin-top: 6px; display: grid; gap: 3px; border-left: 2px solid var(--line); padding-left: 10px; }
+  .sc-note .vote { justify-self: start; font: 600 12px var(--font); border-radius: 4px; padding: 1px 8px; }
+  .sc-note .vote.pos { background: #DDF3E8; color: #135C40; }
+  .sc-note .vote.neg { background: #F6DCD5; color: #8E2F22; }
+  .sc-note p { margin: 0; color: #8C887E; font-size: 13px; }
+  .sc-note p span { color: #A8A396; }
   .thread header small { font-weight: 400; color: var(--soft); }
   .lnk { font-size: 12.5px; color: var(--ink); }
   .room { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
@@ -217,18 +225,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.5.0"></script>
+<script src="shim.js?v=0.5.1"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.5.0"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.5.0"></script>
-<script src="../extension/mock/harvest-client.js?v=0.5.0"></script>
-<script src="../extension/background.js?v=0.5.0"></script>
+<script src="../extension/mock/data.js?v=0.5.1"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.5.1"></script>
+<script src="../extension/mock/harvest-client.js?v=0.5.1"></script>
+<script src="../extension/background.js?v=0.5.1"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.5.0"></script>
+<script src="../extension/content.js?v=0.5.1"></script>
 
 <script>
 (() => {
@@ -252,6 +260,8 @@
   const fmt = (t) => { const d = new Date(t), diff = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY);
     return diff === 0 ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : diff === 1 ? 'Yesterday' : diff < 7 ? d.toLocaleDateString(undefined, { weekday: 'short' }) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000);
+    return s < 45 ? 'just now' : s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : fmt(t); };
   const COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#8a5cd6', '#c2569b', '#3b8c8c', '#b07a2a', '#5c6b74'];
   const colorOf = (email) => COLORS[[...String(email)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
@@ -568,8 +578,8 @@
   function post(key, msg) { const chat = load(CHAT, {}); (chat[key] = chat[key] || []).push({ at: Date.now(), ...msg }); save(CHAT, chat); }
   function logEvent(ev) {
     if (!ev || !ev.text) return;
-    post(ev.log === 'calendar' ? '#calendar-log' : '#hiring-log', { from: DOCKET, text: ev.text });
-    (ev.notify || []).forEach((email) => post(appKey(email), { from: DOCKET, text: ev.text, appId: ev.appId }));
+    post(ev.log === 'calendar' ? '#calendar-log' : '#hiring-log', { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId });
+    (ev.notify || []).forEach((email) => post(appKey(email), { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId }));
     renderChat();
   }
   const seen = () => load(SEEN, {});
@@ -603,7 +613,9 @@
     const msgs = chat[channel] || [];
     const ava = (m) => m.from === DOCKET ? '<span class="av docket">d<i>.</i></span>' : `<span class="av">${esc(initials(nameOf(m.from)))}</span>`;
     $('#msgs').innerHTML = msgs.length ? msgs.map((m) => `<div class="m" style="--c:${m.from === DOCKET ? '#FBEB9C' : colorOf(m.from)}">${ava(m)}
-      <div><b>${esc(m.from === DOCKET ? 'Docket' : nameOf(m.from))}</b><small>${fmt(m.at)}</small><p>${esc(m.text)}</p>
+      <div><b>${esc(m.from === DOCKET ? 'Docket' : nameOf(m.from))}</b><small data-at="${m.at}" title="${esc(new Date(m.at).toLocaleString())}">${ago(m.at)}</small><p>${esc(m.text)}</p>
+      ${m.details ? `<div class="sc-note"><span class="vote ${m.details.positive ? 'pos' : 'neg'}">${esc(m.details.rating)}</span>
+        <p><span>What went well:</span> ${esc(m.details.strengths)}</p><p><span>Main concern:</span> ${esc(m.details.concerns)}</p></div>` : ''}
       ${m.appId ? `<a class="lnk" href="../demo-ats/#app/${m.appId}" target="_blank" rel="noopener">Open in ATS</a>` : ''}</div></div>`).join('')
       : `<p class="empty" style="padding:0">${isApp ? 'Docket will post here when something needs you.' : isLog ? 'Nothing logged yet. Move a candidate, submit a scorecard or change an event.' : 'No messages yet. Say hi.'}</p>`;
     $('#msgs').scrollTop = $('#msgs').scrollHeight;
@@ -611,6 +623,8 @@
     const total = keys.reduce((n, k) => n + (k === channel ? 0 : unreadIn(k)), 0);
     $('#chat-unread').hidden = !total; $('#chat-unread').textContent = total;
   }
+  // keep "just now / 4 min ago" current while a chat is open
+  setInterval(() => { if (!$('#v-chat').hidden) document.querySelectorAll('#msgs small[data-at]').forEach((x) => { x.textContent = ago(Number(x.dataset.at)); }); }, 30000);
   $('#composer').addEventListener('submit', (e) => {
     e.preventDefault(); const t = $('#chat-input').value.trim(); if (!t) return;
     post(channel, { from: me.email, text: t });

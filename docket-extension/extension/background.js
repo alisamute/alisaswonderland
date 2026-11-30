@@ -172,11 +172,11 @@ async function describe(kind, appId, extra = {}) {
       undo_move: `${who} undid a move: ${name} is back in ${extra.stage}.`,
       reject: `${who} marked ${name} as not moving forward (${job.name}).`,
       unreject: `${who} undid the rejection: ${name} is back in ${app.stage_name}.`,
-      scorecard: `${who} submitted a ${extra.round} scorecard for ${name}: ${extra.rating}.`,
+      scorecard: `${who} submitted a ${extra.round} scorecard for ${name}.`,
       reschedule: `${who} rescheduled ${extra.round} · ${name} to ${extra.when}.`,
     }[kind];
     return { kind, text, actor: actor && actor.primary_email, notify: [...new Set(notify)].filter((e) => !actor || e !== actor.primary_email),
-      log: kind === 'reschedule' ? 'calendar' : 'hiring', appId, at: Date.now() };
+      log: kind === 'reschedule' ? 'calendar' : 'hiring', appId, at: Date.now(), details: extra.details || null };
   } catch (e) { return null; }
 }
 
@@ -199,7 +199,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const api = self.HarvestClient(config(userId));
         await api.post('/scorecards', { interview_kit_id: msg.kitId, interviewer_id: userId, submitter_id: userId, interviewed_at: msg.interviewedAt,
           application_id: msg.appId, status: 'complete', candidate_rating: msg.rating, notes: `Strengths: ${msg.strengths}\nConcerns: ${msg.concerns}` });
-        broadcast(await describe('scorecard', msg.appId, { round: msg.round, rating: { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' }[msg.rating] })); return reply({ ok: true });
+        const label = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' }[msg.rating];
+        broadcast(await describe('scorecard', msg.appId, { round: msg.round, rating: label, details: { rating: label, positive: /yes/.test(msg.rating), strengths: msg.strengths, concerns: msg.concerns } })); return reply({ ok: true });
       }
       if (msg.type === 'docket:reschedule') {
         const api = self.HarvestClient(config(await me()));
