@@ -108,12 +108,16 @@ details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
 
 /* scorecard form (interviewers) */
 .sc-form { gap: 8px; }
-.rate { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.rate { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .rate legend { font-size: 12px; color: var(--muted); margin-bottom: 4px; padding: 0; }
-.rate label { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; background: var(--paper); cursor: pointer; }
+.rate label { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--line); border-radius: 6px; padding: 8px 4px; background: var(--paper); cursor: pointer; text-align: center; }
+.rate input { position: absolute; opacity: 0; pointer-events: none; }
+.rate label:has(input:focus-visible) { outline: 2px solid #2a78d6; outline-offset: 1px; }
 .rate label:has(input:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.rate input { accent-color: var(--ink); margin: 0; }
+
 .fld { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
 .fld textarea { font: 13px/1.4 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; resize: vertical; }
 .fld textarea:focus { outline: 2px solid #2a78d6; outline-offset: 0; }
 .timer { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.goes { margin: 0; font-size: 12px; color: var(--ink-2); background: var(--paper); border-radius: 5px; padding: 6px 8px; }

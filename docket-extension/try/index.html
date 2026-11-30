@@ -125,6 +125,19 @@
   .m .av { width: 34px; height: 34px; border-radius: 6px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
   .m b { margin-right: 6px; } .m small { color: var(--soft); }
   .m p { margin: 2px 0 0; white-space: pre-wrap; }
+  .chat nav button { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .chat nav button.has-new { color: var(--paper); font-weight: 600; }
+  .chat nav button.muted { opacity: .75; font-style: italic; }
+  .chat nav .badge { font: 600 10.5px var(--mono); background: #FBEB9C; color: var(--ink); border-radius: 8px; padding: 0 6px; }
+  .app-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #FBEB9C; color: var(--ink); font: 700 10px var(--mono); margin-right: 4px; }
+  .m .av.docket { background: #FBEB9C; color: var(--ink); border-radius: 50%; font: 700 15px var(--mono); }
+  .m .av.docket i { font-style: normal; color: var(--red); }
+  .thread header small { font-weight: 400; color: var(--soft); }
+  .lnk { font-size: 12.5px; color: var(--ink); }
+  .room { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .room li { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 5px 0; }
+  .room .in { color: #135C40; font-weight: 600; } .room .out { color: var(--soft); }
+  .ev .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1baf7a; margin-right: 4px; vertical-align: 1px; }
   .composer { margin: 0 96px 24px 18px; display: flex; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
   .composer input { flex: 1; border: 0; padding: 4px 6px; background: none; }
   .composer input:focus { outline: none; }
@@ -160,7 +173,7 @@
   <div class="tabs" role="tablist" aria-label="Pretend apps">
     <button type="button" role="tab" id="t-mail" aria-controls="v-mail" aria-selected="true" style="--c:var(--s1)"><span class="dot"></span>Mail <span class="unread" id="unread" hidden></span></button>
     <button type="button" role="tab" id="t-cal" aria-controls="v-cal" aria-selected="false" style="--c:var(--s3)"><span class="dot"></span>Calendar</button>
-    <button type="button" role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" style="--c:var(--s2)"><span class="dot"></span>Chat</button>
+    <button type="button" role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" style="--c:var(--s2)"><span class="dot"></span>Chat <span class="unread" id="chat-unread" hidden></span></button>
   </div>
   <label class="me">Signed in as <select id="me" aria-label="Who you are in the demo"></select></label>
 </div>
@@ -204,18 +217,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.4.1"></script>
+<script src="shim.js?v=0.5.0"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.4.1"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.4.1"></script>
-<script src="../extension/mock/harvest-client.js?v=0.4.1"></script>
-<script src="../extension/background.js?v=0.4.1"></script>
+<script src="../extension/mock/data.js?v=0.5.0"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.5.0"></script>
+<script src="../extension/mock/harvest-client.js?v=0.5.0"></script>
+<script src="../extension/background.js?v=0.5.0"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.4.1"></script>
+<script src="../extension/content.js?v=0.5.0"></script>
 
 <script>
 (() => {
@@ -247,7 +260,7 @@
   const nameOf = (email) => (person(email) || { name: email }).name;
 
   /* ---------- seed: everyone's mail and chat, once ---------- */
-  const MAIL = 'docket-try:mail', CAL = 'docket-try:cal', CHAT = 'docket-try:chat';
+  const MAIL = 'docket-try:mail', CAL = 'docket-try:cal', CHAT = 'docket-try:chat', CALLS = 'docket-try:calls';
   function seed() {
     if (load(MAIL, null)) return;
     const e = (first, last) => `${first}.${last}@halden.example`;
@@ -286,7 +299,7 @@
     renderMail(); renderCal(); renderChat();
   }
   $('#me').addEventListener('change', async (e) => { await ask({ type: 'docket:set-user', userId: Number(e.target.value) }); mailSel = null; await refresh(); flash(`You're now ${me.name}.`); });
-  chrome.runtime.onMessage.addListener((m) => { if (m.type === 'docket:changed') refresh(); });   // Docket's own switcher, or a save in Docket
+  chrome.runtime.onMessage.addListener((m) => { if (m.type === 'docket:changed') { if (m.event) logEvent(m.event); refresh(); } });   // a save in Docket, or Docket's own switcher
 
   /* ---------- tabs ---------- */
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -352,6 +365,7 @@
     $('#c-to').value = to; $('#c-su').value = su; $('#c-body').value = body;
     $('#c-title').textContent = existingDraft ? 'Draft' : 'New message';
     const n = $('#c-note'); n.className = ''; n.textContent = fromDocket ? 'Drafted by Docket. Read it, then press Send.' : '';
+    compose.dataset.docket = fromDocket ? '1' : '';
     (to ? $('#c-body') : $('#c-to')).focus();
   }
   const parseTo = () => $('#c-to').value.split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -372,6 +386,7 @@
     all.push({ id: Date.now(), from: me.email, to, subject: $('#c-su').value.trim(), body: $('#c-body').value.trim(), at: Date.now(), readBy: [me.email], starredBy: [], trashedBy: [] });
     save(MAIL, all); compose.hidden = true; draftId = null;
     const names = to.map((x) => (person(x) ? person(x).first : x));
+    if (compose.dataset.docket) logEvent({ log: 'hiring', text: `${me.first} emailed ${names.join(', ')} a reminder: "${$('#c-su').value.trim()}".` });
     flash(`Sent to ${names.join(', ')}.${to.some(person) ? ` Switch to ${names[0]} on the right to see it arrive.` : ''}`);
     folder = 'sent'; mailSel = null; renderMail();
   });
@@ -401,7 +416,7 @@
         const evs = placed[`${d}-${hr}`] || [];
         h += `<button type="button" class="cell" data-slot="${d}-${hr}" aria-label="Add an event ${days[d].toLocaleDateString(undefined, { weekday: 'long' })} at ${hr}:00">${evs.slice(0, 1).map((e) => `
           <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"
-            aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move${e.kind === 'iv' ? ' (reschedules it in the ATS)' : ''}, or use arrow keys: up and down by 15 minutes, left and right by a day."><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
+            aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move${e.kind === 'iv' ? ' (reschedules it in the ATS)' : ''}, or use arrow keys: up and down by 15 minutes, left and right by a day."><b>${e.kind === 'iv' && (load(CALLS, {})[e.interviewId] || []).length ? '<span class="live" aria-label="Someone is in the call room"></span>' : ''}${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
       }
     });
     $('#week').innerHTML = h;
@@ -427,10 +442,25 @@
     $('#side').innerHTML = `<h3>${esc(e.title)}</h3>
       <p class="meta">${s.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}–${en.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</p>
       ${e.kind === 'iv' ? `<p class="meta">${esc(e.job)} · ${esc(e.location || 'Video call')}<br>Interviewers: ${esc(e.people.join(', ') || '—')}<br>${{ complete: 'Done, scorecard in', awaiting_feedback: 'Done, scorecard still due', scheduled: 'Scheduled' }[e.status] || esc(e.status)}${k ? `<br>Candidate status: ${esc(k.status)}` : ''}</p>
+        ${e.video ? (() => { const inRoom = load(CALLS, {})[e.interviewId] || [], here = inRoom.includes(me.email); return `
+        <div class="row"><button class="btn dark" type="button" id="join">${here ? 'Leave call' : 'Join call'}</button><button class="btn" type="button" id="copy-link">Copy link</button></div>
+        <p class="meta" style="word-break:break-all">${esc(e.video)}</p>
+        <p class="meta" style="margin:0"><b>Call room</b> · ${inRoom.length ? `${inRoom.length} here` : 'nobody yet'}</p>
+        <ul class="room">${[...e.room, { name: e.candidate, email: 'candidate', role: 'candidate' }].map((p) => {
+          const isIn = inRoom.includes(p.email);
+          return `<li><span>${esc(p.name)} <span class="meta">· ${esc(p.role)}</span></span><span class="${isIn ? 'in' : 'out'}">${p.role === 'candidate' ? 'joins from their own link' : isIn ? 'In the room' : 'Not here yet'}</span></li>`; }).join('')}</ul>`; })() : ''}
         <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>
         <p class="meta">Drag it to reschedule. That updates the interview in the ATS, so everyone's calendar moves with it.</p>`
       : `<p class="meta">${esc(e.note || 'Your event')}</p><p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
-    const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.'); renderCal(); });
+    const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.');
+      logEvent({ log: 'calendar', text: `${me.first} deleted "${e.title}" (was ${when(new Date(e.start))}).` }); renderCal(); });
+    const join = $('#join'); if (join) join.addEventListener('click', () => {
+      const calls = load(CALLS, {}), inRoom = (calls[e.interviewId] || []).includes(me.email);
+      calls[e.interviewId] = inRoom ? calls[e.interviewId].filter((x) => x !== me.email) : [...(calls[e.interviewId] || []), me.email]; save(CALLS, calls);
+      logEvent({ log: 'calendar', text: `${me.first} ${inRoom ? 'left' : 'joined'} the call room for ${e.title}.` });
+      flash(inRoom ? 'You left the call room.' : `You're in the call room for ${e.title}. Switch to someone else on the panel to see you here.`); renderCal();
+    });
+    const copy = $('#copy-link'); if (copy) copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(e.video); flash('Meeting link copied.'); } catch (err) { flash(e.video); } });
     const askD = $('#ask-docket'); if (askD) askD.addEventListener('click', () => window.postMessage({ source: 'docket-page', type: 'open' }, location.origin));
   }
   function newEventForm(day, hour) {
@@ -448,7 +478,8 @@
       ev.preventDefault();
       const [hh, mm] = $('#ev-time').value.split(':').map(Number); const st = new Date(d); st.setHours(hh, mm, 0, 0);
       const item = { id: `my-${Date.now()}`, owner: me.email, title: $('#ev-title').value.trim(), start: st.toISOString(), end: new Date(st.getTime() + Number($('#ev-len').value) * 60000).toISOString() };
-      save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id; flash('Event saved.'); renderCal();
+      save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id; flash('Event saved.');
+      logEvent({ log: 'calendar', text: `${me.first} added "${item.title}" on ${when(st)}.` }); renderCal();
     });
   }
   /* ---- moving your own events ---- */
@@ -473,12 +504,13 @@
     if (e.kind === 'mine') {
       const all = load(CAL, []), m = all.find((x) => x.id === id);
       m.start = st.toISOString(); m.end = new Date(st.getTime() + len).toISOString(); save(CAL, all);
+      logEvent({ log: 'calendar', text: `${me.first} moved "${m.title}" to ${when(st)}.` });
       follow(id, st, keepFocus);
       if (!quiet) flash(`Moved to ${when(st)}.`, { label: 'Undo', run: () => setTime(id, from, false, true) });
     } else {
       // an interview: reschedule it in the ATS, then redraw from what the ATS says now
       try {
-        await ask({ type: 'docket:reschedule', interviewId: e.interviewId, start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() });
+        await ask({ type: 'docket:reschedule', interviewId: e.interviewId, appId: e.appId, round: e.round, when: when(st), start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() });
         await refresh(); follow(id, st, keepFocus);
         if (!quiet) flash(`${e.title} rescheduled to ${when(st)}. Saved in the ATS.`, { label: 'Undo', run: () => setTime(id, from, false, true) });
       } catch (err) { flash(`Couldn't reschedule: ${err.message}`); renderCal(); }
@@ -523,28 +555,65 @@
   $('#next').addEventListener('click', () => { weekOff++; renderCal(); });
   $('#today').addEventListener('click', () => { weekOff = 0; renderCal(); });
 
-  /* ---------- chat ---------- */
+  /* ---------- chat ----------
+     Channels and DMs are shared by everyone in the demo, so you can write as one person, switch, and reply as another.
+     Docket posts in two ways: a "Docket" conversation per person, with notifications, for things that concern them;
+     and two muted log channels, #hiring-log and #calendar-log, that keep a quiet record of everything. */
   let channel = '#hiring-senior-pd';
+  const SEEN = 'docket-try:seen';
+  const LOGS = ['#hiring-log', '#calendar-log'];
   const dmKey = (a, b) => `dm:${[a, b].sort().join('|')}`;
+  const appKey = (email) => `app:docket:${email}`;
+  const DOCKET = 'docket@app';
+  function post(key, msg) { const chat = load(CHAT, {}); (chat[key] = chat[key] || []).push({ at: Date.now(), ...msg }); save(CHAT, chat); }
+  function logEvent(ev) {
+    if (!ev || !ev.text) return;
+    post(ev.log === 'calendar' ? '#calendar-log' : '#hiring-log', { from: DOCKET, text: ev.text });
+    (ev.notify || []).forEach((email) => post(appKey(email), { from: DOCKET, text: ev.text, appId: ev.appId }));
+    renderChat();
+  }
+  const seen = () => load(SEEN, {});
+  function markSeen(key) { const all = seen(); all[me.email] = { ...(all[me.email] || {}), [key]: Date.now() }; save(SEEN, all); }
+  function unreadIn(key) {
+    if (LOGS.includes(key)) return 0;   // the logs are a quiet record: no notifications
+    const last = (seen()[me.email] || {})[key] || 0;
+    return (load(CHAT, {})[key] || []).filter((m) => m.at > last && m.from !== me.email).length;
+  }
   function renderChat() {
     if (!me) return;
     const chat = load(CHAT, {});
     const chans = ['#hiring-senior-pd', '#design', '#general'];
     const dms = people.filter((p) => p.email !== me.email);
-    if (!chans.includes(channel) && !channel.includes(me.email)) channel = '#hiring-senior-pd';
-    $('#channels').innerHTML = `<b>Halden Group</b><small>Channels</small>${chans.map((c) => `<button type="button" data-ch="${c}" aria-current="${channel === c}">${c}</button>`).join('')}
-      <small>Direct messages</small>${dms.map((p) => `<button type="button" data-ch="${dmKey(me.email, p.email)}" aria-current="${channel === dmKey(me.email, p.email)}">${esc(p.name)}</button>`).join('')}`;
+    const keys = [appKey(me.email), ...chans, ...LOGS, ...dms.map((p) => dmKey(me.email, p.email))];
+    if (!keys.includes(channel)) channel = '#hiring-senior-pd';
+    markSeen(channel);
+    const dot = (k) => { const n = unreadIn(k); return n ? `<span class="badge">${n}</span>` : ''; };
+    const btn = (k, label, extra = '') => `<button type="button" data-ch="${esc(k)}" aria-current="${channel === k}" class="${unreadIn(k) ? 'has-new' : ''} ${extra}"><span>${label}</span>${dot(k)}</button>`;
+    $('#channels').innerHTML = `<b>Halden Group</b>
+      ${btn(appKey(me.email), '<span class="app-mark">d.</span> Docket', 'app')}
+      <small>Channels</small>${chans.map((c) => btn(c, esc(c))).join('')}
+      <small>Logs · no notifications</small>${LOGS.map((c) => btn(c, esc(c), 'muted')).join('')}
+      <small>Direct messages</small>${dms.map((p) => btn(dmKey(me.email, p.email), esc(p.name))).join('')}`;
     document.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => { channel = b.dataset.ch; renderChat(); $('#chat-input').focus(); }));
     const other = channel.startsWith('dm:') ? channel.slice(3).split('|').find((e) => e !== me.email) : null;
-    $('#ch-title').textContent = other ? nameOf(other) : channel;
+    const isApp = channel === appKey(me.email), isLog = LOGS.includes(channel);
+    $('#ch-title').innerHTML = isApp ? 'Docket <small>· updates for you</small>' : isLog ? `${esc(channel)} <small>· everything Docket did, no notifications</small>` : esc(other ? nameOf(other) : channel);
+    $('#composer').hidden = isApp || isLog;
     $('#chat-input').placeholder = `Message ${other ? nameOf(other) : channel}`;
     const msgs = chat[channel] || [];
-    $('#msgs').innerHTML = msgs.length ? msgs.map((m) => `<div class="m" style="--c:${colorOf(m.from)}"><span class="av">${esc(initials(nameOf(m.from)))}</span>
-      <div><b>${esc(nameOf(m.from))}</b><small>${fmt(m.at)}</small><p>${esc(m.text)}</p></div></div>`).join('') : `<p class="empty" style="padding:0">No messages yet. Say hi.</p>`;
+    const ava = (m) => m.from === DOCKET ? '<span class="av docket">d<i>.</i></span>' : `<span class="av">${esc(initials(nameOf(m.from)))}</span>`;
+    $('#msgs').innerHTML = msgs.length ? msgs.map((m) => `<div class="m" style="--c:${m.from === DOCKET ? '#FBEB9C' : colorOf(m.from)}">${ava(m)}
+      <div><b>${esc(m.from === DOCKET ? 'Docket' : nameOf(m.from))}</b><small>${fmt(m.at)}</small><p>${esc(m.text)}</p>
+      ${m.appId ? `<a class="lnk" href="../demo-ats/#app/${m.appId}" target="_blank" rel="noopener">Open in ATS</a>` : ''}</div></div>`).join('')
+      : `<p class="empty" style="padding:0">${isApp ? 'Docket will post here when something needs you.' : isLog ? 'Nothing logged yet. Move a candidate, submit a scorecard or change an event.' : 'No messages yet. Say hi.'}</p>`;
+    $('#msgs').scrollTop = $('#msgs').scrollHeight;
+    // the Chat tab shows how many new things are waiting for you
+    const total = keys.reduce((n, k) => n + (k === channel ? 0 : unreadIn(k)), 0);
+    $('#chat-unread').hidden = !total; $('#chat-unread').textContent = total;
   }
   $('#composer').addEventListener('submit', (e) => {
     e.preventDefault(); const t = $('#chat-input').value.trim(); if (!t) return;
-    const chat = load(CHAT, {}); (chat[channel] = chat[channel] || []).push({ from: me.email, text: t, at: Date.now() }); save(CHAT, chat);
+    post(channel, { from: me.email, text: t });
     $('#chat-input').value = ''; renderChat();
   });
 
@@ -563,6 +632,7 @@
         else if (st.getHours() < 8) st.setHours(9, 0, 0, 0);
         const item = { id: `my-${Date.now()}`, owner: me.email, title: u.searchParams.get('text') || 'Decide', note: (u.searchParams.get('details') || '').split('\n')[0], start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() };
         save(CAL, [...load(CAL, []), item]);
+        logEvent({ log: 'calendar', text: `${me.first} blocked time: "${item.title}" on ${when(st)}.` });
         const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
         weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY)); calSel = item.id;
         show('t-cal'); renderCal(); flash('Added to your calendar. Click it to see or delete it.'); return null;
@@ -574,7 +644,7 @@
   /* ---------- reset ---------- */
   $('#reset').addEventListener('click', async () => {
     await self.HarvestMock.reset();
-    ['docket-try:storage', MAIL, CAL, CHAT].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+    ['docket-try:storage', MAIL, CAL, CHAT, CALLS, 'docket-try:seen'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
 

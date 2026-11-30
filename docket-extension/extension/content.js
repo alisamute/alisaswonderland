@@ -164,6 +164,7 @@
         </fieldset>
         <label class="fld">What went well<textarea name="strengths" rows="2" required placeholder="One or two specifics"></textarea></label>
         <label class="fld">Main concern<textarea name="concerns" rows="2" required placeholder="What would you want the next interviewer to probe?"></textarea></label>
+        <p class="goes">Goes to ${c.goesTo.map((g) => `<b>${esc(g.name)}</b> (${esc(g.role)})`).join(' and ') || 'the hiring team'}, and is saved on ${esc(c.candidate.split(' ')[0])}'s record in the ATS.</p>
         <div class="acts"><button type="submit" class="go">Submit scorecard</button><span class="meta timer" data-clock>about 2 minutes</span></div>
       </form>`).join('')}</section>`);
     if (pageOnly.length) parts.push(`<section><h3>On this page</h3><ul class="here">${pageOnly.map((k) => `
@@ -220,15 +221,16 @@
         const fd = new FormData(f), btn = f.querySelector('button[type="submit"]'), secs = t0 ? Math.round((Date.now() - t0) / 1000) : 0;
         btn.disabled = true; btn.textContent = 'Sending…';
         try {
-          await ask({ type: 'docket:scorecard', appId: c.appId, kitId: c.kitId, interviewedAt: c.interviewedAt, rating: fd.get(`rating-${f.dataset.sc}`), strengths: String(fd.get('strengths')).trim(), concerns: String(fd.get('concerns')).trim() });
+          await ask({ type: 'docket:scorecard', appId: c.appId, kitId: c.kitId, interviewedAt: c.interviewedAt, round: c.round, rating: fd.get(`rating-${f.dataset.sc}`), strengths: String(fd.get('strengths')).trim(), concerns: String(fd.get('concerns')).trim() });
           await load();
-          say(`Scorecard for ${c.candidate.split(' ')[0]} sent to Greenhouse${secs ? ` in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : ''}.`);
+          const to = c.goesTo.map((g) => g.name.split(' ')[0]).join(' and ') || 'the hiring team';
+          say(`Sent to ${to}${secs ? ` in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : ''}. It's on ${c.candidate.split(' ')[0]}'s record in the ATS.`, { label: 'View in ATS', run: () => window.open(atsLink(c.appId), '_blank', 'noopener') });
         } catch (err) { btn.disabled = false; btn.textContent = 'Submit scorecard'; say(`Couldn't send: ${err.message}`); }
       });
     });
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
-      act(b, { type: 'docket:move', appId, from, to }, `Moved to ${b.dataset.toName}.`, { type: 'docket:move', appId, from: to, to: from });
+      act(b, { type: 'docket:move', appId, from, to }, `Moved to ${b.dataset.toName}.`, { type: 'docket:move', appId, from: to, to: from, undo: true });
     }));
     win.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => {
       // two-step: the first click asks, the second one saves (and can still be undone)

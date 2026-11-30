@@ -108,8 +108,11 @@ async function mine(api, by, base, userId, users, jobsAll) {
   const days = (a) => (cur.find((x) => x.application_id === a.id) || {}).days_in_stage || 0;
   base.scorecards = ivs.filter((i) => i.status === 'awaiting_feedback').map((i) => {
     const a = apps.find((x) => x.id === i.application_id), c = candOf(a), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
+    const u = (id) => users.find((x) => x.id === id);
+    const hm = u(cf(jobOf(a), 'hiring_manager')), rec = u(cf(jobOf(a), 'recruiter'));
     return { appId: a.id, interviewId: i.id, candidate: `${c.first_name} ${c.last_name}`, job: jobOf(a).name, round: st ? st.name : 'Interview',
-      kitId: st ? st.id * 10 + 1 : null, interviewedAt: i.starts_at, days: days(a), goal: cf(jobOf(a), 'decision_goal_days') || 2 };
+      kitId: st ? st.id * 10 + 1 : null, interviewedAt: i.starts_at, days: days(a), goal: cf(jobOf(a), 'decision_goal_days') || 2,
+      goesTo: [hm && { name: hm.name, role: 'hiring manager' }, rec && { name: rec.name, role: 'recruiter' }].filter(Boolean) };
   });
   base.known = apps.filter((a) => a.status === 'in_process').map((a) => {
     const c = candOf(a), owe = base.scorecards.find((x) => x.appId === a.id);
@@ -125,9 +128,16 @@ async function calendarFor(api, by, ivs, apps, cands, jobs, stages, users) {
   return ivs.filter((i) => i.starts_at).map((i) => {
     const a = apps.find((x) => x.id === i.application_id); if (!a) return null;
     const c = cands.find((x) => x.id === a.candidate_id), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
-    const who = people.filter((p) => p.interview_id === i.id).map((p) => (users.find((u) => u.id === p.user_id) || {}).name).filter(Boolean);
-    return { id: `iv-${i.id}`, interviewId: i.id, appId: a.id, title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
-      job: (jobs.find((j) => j.id === a.job_id) || {}).name || '', start: i.starts_at, end: i.ends_at, status: i.status, people: who, location: i.location };
+    const u = (id) => users.find((x) => x.id === id) || {};
+    const panel = people.filter((p) => p.interview_id === i.id).map((p) => u(p.user_id)).filter((x) => x.name);
+    const job = jobs.find((j) => j.id === a.job_id) || {};
+    const hm = u(cf(job, 'hiring_manager')), rec = u(cf(job, 'recruiter'));
+    return { id: `iv-${i.id}`, interviewId: i.id, appId: a.id, round: st ? st.name : 'Interview', title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
+      job: job.name || '', start: i.starts_at, end: i.ends_at, status: i.status, people: panel.map((x) => x.name), location: i.location, video: i.video_conferencing_url,
+      // everyone who belongs in the call room: the panel, plus the hiring manager and recruiter if they want to look in
+      room: [...panel.map((x) => ({ name: x.name, email: x.primary_email, role: 'interviewer' })),
+        ...(hm.name && !panel.some((x) => x.id === hm.id) ? [{ name: hm.name, email: hm.primary_email, role: 'hiring manager' }] : []),
+        ...(rec.name && !panel.some((x) => x.id === rec.id) ? [{ name: rec.name, email: rec.primary_email, role: 'recruiter' }] : [])] };
   }).filter(Boolean);
 }
 
@@ -141,10 +151,33 @@ async function refreshBadge(s) {
     await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) || s.scorecards.some((c) => c.days > c.goal) ? '#B0402F' : '#26251F' });
   } catch (e) {}
 }
-async function broadcast() {
+async function broadcast(event) {
   refreshBadge();
   const tabs = await chrome.tabs.query({});
-  tabs.forEach((t) => t.id && chrome.tabs.sendMessage(t.id, { type: 'docket:changed' }).catch(() => {}));
+  tabs.forEach((t) => t.id && chrome.tabs.sendMessage(t.id, { type: 'docket:changed', event }).catch(() => {}));
+}
+// describe a change in plain words, and who should hear about it (hiring manager, recruiter, people on the interview)
+async function describe(kind, appId, extra = {}) {
+  try {
+    const actor = (await admin.list('/users', { ids: [await me()] }))[0];
+    const app = await admin.get(`/applications/${appId}`);
+    const [cand] = await admin.list('/candidates', { ids: [app.candidate_id] });
+    const [job] = await admin.list('/jobs', { ids: [app.job_id] });
+    const users = await admin.list('/users');
+    const email = (id) => (users.find((u) => u.id === id) || {}).primary_email;
+    const name = `${cand.first_name} ${cand.last_name}`, who = actor ? actor.first_name : 'Someone';
+    const notify = [email(cf(job, 'hiring_manager')), email(cf(job, 'recruiter')), ...(extra.people || [])].filter(Boolean);
+    const text = {
+      move: `${who} moved ${name} to ${extra.stage} (${job.name}).`,
+      undo_move: `${who} undid a move: ${name} is back in ${extra.stage}.`,
+      reject: `${who} marked ${name} as not moving forward (${job.name}).`,
+      unreject: `${who} undid the rejection: ${name} is back in ${app.stage_name}.`,
+      scorecard: `${who} submitted a ${extra.round} scorecard for ${name}: ${extra.rating}.`,
+      reschedule: `${who} rescheduled ${extra.round} · ${name} to ${extra.when}.`,
+    }[kind];
+    return { kind, text, actor: actor && actor.primary_email, notify: [...new Set(notify)].filter((e) => !actor || e !== actor.primary_email),
+      log: kind === 'reschedule' ? 'calendar' : 'hiring', appId, at: Date.now() };
+  } catch (e) { return null; }
 }
 
 // ---------- messages from content scripts ----------
@@ -156,7 +189,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const { flags } = await chrome.storage.local.get('flags');
         await chrome.storage.local.set({ flags: { ...(flags || {}), [msg.key]: msg.value } }); return reply({ ok: true });
       }
-      if (msg.type === 'docket:snooze') {   // until: a timestamp, or 0 to show it again now
+      if (msg.type === 'docket:snooze') {   // until: a timestamp, or 0 to show it again now (personal, so not logged)
         const { snoozes } = await chrome.storage.local.get('snoozes');
         const next = { ...(snoozes || {}) }; if (msg.until) next[msg.appId] = msg.until; else delete next[msg.appId];
         await chrome.storage.local.set({ snoozes: next }); broadcast(); return reply({ ok: true });
@@ -166,30 +199,33 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const api = self.HarvestClient(config(userId));
         await api.post('/scorecards', { interview_kit_id: msg.kitId, interviewer_id: userId, submitter_id: userId, interviewed_at: msg.interviewedAt,
           application_id: msg.appId, status: 'complete', candidate_rating: msg.rating, notes: `Strengths: ${msg.strengths}\nConcerns: ${msg.concerns}` });
-        broadcast(); return reply({ ok: true });
+        broadcast(await describe('scorecard', msg.appId, { round: msg.round, rating: { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' }[msg.rating] })); return reply({ ok: true });
       }
       if (msg.type === 'docket:reschedule') {
         const api = self.HarvestClient(config(await me()));
         await api.patch(`/interviews/${msg.interviewId}`, { starts_at: msg.start, ends_at: msg.end });
-        broadcast(); return reply({ ok: true });
+        const people = (await api.list('/interviewers', { interview_ids: [msg.interviewId] })).map((p) => p.user_id);
+        const users = await admin.list('/users');
+        broadcast(await describe('reschedule', msg.appId, { round: msg.round, when: msg.when, people: people.map((id) => (users.find((u) => u.id === id) || {}).primary_email) })); return reply({ ok: true });
       }
       if (msg.type === 'docket:unreject') {
         const api = self.HarvestClient(config(await me()));
         await api.post(`/applications/${msg.appId}/unreject`, {});
-        broadcast(); return reply({ ok: true });
+        broadcast(await describe('unreject', msg.appId)); return reply({ ok: true });
       }
       if (msg.type === 'docket:ats-seen') { await chrome.storage.local.set({ atsUrl: msg.url }); return reply({ ok: true }); }
       if (msg.type === 'docket:set-user') { await chrome.storage.local.set({ userId: Number(msg.userId) }); broadcast(); return reply({ ok: true }); }
       if (msg.type === 'docket:move') {
         const api = self.HarvestClient(config(await me()));
         await api.post(`/applications/${msg.appId}/move`, { from_stage_id: msg.from, to_stage_id: msg.to });
-        broadcast(); return reply({ ok: true });
+        const app = await api.get(`/applications/${msg.appId}`);
+        broadcast(await describe(msg.undo ? 'undo_move' : 'move', msg.appId, { stage: app.stage_name })); return reply({ ok: true });
       }
       if (msg.type === 'docket:reject') {
         const api = self.HarvestClient(config(await me()));
         const [reason] = await api.list('/rejection_reasons');
         await api.post(`/applications/${msg.appId}/reject`, { rejection_reason_id: reason.id });
-        broadcast(); return reply({ ok: true });
+        broadcast(await describe('reject', msg.appId)); return reply({ ok: true });
       }
       // the demo ATS page, when the extension is installed, sends its raw API calls here so both share one dataset
       if (msg.type === 'docket:raw') {
