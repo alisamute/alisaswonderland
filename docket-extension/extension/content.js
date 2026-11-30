@@ -33,13 +33,13 @@
   const root = el.attachShadow({ mode: 'open' });
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('panel.css')}">
     <button class="launcher" type="button" aria-expanded="false" aria-controls="docket-win" aria-label="Open Docket">
-      <span class="mark" aria-hidden="true">d<i>.</i></span><b class="count" hidden></b><span class="ping" hidden></span></button>
+      <span class="mark" aria-hidden="true">D<i>.</i></span><b class="count" hidden></b><span class="ping" hidden></span></button>
     <section class="win" id="docket-win" role="dialog" aria-label="Docket" hidden></section>
     <div class="toast" role="status"></div>`;
   document.documentElement.append(el);
   if (!document.getElementById('docket-fonts')) {
     document.head.append(Object.assign(document.createElement('link'), { id: 'docket-fonts', rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap' }));
+      href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap' }));
   }
   // sit above Gmail's compose windows and Slack's composer
   const lift = () => el.style.setProperty('--lift', /Gmail|Outlook|Mail/.test(site()) ? '76px' : /Slack|Chat/.test(site()) ? '92px' : '0px');
@@ -83,8 +83,8 @@
 
   // ---------- window ----------
   const frame = (body) => `
-    <header><span class="mark" aria-hidden="true">d<i>.</i></span>
-      <div class="who"><b>Docket</b><small>${s && s.me ? `${esc(s.me.name)} · on ${esc(site())}` : esc(site())}</small></div>
+    <header><span class="wm" aria-label="Docket">docket<i>.</i></span>
+      <div class="who"><small>${s && s.me ? `${esc(s.me.name)} · on ${esc(site())}` : esc(site())}</small></div>
       <button class="close" type="button" aria-label="Close Docket">×</button></header>
     <div class="scroll">${body}</div>
     <footer><label>Test mode, signed in as <select id="who">${s ? s.people.map((p) => `<option value="${p.id}"${s.me && p.id === s.me.id ? ' selected' : ''}>${esc(p.name)} · ${esc(roleName(p.role))}</option>`).join('') : ''}</select></label></footer>`;

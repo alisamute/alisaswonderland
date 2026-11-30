@@ -7,7 +7,7 @@
 <title>Try Docket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Try-it demo for the Docket extension. The mail, calendar and chat apps here are generic stand-ins
      (not any real product) so the real Docket code has somewhere to live. Data is made up. */
@@ -25,8 +25,9 @@
 
   /* what this page is */
   .intro { background: var(--demo); color: var(--demo-ink); padding: 12px max(16px, 3vw); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
-  .intro b { font: 600 15px var(--mono); }
-  .intro b i { font-style: normal; color: var(--coral); }
+  .intro b { font: 700 20px/1 var(--mono); letter-spacing: -.03em; }
+  .intro b i { font-style: normal; color: #D2563F; }
+  .intro b span { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #d9d2c2; margin-left: 10px; vertical-align: 3px; }
   .intro p { margin: 0; color: #d9d2c2; font-size: 13.5px; max-width: 72ch; }
   .intro .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .intro .acts a, .intro .acts button { color: var(--demo-ink); border: 1px solid rgba(243,239,230,.3); background: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; text-decoration: none; }
@@ -111,8 +112,8 @@
 </head>
 <body>
 <div class="intro" role="note">
-  <b>d<i>.</i> Try Docket</b>
-  <p>This simulates the Docket browser extension. The mail, calendar and chat apps are pretend, and so is everyone in them. Click the <b>d.</b> in the bottom-right corner.</p>
+  <b>docket<i>.</i><span>Try it</span></b>
+  <p>This simulates the Docket browser extension. The mail, calendar and chat apps are pretend, and so is everyone in them. Click the <b style="font-family:'IBM Plex Mono',monospace;font-weight:700">D.</b> in the bottom-right corner.</p>
   <div class="acts"><button type="button" id="reset">Reset demo</button><a href="../demo-ats/" target="_blank" rel="noopener">Open the demo ATS</a></div>
 </div>
 

@@ -7,7 +7,7 @@ A Chrome extension that puts Docket in the **corner of the sites a hiring manage
 - Outlook
 - the ATS
 
-A small "d." launcher shows how many decisions are waiting on you. Click it and a Docket window pops open.
+A small "D." launcher shows how many decisions are waiting on you. Click it and a Docket window pops open.
 
 The data comes from a mock of **Greenhouse's Harvest API v3**, with real request and response shapes and test data
 for a made-up company, Halden Group. No Greenhouse account is needed.
