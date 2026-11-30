@@ -837,9 +837,8 @@
     var navScroll = function () {
       var y = scrollY;
       nav.classList.toggle('scrolled', y > 24);
-      if (y <= 24) nav.classList.remove('peek');
-      else if (y < lastY - 6) nav.classList.add('peek');
-      else if (y > lastY + 6) nav.classList.remove('peek');
+      // the header stays on screen once you scroll: logo, links and its paper strip
+      nav.classList.toggle('peek', y > 24);
       if (Math.abs(y - lastY) > 6) lastY = y;
     };
     addEventListener('scroll', navScroll, { passive: true });
