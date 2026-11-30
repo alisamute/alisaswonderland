@@ -14,18 +14,22 @@
 }
 
 /* the bubble in the corner */
-.launcher { position: fixed; right: 22px; bottom: calc(22px + var(--lift)); width: 54px; height: 54px; border-radius: 50%;
-  border: 0; color: var(--ink); cursor: pointer; display: grid; place-items: center;
-  background: var(--pad);
-  box-shadow: 0 12px 28px -12px rgba(38,37,31,.65), 0 0 0 1px rgba(59,53,44,.18); transition: transform .15s; }
+.launcher { position: fixed; right: 22px; bottom: calc(22px + var(--lift)); border: 0; padding: 0; cursor: pointer;
+  box-shadow: 0 12px 28px -12px rgba(38,37,31,.65); transition: transform .15s; }
 .launcher:hover { transform: translateY(-2px); }
-.launcher .mark { font: 700 23px/1 var(--mono); letter-spacing: -.03em; margin-top: -2px; }
-.launcher .mark i { font-style: normal; color: var(--red); }
+/* the d. logo: one recipe for the launcher and the window header, only the size differs */
+.launcher, .logo { --s: 54px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--pad);
+  display: flex; align-items: center; justify-content: center; color: var(--ink);
+  font: 700 calc(var(--s) * .46)/1 var(--mono); letter-spacing: -.03em; }
+.launcher .mark, .logo { font-weight: 700; }
+.launcher .mark i, .logo i { font-style: normal; color: var(--red); }
+.launcher::after, .logo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px rgba(59,53,44,.2) inset; pointer-events: none; }
+.logo { --s: 32px; position: relative; flex: none; }
 .count { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
   background: var(--ink); color: var(--pad); font: 600 11px/20px var(--mono); text-align: center; box-shadow: 0 0 0 2px #fff; }
 .count.late { background: var(--red); }
 /* a soft ring when one of your candidates is mentioned on the page */
-.ping { position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--red); animation: ping 2.2s ease-out infinite; pointer-events: none; }
+.ping { position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgba(38,37,31,.35); animation: ping 2.2s ease-out infinite; pointer-events: none; }
 @keyframes ping { 0% { opacity: .9; transform: scale(.92); } 70%, 100% { opacity: 0; transform: scale(1.25); } }
 
 /* the window */
@@ -35,9 +39,7 @@
   transform-origin: bottom right; animation: pop .18s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
-.logo { width: 32px; height: 32px; border-radius: 50%; background: var(--pad); box-shadow: 0 0 0 1px rgba(59,53,44,.18) inset;
-  display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--mono); letter-spacing: -.03em; color: var(--ink); flex: none; }
-.logo i { font-style: normal; color: var(--red); }
+
 .wm { font: 700 20px/1 var(--mono); letter-spacing: -.03em; color: var(--ink); flex: none; }
 .wm i { font-style: normal; color: var(--red); }
 .who { display: grid; min-width: 0; border-left: 1px solid var(--line); padding-left: 12px; }
