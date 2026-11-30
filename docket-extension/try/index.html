@@ -97,6 +97,13 @@
   .ev.mine { background: #DDF3E8; border-left-color: var(--s3); }
   .ev.sel { box-shadow: 0 0 0 2px var(--ink); }
   .ev b { display: block; font-weight: 600; }
+  .ev.mine { cursor: grab; touch-action: none; }
+  .ev.mine:active { cursor: grabbing; }
+  .ev.lifted { opacity: .35; }
+  .ghost { position: fixed; z-index: 50; pointer-events: none; border-radius: 4px; padding: 3px 6px; font-size: 11.5px; line-height: 1.25; background: #DDF3E8;
+    border-left: 3px solid var(--s3); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+  .ghost b { display: block; font-weight: 600; }
+  .week .cell.drop { background: #E7F4EC; box-shadow: inset 0 0 0 2px var(--s3); }
   .side { border: 1px solid var(--line); border-radius: 8px; background: var(--app); padding: 14px; display: grid; gap: 8px; position: sticky; top: 16px; }
   .side h3 { margin: 0; font-size: 15px; }
   .side .meta { color: var(--soft); font-size: 13px; }
@@ -166,13 +173,14 @@
 </section>
 
 <section class="view" id="v-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
-  <p class="hint">Interviews come straight from the ATS. Click one for details, or click an empty slot to add your own event.</p>
+  <p class="hint">Interviews come straight from the ATS. Click one for details, click an empty slot to add your own event, and drag your own events to move them.</p>
   <div class="cal">
     <div class="cal-main">
       <div class="cal-head"><h2 id="cal-title">This week</h2><button class="btn" type="button" id="prev" aria-label="Previous week">←</button><button class="btn" type="button" id="today">Today</button><button class="btn" type="button" id="next" aria-label="Next week">→</button></div>
       <div class="week" id="week"></div>
     </div>
     <aside class="side" id="side" aria-live="polite"></aside>
+    <p id="cal-live" class="sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
   </div>
 </section>
 
@@ -385,13 +393,24 @@
       for (let d = 0; d < 5; d++) {
         const evs = placed[`${d}-${hr}`] || [];
         h += `<button type="button" class="cell" data-slot="${d}-${hr}" aria-label="Add an event ${days[d].toLocaleDateString(undefined, { weekday: 'long' })} at ${hr}:00">${evs.slice(0, 1).map((e) => `
-          <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
+          <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"
+            ${e.kind === 'mine' ? `aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move, or use arrow keys: up and down by 15 minutes, left and right by a day."` : ''}><b>${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
       }
     });
     $('#week').innerHTML = h;
     document.querySelectorAll('[data-ev]').forEach((x) => {
       const pick = (ev) => { ev.stopPropagation(); calSel = x.dataset.ev; renderCal(); };
-      x.addEventListener('click', pick); x.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') pick(ev); });
+      const ownEvent = x.classList.contains('mine');
+      x.addEventListener('click', (ev) => { ev.stopPropagation(); if (!x.dataset.dragged) pick(ev); delete x.dataset.dragged; });
+      x.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') return pick(ev);
+        if (!ownEvent) return;
+        const step = { ArrowUp: -15, ArrowDown: 15, ArrowLeft: -1440, ArrowRight: 1440 }[ev.key];
+        if (step == null) return;
+        ev.preventDefault(); ev.stopPropagation();
+        moveBy(x.dataset.ev, step, true);
+      });
+      if (ownEvent) x.addEventListener('pointerdown', (ev) => startDrag(ev, x));
     });
     document.querySelectorAll('[data-slot]').forEach((c) => c.addEventListener('click', () => { const [d, hr] = c.dataset.slot.split('-').map(Number); calSel = null; newEventForm(d, hr); }));
     const e = events().find((x) => x.id === calSel);
@@ -403,8 +422,9 @@
     $('#side').innerHTML = `<h3>${esc(e.title)}</h3>
       <p class="meta">${s.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}–${en.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</p>
       ${e.kind === 'iv' ? `<p class="meta">${esc(e.job)} · ${esc(e.location || 'Video call')}<br>Interviewers: ${esc(e.people.join(', ') || '—')}<br>${{ complete: 'Done, scorecard in', awaiting_feedback: 'Done, scorecard still due', scheduled: 'Scheduled' }[e.status] || esc(e.status)}${k ? `<br>Candidate status: ${esc(k.status)}` : ''}</p>
-        <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>`
-      : `<p class="meta">${esc(e.note || 'Your event')}</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
+        <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>
+        <p class="meta">Interviews are booked in the ATS with the candidate and the panel, so they don't move here. Ask the recruiter to reschedule.</p>`
+      : `<p class="meta">${esc(e.note || 'Your event')}</p><p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
     const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.'); renderCal(); });
     const askD = $('#ask-docket'); if (askD) askD.addEventListener('click', () => window.postMessage({ source: 'docket-page', type: 'open' }, location.origin));
   }
@@ -426,6 +446,58 @@
       save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id; flash('Event saved.'); renderCal();
     });
   }
+  /* ---- moving your own events ---- */
+  function setTime(id, start, keepFocus) {
+    const all = load(CAL, []), e = all.find((x) => x.id === id); if (!e) return;
+    const len = new Date(e.end) - new Date(e.start);
+    // keep it inside working hours on a weekday
+    const st = new Date(start);
+    if (st.getHours() < 8) st.setHours(8, 0, 0, 0);
+    if (st.getHours() > 17 || (st.getHours() === 17 && st.getMinutes() > 45)) st.setHours(17, 45, 0, 0);
+    while (st.getDay() === 0 || st.getDay() === 6) st.setTime(st.getTime() + (st.getDay() === 6 ? 2 : 1) * DAY);
+    e.start = st.toISOString(); e.end = new Date(st.getTime() + len).toISOString();
+    save(CAL, all); calSel = id;
+    // follow it into another week if it crossed over
+    const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+    weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY));
+    renderCal();
+    if (keepFocus) { const n = document.querySelector(`[data-ev="${CSS.escape(id)}"]`); if (n) n.focus(); }
+    $('#cal-live').textContent = `${e.title} moved to ${st.toLocaleDateString(undefined, { weekday: 'long' })} ${st.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`;
+  }
+  function moveBy(id, minutes, keepFocus) {
+    const e = load(CAL, []).find((x) => x.id === id); if (!e) return;
+    setTime(id, new Date(new Date(e.start).getTime() + minutes * 60000), keepFocus);
+  }
+  function startDrag(ev, chip) {
+    if (ev.button !== 0) return;
+    const id = chip.dataset.ev, x0 = ev.clientX, y0 = ev.clientY;
+    let ghost = null, target = null;
+    const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-slot]'); };
+    const move = (e) => {
+      if (!ghost && Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return;   // a click, not a drag (yet)
+      if (!ghost) {
+        const r = chip.getBoundingClientRect();
+        ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.innerHTML = chip.innerHTML; ghost.style.width = r.width + 'px';
+        document.body.append(ghost); chip.classList.add('lifted'); chip.dataset.dragged = '1';
+      }
+      ghost.style.left = (e.clientX - 20) + 'px'; ghost.style.top = (e.clientY - 12) + 'px';
+      const c = cellAt(e.clientX, e.clientY);
+      if (c !== target) { if (target) target.classList.remove('drop'); target = c; if (target) target.classList.add('drop'); }
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!ghost) return;
+      ghost.remove(); chip.classList.remove('lifted');
+      if (target) {
+        const [d, hr] = target.dataset.slot.split('-').map(Number);
+        const e = load(CAL, []).find((x) => x.id === id), mins = new Date(e.start).getMinutes();
+        const st = new Date(monday().getTime() + d * DAY); st.setHours(hr, mins, 0, 0);
+        setTime(id, st); flash(`Moved to ${st.toLocaleDateString(undefined, { weekday: 'short' })} ${st.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
+      } else renderCal();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+
   $('#prev').addEventListener('click', () => { weekOff--; renderCal(); });
   $('#next').addEventListener('click', () => { weekOff++; renderCal(); });
   $('#today').addEventListener('click', () => { weekOff = 0; renderCal(); });
