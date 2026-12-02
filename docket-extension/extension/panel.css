@@ -121,3 +121,14 @@ details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
 .timer { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 .goes { margin: 0; font-size: 12px; color: var(--ink-2); background: var(--paper); border-radius: 5px; padding: 6px 8px; }
+
+/* rate before you read, the reveal, and the recruiter view */
+.rbr { margin: 0; font-size: 12px; color: var(--ink-2); }
+.rbr::before { content: "◐ "; color: var(--muted); }
+.reveal .other { border-top: 1px solid var(--line-2); padding-top: 6px; display: grid; gap: 2px; font-size: 13px; }
+.reveal .other p { margin: 0; color: #8C887E; font-size: 12.5px; }
+.reveal .other p span { color: #A8A396; }
+.vote { font: 600 11px var(--sans); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+.vote.pos { background: #DDF3E8; color: var(--green); }
+.vote.neg { background: #F6DCD5; color: #8E2F22; }
+.remind-all { margin-bottom: 8px; }

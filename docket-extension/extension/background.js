@@ -33,6 +33,8 @@ async function summary() {
   const base = { atsUrl: atsUrl || null, flags: flags || {}, me: meUser && { id: meUser.id, name: meUser.name, first: meUser.first_name, title: meUser.job_title, role: cf(meUser, 'demo_role'), email: meUser.primary_email },
     people, jobs: jobs.map((j) => ({ id: j.id, name: j.name })), decisions: [], chase: [], known: [], scorecards: [], calendar: [] };
   await mine(api, by, base, userId, users, jobsAll);
+  base.rec = await recruiterView(api, by, userId, users, jobsAll);
+  if (base.rec) base.known = base.known.concat(base.rec.known).filter((k, i, arr) => arr.findIndex((x) => x.appId === k.appId) === i);
   if (!jobs.length) return base;
 
   const apps = await api.list('/applications', { job_ids: jobs.map((j) => j.id), status: 'in_process' });
@@ -92,6 +94,55 @@ async function summary() {
   return base;
 }
 
+// the recruiter's side: everything stuck across their jobs, worst first
+async function recruiterView(api, by, userId, users, jobsAll) {
+  const jobs = jobsAll.filter((j) => cf(j, 'recruiter') === userId);
+  if (!jobs.length) return null;
+  const apps = await api.list('/applications', { job_ids: jobs.map((j) => j.id), status: 'in_process' });
+  if (!apps.length) return { jobs: jobs.map((j) => j.name), chase: [], waiting: [], known: [] };
+  const ids = apps.map((a) => a.id);
+  const [cands, cur, ivs, stages] = await Promise.all([
+    by('/candidates', 'ids', [...new Set(apps.map((a) => a.candidate_id))]),
+    by('/application_stages', 'application_ids', ids, { current: true }),
+    by('/interviews', 'application_ids', ids),
+    api.list('/job_interview_stages', { job_ids: jobs.map((j) => j.id) }),
+  ]);
+  const owed = ivs.filter((i) => i.status === 'awaiting_feedback');
+  const panel = owed.length ? await by('/interviewers', 'interview_ids', owed.map((i) => i.id)) : [];
+  const u = (id) => users.find((x) => x.id === id) || {};
+  const job = (a) => jobs.find((j) => j.id === a.job_id);
+  const name = (a) => { const c = cands.find((x) => x.id === a.candidate_id); return `${c.first_name} ${c.last_name}`; };
+  const days = (a) => (cur.find((x) => x.application_id === a.id) || {}).days_in_stage || 0;
+  const goal = (a) => cf(job(a), 'decision_goal_days') || 2;
+  const chase = owed.map((i) => {
+    const a = apps.find((x) => x.id === i.application_id), who = u((panel.find((p) => p.interview_id === i.id) || {}).user_id);
+    const st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
+    return { appId: a.id, candidate: name(a), job: job(a).name, round: st ? st.name : 'Interview', days: days(a), goal: goal(a),
+      interviewer: who.name ? { name: who.name, first: who.first_name, email: who.primary_email } : null };
+  });
+  const waiting = apps.filter((a) => a.needs_decision).map((a) => {
+    const hm = u(cf(job(a), 'hiring_manager'));
+    return { appId: a.id, candidate: name(a), job: job(a).name, stage: a.stage_name, days: days(a), goal: goal(a), hm: { name: hm.name, first: hm.first_name, email: hm.primary_email } };
+  });
+  const late = (x) => x.days - x.goal;
+  return { jobs: jobs.map((j) => j.name), chase: chase.sort((a, b) => late(b) - late(a)), waiting: waiting.sort((a, b) => late(b) - late(a)),
+    known: apps.map((a) => ({ appId: a.id, name: name(a), job: job(a).name, stage: a.stage_name, days: days(a), goal: goal(a), status: a.needs_decision ? `Waiting on ${u(cf(job(a), 'hiring_manager')).first_name}` : a.stage_name })) };
+}
+
+// "rate before you read": the other scorecards on a candidate, shown only after you've submitted yours
+async function othersFor(appId) {
+  const userId = await me();
+  const api = self.HarvestClient(config(userId));
+  const mineIn = await api.list('/scorecards', { application_ids: [appId], interviewer_ids: [userId], status: 'complete' });
+  if (!mineIn.length) return { locked: true, cards: [] };
+  const [all, users, stages] = await Promise.all([api.list('/scorecards', { application_ids: [appId], status: 'complete' }), admin.list('/users'), api.list('/job_interview_stages')]);
+  const label = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no', no_decision: 'No decision' };
+  return { locked: false, cards: all.filter((x) => x.interviewer_id !== userId).map((x) => {
+    const st = stages.find((s) => s.id === Math.floor(x.interview_kit_id / 10));
+    return { by: (users.find((u) => u.id === x.interviewer_id) || {}).name, round: st ? st.name : 'Interview', rating: label[x.candidate_rating], positive: /yes/.test(x.candidate_rating),
+      strengths: pick(x.notes, 'Strengths'), concerns: pick(x.notes, 'Concerns') }; }) };
+}
+
 // what this person owes as an interviewer, and the interviews on their own calendar
 async function mine(api, by, base, userId, users, jobsAll) {
   const rows = await api.list('/interviewers', { user_ids: [userId] });
@@ -146,7 +197,7 @@ async function refreshBadge(s) {
   try {
     s = s || await summary();
     const owed = s.decisions.filter((d) => d.needsDecision && !d.snoozed);
-    const n = owed.length + s.scorecards.length;
+    const n = owed.length + s.scorecards.length + (s.rec ? s.rec.chase.length + s.rec.waiting.filter((w) => w.days >= w.goal).length : 0);
     await chrome.action.setBadgeText({ text: n ? String(n) : '' });
     await chrome.action.setBadgeBackgroundColor({ color: owed.some((d) => d.days > d.goal) || s.scorecards.some((c) => c.days > c.goal) ? '#B0402F' : '#26251F' });
   } catch (e) {}
@@ -176,7 +227,7 @@ async function describe(kind, appId, extra = {}) {
       reschedule: `${who} rescheduled ${extra.round} · ${name} to ${extra.when}.`,
     }[kind];
     return { kind, text, actor: actor && actor.primary_email, notify: [...new Set(notify)].filter((e) => !actor || e !== actor.primary_email),
-      log: kind === 'reschedule' ? 'calendar' : 'hiring', appId, at: Date.now(), details: extra.details || null };
+      log: kind === 'reschedule' ? 'calendar' : 'hiring', appId, candidate: name, at: Date.now(), details: extra.details || null };
   } catch (e) { return null; }
 }
 
@@ -209,6 +260,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const users = await admin.list('/users');
         broadcast(await describe('reschedule', msg.appId, { round: msg.round, when: msg.when, people: people.map((id) => (users.find((u) => u.id === id) || {}).primary_email) })); return reply({ ok: true });
       }
+      if (msg.type === 'docket:others') return reply({ ok: true, data: await othersFor(msg.appId) });
       if (msg.type === 'docket:unreject') {
         const api = self.HarvestClient(config(await me()));
         await api.post(`/applications/${msg.appId}/unreject`, {});

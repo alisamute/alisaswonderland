@@ -1,6 +1,6 @@
 /* Service worker that answers the mock Greenhouse API. Any request from this page to ./api/... is caught
    here and answered by harvest-mock.js; everything else goes to the network as usual. */
-importScripts('data.js', 'harvest-mock.js');
+importScripts('data.js?v=0.6.1', 'harvest-mock.js?v=0.6.1');   // versioned so an update never runs on stale files
 
 const BASE = new URL('./api', self.registration.scope).pathname;   // e.g. /docket-extension/demo-ats/api
 

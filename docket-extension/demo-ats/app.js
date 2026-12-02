@@ -14,7 +14,7 @@
 
   // ---------- start the in-browser API ----------
   if (!('serviceWorker' in navigator)) { app.innerHTML = '<main><p>This demo needs a browser with service workers.</p></main>'; return; }
-  await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.register('sw.js?v=0.6.1', { updateViaCache: 'none' });
   await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
 
@@ -171,7 +171,8 @@
       || stages.findIndex((s) => s.id === b.job_interview_stage_id) - stages.findIndex((s) => s.id === a.job_interview_stage_id));
     const rows = apps.map((a) => {
       const c = v.cand(a.candidate_id), ivs = v.ivsOf(a), cards = v.cardsOf(a), w = v.waitingOn(a);
-      const votes = Object.entries(cards.reduce((m, s) => ((m[s.candidate_rating] = (m[s.candidate_rating] || 0) + 1), m), {})).sort((x, y) => ['strong_yes', 'yes', 'no_decision', 'no', 'strong_no'].indexOf(x[0]) - ['strong_yes', 'yes', 'no_decision', 'no', 'strong_no'].indexOf(y[0])).map(([k, n]) => `${n} ${RATING[k]}`).join(' · ');
+      const hide = ivs.some((i) => i.status === 'awaiting_feedback' && i.people.some((p) => p.user_id === me.id));
+      const votes = hide ? 'Hidden until you submit' : Object.entries(cards.reduce((m, s) => ((m[s.candidate_rating] = (m[s.candidate_rating] || 0) + 1), m), {})).sort((x, y) => ['strong_yes', 'yes', 'no_decision', 'no', 'strong_no'].indexOf(x[0]) - ['strong_yes', 'yes', 'no_decision', 'no', 'strong_no'].indexOf(y[0])).map(([k, n]) => `${n} ${RATING[k]}`).join(' · ');
       return `<tr><td><a href="#app/${a.id}"><b>${esc(name(c))}</b></a><br><small>${esc(c.company)} · ${esc(c.addresses[0] ? c.addresses[0].value : '')}</small></td>
         <td><span class="stage">${a.status === 'rejected' ? 'Rejected' : esc(a.stage_name)}</span></td>
         <td>${ivs.length ? `${ivs.filter((i) => i.status === 'complete').length} of ${ivs.length}` : '—'}</td><td>${votes || '—'}</td>
@@ -191,13 +192,16 @@
     const stages = d.stages.filter((s) => s.job_id === j.id).sort((x, y) => x.sort_order - y.sort_order);
     const cur = stages.findIndex((s) => s.id === a.job_interview_stage_id);
     const w = v.waitingOn(a), cards = v.cardsOf(a);
+    // rate before you read: if you still owe a scorecard here, other people's ratings and notes stay hidden
+    const owesHere = v.ivsOf(a).some((i) => i.status === 'awaiting_feedback' && i.people.some((p) => p.user_id === me.id));
     const rounds = v.ivsOf(a).map((i) => {
       const st = d.stages.find((s) => s.id * 10 + 2 === i.job_interview_id), who = i.people[0] ? v.u(i.people[0].user_id) : { name: '—' };
       const sc = cards.find((s) => s.interview_kit_id === (st ? st.id * 10 + 1 : 0));
       const mine = i.people.some((p) => p.user_id === me.id);
       const status = i.status === 'complete' ? '<span class="pill ok">Scorecard in</span>' : i.status === 'awaiting_feedback' ? `<span class="pill due">Scorecard due · interviewed ${rel(i.starts_at)}</span>` : `<span class="pill">Scheduled ${rel(i.starts_at)}</span>`;
       const notes = sc ? split(sc.notes) : null;
-      const body = sc ? `<div class="sc"><b>${RATING[sc.candidate_rating]}</b> · submitted ${rel(sc.submitted_at)}</div><div><span class="plus">+</span> ${esc(notes.plus)}</div>${notes.minus ? `<div><span class="minus">−</span> ${esc(notes.minus)}</div>` : ''}`
+      const body = sc && owesHere && sc.interviewer_id !== me.id ? `<div class="sc">Hidden until you submit your scorecard, so your rating is your own.</div>`
+        : sc ? `<div class="sc"><b>${RATING[sc.candidate_rating]}</b> · submitted ${rel(sc.submitted_at)}</div><div><span class="plus">+</span> ${esc(notes.plus)}</div>${notes.minus ? `<div><span class="minus">−</span> ${esc(notes.minus)}</div>` : ''}`
         : i.status === 'awaiting_feedback' && mine ? scorecardForm(st, i) : i.status === 'awaiting_feedback' ? `<div class="sc">Waiting on ${esc(who.name)}.</div>` : '';
       return `<div class="round"><div class="hd"><b>${esc(st ? st.name : 'Interview')} · ${esc(who.name)}</b>${status}</div>${body}</div>`;
     }).join('');

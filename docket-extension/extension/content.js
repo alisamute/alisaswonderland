@@ -110,7 +110,12 @@
 
   // ---------- data ----------
   async function load() {
-    try { s = await ask({ type: 'docket:summary' }); if (!isDemoAts && s.atsUrl) ATS_URL = s.atsUrl; scan(); badge(); if (open) draw(); }
+    try {
+      const prev = s && s.me && s.me.id;
+      s = await ask({ type: 'docket:summary' });
+      if (prev && s.me && s.me.id !== prev) revealed = {};   // a new person doesn't see the last person's reveal
+      if (!isDemoAts && s.atsUrl) ATS_URL = s.atsUrl; scan(); badge(); if (open) draw();
+    }
     catch (e) { s = null; if (open) { setHTML(win, frame(`<p class="empty">Docket couldn't load: ${esc(e.message)}</p>`)); wire(); } }
   }
   // which of your candidates are on this page (local text match only)
@@ -123,8 +128,10 @@
   }
   const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed) : []);
   const owedCards = () => (s ? s.scorecards : []);
+  const recStuck = () => (s && s.rec ? s.rec.chase.length + s.rec.waiting.filter((w) => w.days >= w.goal).length : 0);
+  let revealed = {};   // appId → the other scorecards, once you've submitted yours
   function badge() {
-    const n = waiting().length + owedCards().length;
+    const n = waiting().length + owedCards().length + recStuck();
     const c = $('.count'); c.hidden = !n; c.textContent = n;
     c.classList.toggle('late', waiting().some((d) => d.days > d.goal) || owedCards().some((x) => x.days > x.goal));
     if (lastCount !== null && n !== lastCount) live.textContent = `Docket: ${n} ${n === 1 ? 'thing' : 'things'} waiting on you.`;
@@ -164,14 +171,35 @@
         </fieldset>
         <label class="fld">What went well<textarea name="strengths" rows="2" required placeholder="One or two specifics"></textarea></label>
         <label class="fld">Main concern<textarea name="concerns" rows="2" required placeholder="What would you want the next interviewer to probe?"></textarea></label>
+        <p class="rbr">Other interviewers' scorecards stay hidden until you submit yours, so your rating is your own.</p>
         <p class="goes">Goes to ${c.goesTo.map((g) => `<b>${esc(g.name)}</b> (${esc(g.role)})`).join(' and ') || 'the hiring team'}, and is saved on ${esc(c.candidate.split(' ')[0])}'s record in the ATS.</p>
         <div class="acts"><button type="submit" class="go">Submit scorecard</button><span class="meta timer" data-clock>about 2 minutes</span></div>
       </form>`).join('')}</section>`);
+    Object.entries(revealed).forEach(([appId, r]) => parts.push(`<section class="reveal"><h3>Now you can read the other scorecards</h3>
+      <div class="card"><div class="r"><b class="nm">${esc(r.candidate)}</b><button type="button" class="link" data-hide-reveal="${appId}">Hide</button></div>
+      ${r.cards.length ? r.cards.map((c) => `<div class="other"><div><b>${esc(c.by)}</b> <span class="meta">· ${esc(c.round)}</span> <span class="vote ${c.positive ? 'pos' : 'neg'}">${esc(c.rating)}</span></div>
+        ${c.strengths ? `<p><span>What went well:</span> ${esc(c.strengths)}</p>` : ''}${c.concerns ? `<p><span>Main concern:</span> ${esc(c.concerns)}</p>` : ''}</div>`).join('')
+        : '<p class="meta">You\'re the first to submit. The others will show here as they come in.</p>'}</div></section>`));
+
+    if (s.rec) {
+      const late = (x) => x.days > x.goal;
+      const lateChase = s.rec.chase.filter((c) => c.interviewer && c.interviewer.email);
+      parts.push(`<section><h3>Holding things up · your ${s.rec.jobs.length === 1 ? 'job' : `${s.rec.jobs.length} jobs`}</h3>
+        ${s.rec.chase.length ? `${lateChase.length > 1 ? `<button type="button" class="go small remind-all" data-remind-all>Remind all ${lateChase.length} in one email</button>` : ''}
+        <ul class="chase">${s.rec.chase.map((c, i) => `<li><div><b>${esc(c.interviewer ? c.interviewer.name : 'Someone')}</b> owes ${esc(c.round)} feedback on ${esc(c.candidate)}
+          <span class="meta">· ${esc(c.job)} · ${days(c.days)} ${tag(c.days, c.goal)}</span></div>
+          <div class="acts">${c.interviewer && c.interviewer.email ? `<button type="button" class="go small" data-rec-remind="${i}">Remind ${esc(c.interviewer.first)}</button>` : ''}</div></li>`).join('')}</ul>`
+        : '<p class="empty">No feedback is overdue on your jobs.</p>'}</section>`);
+      if (s.rec.waiting.length) parts.push(`<section><h3>Waiting on hiring managers</h3><ul class="chase">${s.rec.waiting.map((w, i) => `
+        <li><div><b>${esc(w.candidate)}</b> is waiting on ${esc(w.hm.name)}'s decision <span class="meta">· ${esc(w.stage)} · ${days(w.days)} ${tag(w.days, w.goal)}</span></div>
+          <div class="acts"><button type="button" class="${late(w) ? 'go' : 'no'} small" data-nudge="${i}">Nudge ${esc(w.hm.first)}</button></div></li>`).join('')}</ul></section>`);
+    }
+
     if (pageOnly.length) parts.push(`<section><h3>On this page</h3><ul class="here">${pageOnly.map((k) => `
       <li><span><b>${esc(k.name)}</b> <span class="meta">${esc(k.job)} · ${esc(k.stage)}</span></span>
         <span class="st">${esc(k.status)} · ${days(k.days)}</span></li>`).join('')}</ul></section>`);
 
-    if (!s.jobs.length) { if (!s.scorecards.length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
+    if (!s.jobs.length) { if (!s.scorecards.length && !s.rec && !Object.keys(revealed).length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
     else {
       parts.push(`<section><h3>${owed.length ? `${owed.length} ${owed.length === 1 ? 'decision' : 'decisions'} waiting on you` : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
       if (s.chase.length) parts.push(`<section><h3>Holding things up</h3><ul class="chase">${s.chase.map((c, i) => `
@@ -222,12 +250,26 @@
         btn.disabled = true; btn.textContent = 'Sending…';
         try {
           await ask({ type: 'docket:scorecard', appId: c.appId, kitId: c.kitId, interviewedAt: c.interviewedAt, round: c.round, rating: fd.get(`rating-${f.dataset.sc}`), strengths: String(fd.get('strengths')).trim(), concerns: String(fd.get('concerns')).trim() });
-          await load();
+          try { const o = await ask({ type: 'docket:others', appId: c.appId }); if (!o.locked) revealed[c.appId] = { candidate: c.candidate, cards: o.cards }; } catch (er) {}
+          await load(); if (!open) setOpen(true, false); draw();
           const to = c.goesTo.map((g) => g.name.split(' ')[0]).join(' and ') || 'the hiring team';
           say(`Sent to ${to}${secs ? ` in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : ''}. It's on ${c.candidate.split(' ')[0]}'s record in the ATS.`, { label: 'View in ATS', run: () => window.open(atsLink(c.appId), '_blank', 'noopener') });
         } catch (err) { btn.disabled = false; btn.textContent = 'Submit scorecard'; say(`Couldn't send: ${err.message}`); }
       });
     });
+    win.querySelectorAll('[data-hide-reveal]').forEach((b) => b.addEventListener('click', () => { delete revealed[b.dataset.hideReveal]; draw(); }));
+    const mail = (to, su, body) => { window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener'); say('Draft opened. Nothing is sent until you press Send.'); };
+    win.querySelectorAll('[data-rec-remind]').forEach((b) => b.addEventListener('click', () => { const c = s.rec.chase[Number(b.dataset.recRemind)]; mail(c.interviewer.email, `Feedback for ${c.candidate}`, reminder(c)); }));
+    const all = win.querySelector('[data-remind-all]');
+    if (all) all.addEventListener('click', () => {
+      const list = s.rec.chase.filter((c) => c.interviewer && c.interviewer.email);
+      mail([...new Set(list.map((c) => c.interviewer.email))].join(','), `Scorecards still due (${list.length})`,
+        `Hi all, these scorecards are still open. Could you submit yours today?\n\n${list.map((c) => `• ${c.interviewer.name}: ${c.round} for ${c.candidate} (${c.job}), ${days(c.days)}`).join('\n')}\n\nThanks!`);
+    });
+    win.querySelectorAll('[data-nudge]').forEach((b) => b.addEventListener('click', () => {
+      const w = s.rec.waiting[Number(b.dataset.nudge)];
+      mail(w.hm.email, `Decision needed: ${w.candidate}`, `Hi ${w.hm.first}, ${w.candidate} (${w.job}) has been waiting ${days(w.days)} for your decision. The team goal is ${w.goal} days. You can decide right from Docket.\n\nThanks!`);
+    }));
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
       act(b, { type: 'docket:move', appId, from, to }, `Moved to ${b.dataset.toName}.`, { type: 'docket:move', appId, from: to, to: from, undo: true });

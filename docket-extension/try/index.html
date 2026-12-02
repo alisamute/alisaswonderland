@@ -150,6 +150,18 @@
   .composer input { flex: 1; border: 0; padding: 4px 6px; background: none; }
   .composer input:focus { outline: none; }
 
+  .test { position: fixed; left: 16px; bottom: 16px; z-index: 35; width: min(340px, calc(100vw - 32px)); background: var(--app); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); padding: 14px; display: grid; gap: 8px; font-size: 13.5px; }
+  .test h3 { margin: 0; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); display: flex; justify-content: space-between; }
+  .test .task { font-size: 15px; font-weight: 600; margin: 0; }
+  .test .as { color: var(--soft); margin: 0; }
+  .test .clock { font: 600 20px var(--mono); }
+  .test .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .test .ok { color: #135C40; font-weight: 600; } .test .stuck { color: var(--red); font-weight: 600; }
+  .test table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .test td, .test th { text-align: left; padding: 4px 2px; border-top: 1px solid var(--line); }
+  .test th { font: 600 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); border-top: 0; }
+  .test .x { margin-left: auto; border: 0; background: none; color: var(--soft); font-size: 18px; line-height: 1; }
   .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; font-size: 13px; z-index: 40; max-width: calc(100vw - 32px);
     display: flex; gap: 12px; align-items: center; }
   .flash .undo { font: 600 12.5px var(--font); color: #FBEB9C; background: none; border: 1px solid rgba(251,235,156,.5); border-radius: 4px; padding: 2px 9px; }
@@ -174,7 +186,7 @@
 <div class="intro" role="note">
   <b>docket<i>.</i><span>Try it</span></b>
   <p>A working pretend workplace: mail, calendar and chat for a made-up company. Click the <b class="kbd">d.</b> in the corner to open Docket, or press <span class="kbd" id="keys">Alt + Shift + D</span>. Switch who you are on the right to see the other side.</p>
-  <div class="acts"><button type="button" id="reset">Reset demo</button><a href="../demo-ats/" target="_blank" rel="noopener">Open the demo ATS</a></div>
+  <div class="acts"><button type="button" id="test-btn">Test mode</button><button type="button" id="reset">Reset demo</button><a href="../demo-ats/" target="_blank" rel="noopener">Open the demo ATS</a></div>
 </div>
 
 <div class="bar">
@@ -225,18 +237,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.5.1"></script>
+<script src="shim.js?v=0.6.1"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.5.1"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.5.1"></script>
-<script src="../extension/mock/harvest-client.js?v=0.5.1"></script>
-<script src="../extension/background.js?v=0.5.1"></script>
+<script src="../extension/mock/data.js?v=0.6.1"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.6.1"></script>
+<script src="../extension/mock/harvest-client.js?v=0.6.1"></script>
+<script src="../extension/background.js?v=0.6.1"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.5.1"></script>
+<script src="../extension/content.js?v=0.6.1"></script>
 
 <script>
 (() => {
@@ -396,7 +408,8 @@
     all.push({ id: Date.now(), from: me.email, to, subject: $('#c-su').value.trim(), body: $('#c-body').value.trim(), at: Date.now(), readBy: [me.email], starredBy: [], trashedBy: [] });
     save(MAIL, all); compose.hidden = true; draftId = null;
     const names = to.map((x) => (person(x) ? person(x).first : x));
-    if (compose.dataset.docket) logEvent({ log: 'hiring', text: `${me.first} emailed ${names.join(', ')} a reminder: "${$('#c-su').value.trim()}".` });
+    if (compose.dataset.docket) logEvent({ log: 'hiring', kind: 'reminder', actor: me.email, to, text: `${me.first} emailed ${names.join(', ')} a reminder: "${$('#c-su').value.trim()}".` });
+    else checkTask({ kind: 'reminder', actor: me.email, to });   // a reminder written by hand counts too
     flash(`Sent to ${names.join(', ')}.${to.some(person) ? ` Switch to ${names[0]} on the right to see it arrive.` : ''}`);
     folder = 'sent'; mailSel = null; renderMail();
   });
@@ -578,6 +591,7 @@
   function post(key, msg) { const chat = load(CHAT, {}); (chat[key] = chat[key] || []).push({ at: Date.now(), ...msg }); save(CHAT, chat); }
   function logEvent(ev) {
     if (!ev || !ev.text) return;
+    checkTask(ev);
     post(ev.log === 'calendar' ? '#calendar-log' : '#hiring-log', { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId });
     (ev.notify || []).forEach((email) => post(appKey(email), { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId }));
     renderChat();
@@ -646,7 +660,7 @@
         else if (st.getHours() < 8) st.setHours(9, 0, 0, 0);
         const item = { id: `my-${Date.now()}`, owner: me.email, title: u.searchParams.get('text') || 'Decide', note: (u.searchParams.get('details') || '').split('\n')[0], start: st.toISOString(), end: new Date(st.getTime() + len).toISOString() };
         save(CAL, [...load(CAL, []), item]);
-        logEvent({ log: 'calendar', text: `${me.first} blocked time: "${item.title}" on ${when(st)}.` });
+        logEvent({ log: 'calendar', kind: 'block', actor: me.email, title: item.title, text: `${me.first} blocked time: "${item.title}" on ${when(st)}.` });
         const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
         weekOff = Math.floor((new Date(st).setHours(0, 0, 0, 0) - m0) / (7 * DAY)); calSel = item.id;
         show('t-cal'); renderCal(); flash('Added to your calendar. Click it to see or delete it.'); return null;
@@ -681,8 +695,78 @@
     document.addEventListener('keydown', (e) => { if (e.altKey && e.shiftKey && e.code === 'KeyD') done(); });
   }
 
+  /* ---------- test mode: five timed tasks for a usability round ---------- */
+  const TEST = 'docket-try:test';
+  const TASKS = [
+    { as: 4001, say: 'Rae still owes feedback on Hannah. Remind her.', done: (e) => e.kind === 'reminder' && e.actor === person4(4001).email && (e.to || []).includes(person4(4006).email) },
+    { as: 4006, say: 'You owe a scorecard for Hannah. Submit it.', done: (e) => e.kind === 'scorecard' && e.actor === person4(4006).email },
+    { as: 4001, say: 'Priya is ready for your call. Move her forward.', done: (e) => (e.kind === 'move') && e.actor === person4(4001).email && /Priya/.test(e.candidate || e.text) },
+    { as: 4001, say: 'Set aside time on your calendar to decide on Maya.', done: (e) => e.kind === 'block' && e.actor === person4(4001).email && /Maya/.test(e.title || '') },
+    { as: 4004, say: 'Find everyone holding up your jobs and remind them in one email.', done: (e) => e.kind === 'reminder' && e.actor === person4(4004).email && (e.to || []).length > 1 },
+  ];
+  function person4(id) { return people.find((p) => p.id === id) || {}; }
+  const testState = () => load(TEST, null);
+  let tick = null;
+  function renderTest() {
+    document.querySelector('.test')?.remove(); clearInterval(tick);
+    const t = testState(); if (!t || !t.active) return;
+    const box = document.createElement('section'); box.className = 'test'; box.setAttribute('aria-label', 'Usability test');
+    const n = t.results.length;
+    if (n >= TASKS.length) {
+      const fmtS = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+      const done = t.results.filter((r) => r.status === 'done').length;
+      box.innerHTML = `<h3>Results <button class="x" type="button" data-end aria-label="Close test mode">×</button></h3>
+        <p class="task">${done} of ${TASKS.length} tasks done without help</p>
+        <table><tr><th>#</th><th>Task</th><th>Time</th><th>Result</th></tr>${t.results.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(TASKS[i].say)}</td><td>${fmtS(r.secs)}</td><td class="${r.status === 'done' ? 'ok' : 'stuck'}">${r.status === 'done' ? 'Done' : 'Stuck'}</td></tr>`).join('')}</table>
+        <div class="row"><button class="btn dark" type="button" data-copy-results>Copy results</button><button class="btn" type="button" data-again>Run again</button></div>`;
+      document.body.append(box);
+      box.querySelector('[data-copy-results]').addEventListener('click', async () => {
+        const txt = `Docket plugin test (${new Date().toLocaleDateString()}): ${done}/${TASKS.length} done without help\n` + t.results.map((r, i) => `${i + 1}. ${TASKS[i].say} — ${fmtS(r.secs)} — ${r.status === 'done' ? 'Done' : 'Stuck'}`).join('\n');
+        try { await navigator.clipboard.writeText(txt); flash('Results copied. Paste them into your notes or the case study.'); } catch (e) { flash("Couldn't copy here."); }
+      });
+      box.querySelector('[data-again]').addEventListener('click', startTest);
+      box.querySelector('[data-end]').addEventListener('click', () => { save(TEST, null); renderTest(); });
+      return;
+    }
+    const task = TASKS[n], p = person4(task.as);
+    box.innerHTML = `<h3>Usability test · task ${n + 1} of ${TASKS.length} <button class="x" type="button" data-end aria-label="End test mode">×</button></h3>
+      <p class="task">${esc(task.say)}</p><p class="as">You are ${esc(p.name || '')}, ${esc((p.title || '').toLowerCase())}.</p>
+      ${t.started ? `<div class="row"><span class="clock" data-clock>0:00</span><button class="btn" type="button" data-stuck>I'm stuck</button></div>`
+        : `<div class="row"><button class="btn dark" type="button" data-start>Start task ${n + 1}</button></div>`}`;
+    document.body.append(box);
+    box.querySelector('[data-end]').addEventListener('click', () => { save(TEST, null); renderTest(); flash('Test mode ended.'); });
+    const st = box.querySelector('[data-start]');
+    if (st) st.addEventListener('click', async () => { await ask({ type: 'docket:set-user', userId: task.as }); await refresh(); save(TEST, { ...testState(), started: Date.now() }); renderTest(); });
+    const stuck = box.querySelector('[data-stuck]');
+    if (stuck) stuck.addEventListener('click', () => finishTask('stuck'));
+    if (t.started) { const c = box.querySelector('[data-clock]'); const upd = () => { const x = Math.round((Date.now() - t.started) / 1000); c.textContent = `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; }; upd(); tick = setInterval(upd, 1000); }
+  }
+  function finishTask(status) {
+    const t = testState(); if (!t || !t.active || !t.started) return;
+    t.results.push({ status, secs: Math.round((Date.now() - t.started) / 1000) }); t.started = null; save(TEST, t);
+    flash(status === 'done' ? `Task ${t.results.length} done.` : `Marked task ${t.results.length} as stuck.`); renderTest();
+  }
+  function checkTask(ev) {
+    const t = testState(); if (!t || !t.active || !t.started) return;
+    const task = TASKS[t.results.length]; if (task && task.done(ev)) setTimeout(() => finishTask('done'), 600);
+  }
+  async function startTest() {
+    // a fresh company for every run, so each tester starts from the same place
+    await self.HarvestMock.reset();
+    [MAIL, CAL, CHAT, CALLS, 'docket-try:seen'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+    save('docket-try:storage', { flags: { seenIntro: true }, userId: 4001 });
+    save('docket-try:coached', true);
+    save(TEST, { active: true, results: [], started: null });
+    location.reload();
+  }
+  $('#test-btn').addEventListener('click', () => {
+    const t = testState();
+    if (t && t.active) { renderTest(); return; }
+    startTest();
+  });
+
   seed();
-  refresh();
+  refresh().then(renderTest);
 })();
 </script>
 </body>

@@ -9,10 +9,10 @@ self.SEED = {
   employees: [
     { id: 'jordan', name: 'Jordan Park',   title: 'Design Director',            role: 'hiring-manager', note: 'Hiring manager for Senior Product Designer. Owes 2 decisions.' },
     { id: 'dana',   name: 'Dana Kim',      title: 'Engineering Manager',        role: 'hiring-manager', note: 'Hiring manager for Staff Frontend Engineer. One decision is late.' },
-    { id: 'omar',   name: 'Omar Haddad',   title: 'Head of Product',            role: 'hiring-manager', note: 'Hiring manager for Product Manager, Admin. Nothing waiting yet.' },
-    { id: 'sam',    name: 'Sam Ortiz',     title: 'Senior Recruiter',           role: 'recruiter',      note: 'Recruits for design and product. Sees every candidate on those jobs.' },
+    { id: 'omar',   name: 'Omar Haddad',   title: 'Head of Product',            role: 'hiring-manager', note: 'Hiring manager for Product Manager, Admin. Owes his own scorecard for Elena.' },
+    { id: 'sam',    name: 'Sam Ortiz',     title: 'Senior Recruiter',           role: 'recruiter',      note: 'Recruits for design and product. Two scorecards are overdue on his jobs.' },
     { id: 'tess',   name: 'Tess Moreau',   title: 'Technical Recruiter',        role: 'recruiter',      note: 'Recruits for engineering.' },
-    { id: 'rae',    name: 'Rae Lindqvist', title: 'Staff Product Designer',     role: 'interviewer',    note: 'Interviewer. One scorecard is 3 days late.' },
+    { id: 'rae',    name: 'Rae Lindqvist', title: 'Staff Product Designer',     role: 'interviewer',    note: 'Interviewer. Two scorecards due, one of them 3 days late.' },
     { id: 'marcus', name: 'Marcus Webb',   title: 'Senior Software Engineer',   role: 'interviewer',    note: 'Interviewer on design and engineering panels.' },
     { id: 'ken',    name: 'Ken Ito',       title: 'Principal Engineer',         role: 'interviewer',    note: 'Interviewer. One scorecard due today.' },
   ],
@@ -83,11 +83,11 @@ self.SEED = {
         { round: 'Team panel', by: 'marcus', status: 'scheduled', inDays: 4 } ] },
 
     { id: 'CAND-0431', job: 'REQ-2291', name: 'Tomás Alvarez', background: '5 yrs · ex-Duolingo', location: 'Remote (Mexico City)',
-      stage: 'Interviewing', waitingOn: 'candidate', waitingDays: 0, appliedDays: 12,
+      stage: 'Interviewing', waitingOn: 'rae', waitingDays: 1, appliedDays: 12,
       interviews: [
         { round: 'Recruiter screen', by: 'sam', status: 'done', daysAgo: 7, scores: [4, 4, 4, 4], vote: 'Yes',
           plus: 'Strong motion and interaction work.', minus: 'Mostly consumer apps so far.' },
-        { round: 'Design exercise', by: 'rae', status: 'scheduled', inDays: 1 } ] },
+        { round: 'Design exercise', by: 'rae', status: 'due', daysAgo: 1 } ] },
 
     { id: 'CAND-0437', job: 'REQ-2291', name: 'Devon Ruiz', background: '5 yrs · ex-Notion', location: 'Seattle, WA',
       stage: 'Scheduling', waitingOn: 'sam', waitingDays: 1, appliedDays: 6, interviews: [] },
@@ -134,11 +134,11 @@ self.SEED = {
 
     /* ---------- REQ-2310 Product Manager, Admin ---------- */
     { id: 'CAND-0603', job: 'REQ-2310', name: 'Elena Rossi', background: '8 yrs · ex-Okta', location: 'Boston, MA',
-      stage: 'Interviewing', waitingOn: 'candidate', waitingDays: 0, appliedDays: 9,
+      stage: 'Interviewing', waitingOn: 'candidate', waitingDays: 2, appliedDays: 9,
       interviews: [
         { round: 'Recruiter screen', by: 'sam', status: 'done', daysAgo: 5, scores: [5, 4, 5, 5], vote: 'Strong yes',
           plus: 'Owned admin console for 3 years at an identity company.', minus: 'Notice period is 6 weeks.' },
-        { round: 'Product sense', by: 'omar', status: 'scheduled', inDays: 1 } ] },
+        { round: 'Product sense', by: 'omar', status: 'due', daysAgo: 2 } ] },
 
     { id: 'CAND-0608', job: 'REQ-2310', name: 'Marcus Lee', background: '5 yrs · ex-Gusto', location: 'Remote (Portland)',
       stage: 'Scheduling', waitingOn: 'sam', waitingDays: 0, appliedDays: 5, interviews: [] },
