@@ -1034,6 +1034,14 @@ body .slide-pager{right:var(--edge) !important}
 body .portfolio-nav ul li:first-child::before{content:none}
 @media(min-width:641px){body .portfolio-nav ul li:first-child{margin-left:22px}}
 body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav-home,body .portfolio-nav:focus-within .nav-home{color:var(--c-acc)}
+
+  /* phones: keep slide headings clear of the logo and menu, and drop the corner
+     wordmark and scroll hint, which sit on top of text at this width */
+  @media (max-width:760px){
+    .slide{ padding-top:86px !important; }
+    .brandmark, .scroll-cue{ display:none !important; }
+  }
+  @media (max-width:760px){ section[data-title="Cover"] div[style*="nowrap"]{ white-space:normal !important; } }
 </style>
 </head>
 <body>

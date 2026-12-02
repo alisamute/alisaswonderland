@@ -1044,6 +1044,13 @@ body .slide-pager{right:var(--edge) !important}
 body .portfolio-nav ul li:first-child::before{content:none}
 @media(min-width:641px){body .portfolio-nav ul li:first-child{margin-left:22px}}
 body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav-home,body .portfolio-nav:focus-within .nav-home{color:var(--c-acc)}
+
+  /* phones: keep slide headings clear of the logo and menu, and drop the corner
+     wordmark and scroll hint, which sit on top of text at this width */
+  @media (max-width:760px){
+    .slide{ padding-top:86px !important; }
+    .brandmark, .scroll-cue{ display:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1065,13 +1072,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
   <nav class="chapters" aria-label="Case study sections">
   <a href="#" data-slide="1">Problem</a>
-  <a href="#" data-slide="3">Research</a>
-  <a href="#" data-slide="6">Insight</a>
-  <a href="#" data-slide="9">Gameplay</a>
-  <a href="#" data-slide="10">Design</a>
-  <a href="#" data-slide="13">Testing</a>
-  <a href="#" data-slide="15">Brand</a>
-  <a href="#" data-slide="16">Wrap Up</a>
+  <a href="#" data-slide="2">Research</a>
+  <a href="#" data-slide="5">Insight</a>
+  <a href="#" data-slide="7">Gameplay</a>
+  <a href="#" data-slide="8">Design</a>
+  <a href="#" data-slide="11">Testing</a>
+  <a href="#" data-slide="13">Brand</a>
+  <a href="#" data-slide="14">Wrap Up</a>
 </nav>
 
 
@@ -1123,10 +1130,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       &ldquo;Almost everyone I know has a hard time flossing, and I'm one of them. I keep floss on my desk because I forget at&nbsp;night.&rdquo;
     </p>
     <p style="font-size:13px; color:var(--muted); max-width:600px; margin-top:22px;">My friends and family say they skip it too. So I knew this was a real problem.</p>
-  </section></div>
-
-  <!-- 3b. how might we -->
-  <div class="slide-shell panel"><section class="slide panel" data-title="Why It Matters">
+  <div class="merged-part" style="margin-top:40px;">
     <div class="eyebrow">Background Research</div>
     <h2 style="font-size:clamp(28px,3.6vw,42px); max-width:700px; margin-bottom:30px; color:#2F4A28;">Skipping floss matters more than people think.</h2>
     <div class="two-col top">
@@ -1151,7 +1155,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       </div>
     </div>
     <p class="src-note">Numbers match the Sources page at the end.</p>
+  </div>
   </section></div>
+
+
 
 <div class="slide-shell" style="background:#212B18;"><section class="slide" data-title="By the Numbers" style="color:var(--void);">
     <div class="eyebrow" style="color:var(--pink);">Survey Says</div>
@@ -1385,18 +1392,14 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         <text x="210" y="197" text-anchor="middle" font-family="Manrope" font-size="8" fill="#fff" opacity="0.85">Streak kept</text>
       </svg>
     </div>
-  </section></div>
-
-  <!-- 5b. design principles -->
-  <div class="slide-shell" style="background:#212B18;"><section class="slide" data-title="The Goal" style="color:var(--void);">
-    <div class="eyebrow" style="color:var(--pink);">The Design Goal</div>
-    <div style="display:flex; align-items:center; gap:32px; flex-wrap:wrap;">
-      <div style="font-family:'Manrope',sans-serif; font-weight:800; font-size:clamp(60px,9vw,100px); line-height:1; color:var(--void);">2</div>
-      <div style="font-size:28px; opacity:.5; color:var(--void);">&rarr;</div>
-      <div style="font-family:'Manrope',sans-serif; font-weight:800; font-size:clamp(60px,9vw,100px); line-height:1; color:var(--pink);">6</div>
-      <p style="font-size:14px; color:var(--void); opacity:.8; max-width:280px;">nights a week is the goal. It's a target, not a measured result&nbsp;yet.</p>
+  <div class="goal-line" style="margin-top:26px; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px;">
+      <span class="eyebrow" style="margin:0;">The design goal</span>
+      <span style="font-family:'Manrope',sans-serif; font-weight:800; font-size:clamp(22px,3vw,30px);">2 &rarr; 6 nights a week</span>
+      <span style="font-size:13px; color:var(--muted);">A target, not a measured result yet.</span>
     </div>
   </section></div>
+
+
 
   <!-- 15c. the experience -->
   <div class="slide-shell"><section class="slide" data-title="Gameplay">
