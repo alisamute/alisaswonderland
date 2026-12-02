@@ -237,18 +237,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.6.1"></script>
+<script src="shim.js?v=0.6.2"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.6.1"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.6.1"></script>
-<script src="../extension/mock/harvest-client.js?v=0.6.1"></script>
-<script src="../extension/background.js?v=0.6.1"></script>
+<script src="../extension/mock/data.js?v=0.6.2"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.6.2"></script>
+<script src="../extension/mock/harvest-client.js?v=0.6.2"></script>
+<script src="../extension/background.js?v=0.6.2"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.6.1"></script>
+<script src="../extension/content.js?v=0.6.2"></script>
 
 <script>
 (() => {
@@ -472,6 +472,10 @@
         <ul class="room">${[...e.room, { name: e.candidate, email: 'candidate', role: 'candidate' }].map((p) => {
           const isIn = inRoom.includes(p.email);
           return `<li><span>${esc(p.name)} <span class="meta">· ${esc(p.role)}</span></span><span class="${isIn ? 'in' : 'out'}">${p.role === 'candidate' ? 'joins from their own link' : isIn ? 'In the room' : 'Not here yet'}</span></li>`; }).join('')}</ul>`; })() : ''}
+        ${e.scorecard ? (e.scorecard.hidden ? `<p class="meta"><b>Scorecard</b> · hidden until you submit yours, so your rating is your own.</p>`
+          : `<div class="sc-note"><span class="meta"><b>${esc(e.scorecard.by)}'s scorecard</b></span><span class="vote ${e.scorecard.positive ? 'pos' : 'neg'}">${esc(e.scorecard.rating)}</span>
+            ${e.scorecard.strengths ? `<p><span>What went well:</span> ${esc(e.scorecard.strengths)}</p>` : ''}${e.scorecard.concerns ? `<p><span>Main concern:</span> ${esc(e.scorecard.concerns)}</p>` : ''}</div>`)
+          : e.status === 'awaiting_feedback' ? `<p class="meta"><b>Scorecard</b> · not submitted yet.</p>` : ''}
         <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>
         <p class="meta">Drag it to reschedule. That updates the interview in the ATS, so everyone's calendar moves with it.</p>`
       : `<p class="meta">${esc(e.note || 'Your event')}</p><p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;

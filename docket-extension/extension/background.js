@@ -72,6 +72,11 @@ async function summary() {
       minus: worst && pick(worst.notes, 'Concerns'), minusBy: worst && (user(worst.interviewer_id) || {}).first_name,
       next: next ? { id: next.id, name: next.name } : null,
       snoozed: (snoozed[a.id] || 0) > Date.now(), snoozedUntil: snoozed[a.id] || 0,
+      cards: [...sc].sort((x, y) => new Date(y.submitted_at || 0) - new Date(x.submitted_at || 0)).map((x) => {
+        const st2 = stages.find((t) => t.id === Math.floor(x.interview_kit_id / 10));
+        return { by: (user(x.interviewer_id) || {}).name || 'Someone', round: st2 ? st2.name : 'Interview', rating: RATING[x.candidate_rating], positive: /yes/.test(x.candidate_rating),
+          strengths: pick(x.notes, 'Strengths'), concerns: pick(x.notes, 'Concerns'), at: x.submitted_at };
+      }),
     };
   }).sort((x, y) => (y.needsDecision - x.needsDecision) || (y.days - x.days));
 
@@ -175,7 +180,11 @@ async function mine(api, by, base, userId, users, jobsAll) {
 
 async function calendarFor(api, by, ivs, apps, cands, jobs, stages, users) {
   if (!ivs.length) return [];
+  const viewer = await me();
   const people = await by('/interviewers', 'interview_ids', ivs.map((i) => i.id));
+  const cards = await by('/scorecards', 'application_ids', [...new Set(ivs.map((i) => i.application_id))], { status: 'complete' });
+  // you still owe a scorecard on these candidates, so you don't get to read anyone else's yet
+  const owes = new Set(ivs.filter((i) => i.status === 'awaiting_feedback' && people.some((p) => p.interview_id === i.id && p.user_id === viewer)).map((i) => i.application_id));
   return ivs.filter((i) => i.starts_at).map((i) => {
     const a = apps.find((x) => x.id === i.application_id); if (!a) return null;
     const c = cands.find((x) => x.id === a.candidate_id), st = stages.find((x) => x.id === Math.floor(i.job_interview_id / 10));
@@ -185,6 +194,12 @@ async function calendarFor(api, by, ivs, apps, cands, jobs, stages, users) {
     const hm = u(cf(job, 'hiring_manager')), rec = u(cf(job, 'recruiter'));
     return { id: `iv-${i.id}`, interviewId: i.id, appId: a.id, round: st ? st.name : 'Interview', title: `${st ? st.name : 'Interview'} · ${c.first_name} ${c.last_name}`, candidate: `${c.first_name} ${c.last_name}`,
       job: job.name || '', start: i.starts_at, end: i.ends_at, status: i.status, people: panel.map((x) => x.name), location: i.location, video: i.video_conferencing_url,
+      scorecard: (() => {
+        const x = cards.find((c) => c.application_id === a.id && Math.floor(c.interview_kit_id / 10) === Math.floor(i.job_interview_id / 10));
+        if (!x) return null;
+        if (owes.has(a.id) && x.interviewer_id !== viewer) return { hidden: true };
+        return { by: u(x.interviewer_id).name, rating: RATING[x.candidate_rating], positive: /yes/.test(x.candidate_rating), strengths: pick(x.notes, 'Strengths'), concerns: pick(x.notes, 'Concerns') };
+      })(),
       // everyone who belongs in the call room: the panel, plus the hiring manager and recruiter if they want to look in
       room: [...panel.map((x) => ({ name: x.name, email: x.primary_email, role: 'interviewer' })),
         ...(hm.name && !panel.some((x) => x.id === hm.id) ? [{ name: hm.name, email: hm.primary_email, role: 'hiring manager' }] : []),

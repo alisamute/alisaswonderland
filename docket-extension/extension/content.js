@@ -172,6 +172,7 @@
         <label class="fld">What went well<textarea name="strengths" rows="2" required placeholder="One or two specifics"></textarea></label>
         <label class="fld">Main concern<textarea name="concerns" rows="2" required placeholder="What would you want the next interviewer to probe?"></textarea></label>
         <p class="rbr">Other interviewers' scorecards stay hidden until you submit yours, so your rating is your own.</p>
+        <div class="preview" data-preview hidden><div class="meta">How ${c.goesTo.map((g) => esc(g.name.split(' ')[0])).join(' and ') || 'the hiring team'} will see it</div><div class="pv"></div></div>
         <p class="goes">Goes to ${c.goesTo.map((g) => `<b>${esc(g.name)}</b> (${esc(g.role)})`).join(' and ') || 'the hiring team'}, and is saved on ${esc(c.candidate.split(' ')[0])}'s record in the ATS.</p>
         <div class="acts"><button type="submit" class="go">Submit scorecard</button><span class="meta timer" data-clock>about 2 minutes</span></div>
       </form>`).join('')}</section>`);
@@ -226,7 +227,11 @@
         <button type="button" class="no" data-reject="${d.appId}" data-name="${esc(d.name)}">Not moving forward</button>
       </div>
       ${d.interviews.pending ? '<div class="partial">One interview or scorecard is still to come, so this can still change.</div>' : ''}
-      <ul class="why">${d.plus ? `<li><span class="p">+</span> ${esc(d.plus)} <cite>${esc(d.plusBy || '')}</cite></li>` : ''}${d.minus ? `<li><span class="m">−</span> ${esc(d.minus)} <cite>${esc(d.minusBy || '')}</cite></li>` : ''}</ul>
+      ${d.cards && d.cards[0] ? `<div class="latest"><div class="meta">Latest · <b>${esc(d.cards[0].by)}</b> · ${esc(d.cards[0].round)} <span class="vote ${d.cards[0].positive ? 'pos' : 'neg'}">${esc(d.cards[0].rating)}</span></div>
+        ${d.cards[0].strengths ? `<p><span>What went well:</span> ${esc(d.cards[0].strengths)}</p>` : ''}${d.cards[0].concerns ? `<p><span>Main concern:</span> ${esc(d.cards[0].concerns)}</p>` : ''}</div>
+      ${d.cards.length > 1 ? `<details class="allsc"><summary>All ${d.cards.length} scorecards</summary>${d.cards.slice(1).map((c) => `<div class="other"><div><b>${esc(c.by)}</b> <span class="meta">· ${esc(c.round)}</span> <span class="vote ${c.positive ? 'pos' : 'neg'}">${esc(c.rating)}</span></div>
+        ${c.strengths ? `<p><span>What went well:</span> ${esc(c.strengths)}</p>` : ''}${c.concerns ? `<p><span>Main concern:</span> ${esc(c.concerns)}</p>` : ''}</div>`).join('')}</details>` : ''}`
+      : `<ul class="why">${d.plus ? `<li><span class="p">+</span> ${esc(d.plus)} <cite>${esc(d.plusBy || '')}</cite></li>` : ''}${d.minus ? `<li><span class="m">−</span> ${esc(d.minus)} <cite>${esc(d.minusBy || '')}</cite></li>` : ''}</ul>`}
       <div class="more">
         <button type="button" class="link" data-snooze="${d.appId}" data-name="${esc(d.name)}">Remind me tomorrow</button>
         <button type="button" class="link" data-block="${d.appId}">Block 15 min</button>
@@ -243,6 +248,19 @@
 
     win.querySelectorAll('form.sc-form').forEach((f) => {
       const c = s.scorecards[Number(f.dataset.sc)], clock = f.querySelector('[data-clock]'); let t0 = 0, tick;
+      // live preview: exactly what the hiring manager and recruiter will read, as you type
+      const pv = f.querySelector('[data-preview]'), RL = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' };
+      const showPreview = () => {
+        const fd = new FormData(f), r = fd.get(`rating-${f.dataset.sc}`), a = String(fd.get('strengths') || '').trim(), b = String(fd.get('concerns') || '').trim();
+        pv.hidden = !(r || a || b); if (pv.hidden) return;
+        pv.querySelector('.pv').replaceChildren();
+        const head = document.createElement('div'); head.className = 'meta';
+        head.append(document.createTextNode(`${s.me.name} · ${c.round} `));
+        if (r) { const v = document.createElement('span'); v.className = `vote ${/yes/.test(r) ? 'pos' : 'neg'}`; v.textContent = RL[r]; head.append(v); }
+        pv.querySelector('.pv').append(head);
+        [['What went well:', a], ['Main concern:', b]].forEach(([l, t]) => { if (!t) return; const p = document.createElement('p'); const sp = document.createElement('span'); sp.textContent = l + ' '; p.append(sp, document.createTextNode(t)); pv.querySelector('.pv').append(p); });
+      };
+      f.addEventListener('input', showPreview); f.addEventListener('change', showPreview);
       f.addEventListener('focusin', () => { if (t0) return; t0 = Date.now(); tick = setInterval(() => { const x = Math.round((Date.now() - t0) / 1000); clock.textContent = `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; }, 1000); });
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); clearInterval(tick);
