@@ -841,6 +841,16 @@
   .src-more{margin-top:22px; max-width:760px;}
   .src-more summary{cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center;}
   .src-more .srclog{margin-top:8px;}
+
+  /* try-it slide: one main action, Figma as the quieter second */
+  .try-ctas{ margin-top:18px; display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; }
+  .try-main{ display:inline-block; background:var(--ink); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:13px 20px; text-decoration:none; border:1px solid var(--ink); transition:transform .15s, box-shadow .15s; }
+  .try-main:hover{ transform:translateY(-2px); box-shadow:3px 4px 0 #B0402F; }
+  .try-main:focus-visible, .try-alt a:focus-visible{ outline:2px solid #B0402F; outline-offset:3px; }
+  .try-alt{ display:flex; flex-wrap:wrap; gap:6px 20px; font-size:13.5px; }
+  .try-alt a{ color:var(--ink); text-underline-offset:3px; }
+  .try-why{ margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:10px 26px; max-width:700px; font-size:13.5px; }
+  .try-why b{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#B0402F; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style id="unified-nav-font">
@@ -949,7 +959,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 </style>
 </head>
 <body>
-<div class="page-veil veil-in" id="pageVeil" aria-hidden="true"></div>
+<div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 <div class="nav-hover-zone" aria-hidden="true"></div>
 
 <nav class="portfolio-nav" aria-label="Portfolio navigation">
@@ -971,8 +981,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <a href="#" data-slide="4">Research</a>
   <a href="#" data-slide="5">Concept</a>
   <a href="#" data-slide="6">Users</a>
-  <a href="#" data-slide="8">Design</a>
-  <a href="#" data-slide="9">Testing</a>
+  <a href="#" data-slide="7">Design</a>
+  <a href="#" data-slide="8">Testing</a>
   <a href="#" data-slide="10">Wrap Up</a>
 </nav>
 
@@ -1078,7 +1088,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </section></div>
 <div class="slide-shell alt"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
-    <h2 style="font-size:30px; margin-bottom:8px;">Try the plugin.</h2>
+    <h2 style="font-size:30px; margin-bottom:8px;">Try it: coded and in Figma.</h2>
     <p class="lead" style="margin-bottom:24px;">The real plugin code, running in a pretend mail inbox, calendar and team chat. It reads and writes
       through a copy of Greenhouse's real API (Harvest v3) filled with made-up candidates, so nothing here needs installing.
       The first web version, the one I tested with 6 people, is linked below.</p>
@@ -1086,7 +1096,11 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <iframe src="docket-extension/try/?embed" title="Docket plugin demo preview" tabindex="-1" loading="lazy"></iframe>
       <span class="open">Try the plugin &rarr;</span>
     </a>
-    <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:0 28px;"><a class="ks-open" href="docket-extension/try/" target="_blank" rel="noopener">Try the plugin &rarr;</a><a class="ks-open" href="docket-prototype.html" target="_blank" rel="noopener">Open the first web version &rarr;</a><a class="ks-open" href="https://www.figma.com/proto/qJU9Q3aXhqH1N3NSiAkZaW/Docket?node-id=27-1311&amp;p=f&amp;t=vNnb1InqCniyRpNH-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=27%3A1311&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the Figma prototype &rarr;</a><a class="ks-open" href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">View the Figma file &rarr;</a></div>
+    <div class="try-ctas">
+      <a class="try-main" href="docket-extension/try/" target="_blank" rel="noopener">Try the working plugin &rarr;</a>
+      <div class="try-alt"><a href="https://www.figma.com/proto/qJU9Q3aXhqH1N3NSiAkZaW/Docket?node-id=27-1311&amp;p=f&amp;t=vNnb1InqCniyRpNH-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=27%3A1311&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the Figma prototype</a><a href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">View the Figma file</a><a href="docket-prototype.html" target="_blank" rel="noopener">First web version (tested)</a></div>
+    </div>
+    <div class="try-why"><div><b>Built in code</b><span>The plugin runs on a copy of Greenhouse's real API, with made-up candidates.</span></div><div><b>Designed in Figma</b><span>The screens, the flows and the design system it&rsquo;s built from.</span></div></div>
     <div class="proto-meta"><span>Chrome plugin</span><span>Greenhouse Harvest v3 API</span><span><b>16</b> sample candidates</span><span>Figma prototype, 4 flows</span><span>Web version tested with 6 people, 7 sessions</span></div>
   </section></div>
 
@@ -1280,59 +1294,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </section></div>
 
-  <!-- task flow -->
-  <div class="slide-shell"><section class="slide" data-title="Task Flow">
-    <div class="eyebrow">Task Flow &middot; Hypothesized</div>
-    <h2 style="font-size:30px; margin-bottom:8px;">Where I think the handoff happens.</h2>
-    <p class="lead" style="margin-bottom:30px;">This is my best guess at the workflow, based on the research. There are two points where
-      information has to pass from one person to the other, and Docket is meant to handle both without anyone
-      writing a message.</p>
 
-    <div class="flow">
-      <div class="flow-lane" data-role="recruiter">
-        <div class="flow-lane-label">Recruiter</div>
-        <div class="flow-steps">
-          <div class="flow-step"><span class="flow-num">01</span><h3>Screens the candidate</h3>
-            <p>The first phone call happens outside Docket, the same way it does now.</p></div>
-          <div class="flow-step"><span class="flow-num">02</span><h3>Logs the record</h3>
-            <p>Adds the resume, cover letter and interview ratings to the candidate's record.</p></div>
-          <div class="flow-step"><span class="flow-num">03</span><h3>Marks it Ready for Review</h3>
-            <p>Changes the status so the hiring manager knows it is their turn. No email needed.</p></div>
-        </div>
-      </div>
-
-      <div class="flow-handoff">
-        <span class="stamp">Handoff 01</span>
-        <p>The resume, notes, ratings and status all move together on one record.</p>
-      </div>
-
-      <div class="flow-lane" data-role="hm">
-        <div class="flow-lane-label">Hiring Manager</div>
-        <div class="flow-steps">
-          <div class="flow-step"><span class="flow-num">04</span><h3>Opens the record</h3>
-            <p>Sees the resume, ratings and interview notes on one page.</p></div>
-          <div class="flow-step"><span class="flow-num">05</span><h3>Compares finalists</h3>
-            <p>Puts two or three candidates side by side, rated on the same criteria.</p></div>
-          <div class="flow-step"><span class="flow-num">06</span><h3>Moves the status</h3>
-            <p>Picks the next step, for example Interviewing, Offer Extended or Not Moving Forward.</p></div>
-        </div>
-      </div>
-
-      <div class="flow-handoff">
-        <span class="stamp">Handoff 02</span>
-        <p>The recruiter sees the new status right away, without having to ask.</p>
-      </div>
-
-      <div class="flow-lane" data-role="recruiter">
-        <div class="flow-lane-label">Recruiter</div>
-        <div class="flow-steps">
-          <div class="flow-step"><span class="flow-num">07</span><h3>Follows up with the candidate</h3>
-            <p>Contacts the candidate about next steps as soon as the status changes.</p></div>
-        </div>
-      </div>
-    </div>
-    <aside class="jot l" style="top:124px; right:40px;"><b>On purpose</b>No calendar. Interviews still get booked in the tools people already use. Docket picks up after.</aside>
-  </section></div>
 
   <!-- design -->
   <div class="slide-shell alt"><section class="slide" data-title="Design">
@@ -1455,6 +1417,17 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           </table>
     </div>
   </section></div>
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Plugin Test">
+    <div class="eyebrow">Testing · The plugin</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Plugin test: results.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Run the try-it demo's Test mode with people who actually hire and interview, then paste the results table here.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Who: 2–3 people who have hired, 2–3 who interview (say which)</li><li>The five tasks, time and done / stuck for each</li><li>One thing that surprised you, and what you changed because of it</li></ul><div style="overflow-x:auto; margin-top:14px;"><table style="border-collapse:collapse; width:100%; font-size:13px;"><tr><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Task</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Median time</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Done without help</th></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Remind Rae</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Submit a scorecard</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Move Priya forward</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Block time to decide</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Remind everyone (recruiter)</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td></tr></table></div>
+    </div>
+  </section></div>
 <div class="slide-shell alt"><section class="slide" data-title="Wrap Up">
     <div class="ph-head">
       <div><div class="eyebrow">Wrap Up</div>
@@ -1481,12 +1454,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div><b>What is next</b><p>Test the plugin with real hiring managers, interviewers and a recruiter, since my testing so far covers the web version only. The demo has a built-in test mode with five timed tasks for exactly that. Then test the rebuilt Compare with someone new.</p></div>
     </div>
     </div>
-  </section></div>
-
-  <!-- status -->
-  <div class="slide-shell"><section class="slide" data-title="Status" style="min-height:calc(100vh - 1px); display:flex; flex-direction:column; justify-content:center;">
-    <div class="eyebrow">Project Status</div>
-    <h2 style="font-size:36px; max-width:720px; margin-bottom:24px;">Where it stands, and what is next.</h2>
+      <div class="wrap-status"><div class="eyebrow">Project Status</div>
+    <h3 style="font-size:22px; max-width:720px; margin:34px 0 14px;">Where it stands, and what is next.</h3>
     <table class="who-tbl" style="max-width:680px;">
       <tr><td>Research</td><td><span class="done">Done.</span> 15 firsthand accounts, 6 published sources, and 4 competing tools checked against their own help pages.</td></tr>
       <tr><td>Prototype</td><td><span class="done">Plugin MVP.</span> A Chrome plugin on a copy of Greenhouse's Harvest v3 API, built on the sixth web version. Hiring managers decide, interviewers submit scorecards from their inbox with "rate before you read", and recruiters see what's stuck across their jobs.</td></tr>
@@ -1538,7 +1507,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <a href="index.html#work">&larr; All case studies</a>
       <a class="next" href="nuance.html">Next &middot; Nuance &rarr;</a>
     </div>
+      </div>
   </section></div>
+
+
 
 </div>
 

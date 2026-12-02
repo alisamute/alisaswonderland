@@ -715,7 +715,7 @@
   /* both design-system images sit to the same height, so the moodboard does not
      read as a small strip next to a full-width UI kit */
   #ds-mood > div:first-child, #ds-ui > div:first-child{ text-align:center; }
-  #ds-mood img, #ds-ui img{ max-height:46vh; width:auto; max-width:100%; margin:0 auto; }
+  #ds-mood img, #ds-ui img{ max-height:46vh; width:auto; max-width:100%; height:auto; margin:0 auto; object-fit:contain; }
   @media (max-width:760px){ #ds-mood img, #ds-ui img{ max-height:none; width:100%; } }
   .bx-tabs{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:14px; }
   .bx-tab{ appearance:none; -webkit-appearance:none; background:transparent; color:inherit;
@@ -916,6 +916,20 @@
   .cmp tbody tr:hover .cmp-y, .cmp tbody tr:hover .cmp-p { opacity:1; filter:saturate(1.6); box-shadow:0 0 8px rgba(201,149,106,.7); }
   .cmp tbody tr:hover .cmp-n { opacity:.7; }
   [data-title="Competitors"] p, .cmp td { text-wrap:pretty; }
+
+  /* how reviews stay honest */
+  .honest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; max-width: 980px; }
+  .honest-card { border: 1px solid rgba(241,229,218,.18); border-radius: 6px; padding: 16px 16px 14px; background: rgba(241,229,218,.04); }
+  .honest-card p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; opacity: .82; }
+  .honest-k { font-family: 'Lato', sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+  .honest-decision { margin-top: 22px; max-width: 760px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; border-left: 2px solid var(--amber); padding: 6px 0 6px 18px; }
+  .honest-decision b { font-family: 'Playfair Display', serif; font-size: 19px; }
+  .honest-decision p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; opacity: .85; }
+  .honest-stamp { font-family: 'Lato', sans-serif; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); border: 1.5px solid var(--amber); border-radius: 3px; padding: 5px 8px; transform: rotate(-3deg); white-space: nowrap; }
+  .honest-foot { margin-top: 16px; font-size: 12.5px; opacity: .6; }
+  .test-plan { margin-top: 30px; max-width: 760px; border-top: 1px solid var(--line); padding-top: 22px; }
+  .test-plan ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; }
+  @media (max-width: 640px) { .honest-decision { grid-template-columns: 1fr; } .honest-stamp { justify-self: start; } }
 </style>
 <style id="unified-nav-font">
   @font-face{font-family:'Fraunces';src:url('fonts/fraunces-soft.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap;}
@@ -1023,7 +1037,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 </style>
 </head>
 <body>
-<div class="page-veil veil-in" id="pageVeil" aria-hidden="true"></div>
+<div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 <div class="nav-hover-zone" aria-hidden="true"></div>
 
 <nav class="portfolio-nav" aria-label="Portfolio navigation">
@@ -1041,12 +1055,12 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
   <nav class="chapters" aria-label="Case study sections">
       <a href="#" data-slide="1">Overview</a>
-      <a href="#" data-slide="2">Prototype</a>
-      <a href="#" data-slide="3">Research</a>
-      <a href="#" data-slide="7">Persona</a>
-      <a href="#" data-slide="9">Testing</a>
-      <a href="#" data-slide="10">Design</a>
-      <a href="#" data-slide="11">Outcome</a>
+      <a href="#" data-slide="2">Research</a>
+      <a href="#" data-slide="5">The idea</a>
+      <a href="#" data-slide="7">Screens</a>
+      <a href="#" data-slide="8">Testing</a>
+      <a href="#" data-slide="11">Design</a>
+      <a href="#" data-slide="12">Next</a>
   </nav>
 
 
@@ -1103,7 +1117,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         </p>
         <p style="font-family:'Playfair Display',serif; font-weight:700; font-style:italic; font-size:19px; line-height:1.5; color:var(--caramel); margin-top:22px;">
           &ldquo;If it takes too long, I give up.&rdquo;<br>
-          <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:13px; letter-spacing:.04em; opacity:.8; color:var(--ink);">Stacy Keech</span>
+          <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:13px; letter-spacing:.04em; opacity:.8; color:var(--ink);">The thing people told me most</span>
         </p>
       </div>
       <div class="col problem-image" style="display:flex; justify-content:flex-end; position:relative; z-index:1; margin-right:calc(-1 * clamp(24px, 8vw, 96px));">
@@ -1112,6 +1126,147 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </section></div>
 
+<div class="slide-shell"><section class="slide" data-title="What They Told Us">
+    <div class="eyebrow" style="letter-spacing:.2em;">Research Findings &middot; Interviews &amp; Survey</div>
+    <h2 style="font-size:30px; margin-bottom:26px;">What people <em>told me.</em></h2>
+    <div style="display:grid; grid-template-columns:250px 1fr; gap:44px; align-items:start;">
+      <div>
+        <div style="width:26px; height:1px; background:var(--well-red); margin-bottom:16px;"></div>
+        <p style="font-family:'Playfair Display',serif; font-style:italic; font-weight:500; font-size:29px; line-height:1.3; color:var(--linen); margin:0;">If it takes too long, I give up.</p>
+        <div style="font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--well-red); margin-top:16px;">Most Common &middot; Decision Fatigue</div>
+        <p style="font-size:13px; opacity:.6; margin-top:10px; max-width:230px; line-height:1.6;">People are scared of wasting money, so they research longer, and some give up.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; column-gap:32px; row-gap:30px;">
+        <div style="border-left:2px solid var(--amber); padding-left:18px;">
+          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I never trust sponsored&nbsp;posts."</p>
+          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Trust</div>
+        </div>
+        <div style="border-left:2px solid var(--amber); padding-left:18px;">
+          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I look for people with my skin&nbsp;type."</p>
+          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Identity</div>
+        </div>
+        <div style="border-left:2px solid var(--amber); padding-left:18px;">
+          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"Shades never match in real life."</p>
+          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Accuracy</div>
+        </div>
+        <div style="border-left:2px solid var(--amber); padding-left:18px;">
+          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I check many reviews before&nbsp;buying."</p>
+          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Patience</div>
+        </div>
+      </div>
+    </div>
+  </section></div>
+
+  <!-- 5. by the numbers -->
+  <div class="slide-shell dark2"><section class="slide dark2" data-title="The Headline Numbers">
+    <div class="eyebrow">Research Findings &middot; The Headline Numbers</div>
+    <h2 style="font-size:32px; max-width:700px; margin-bottom:8px;">What the survey <em>showed.</em></h2>
+    <p style="opacity:.65; font-size:13px; margin-bottom:18px;">14 people answered, mostly ages 18 to 34. With a group this small, I report how many people, not percentages.</p>
+
+    <div class="sv-tabs" role="tablist" aria-label="Survey results">
+      <button class="sv-tab on" type="button" role="tab" id="sv-tab-head" aria-controls="sv-head" aria-selected="true">Headline numbers</button>
+      <button class="sv-tab" type="button" role="tab" id="sv-tab-full" aria-controls="sv-full" aria-selected="false">The full survey</button>
+    </div>
+
+    <div class="sv-panel" id="sv-head" role="tabpanel" aria-labelledby="sv-tab-head">
+      <div class="hn-row">
+      <div class="hn-cell">
+        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">12<span style="font-size:26px; opacity:.5;"> of 14</span></div>
+        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Disappointed by an online-recommended&nbsp;purchase</p>
+      </div>
+      <div class="hn-div"></div>
+      <div class="hn-cell">
+        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">8<span style="font-size:26px; opacity:.5;"> of 14</span></div>
+        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Trust sponsored content less, even when&nbsp;disclosed</p>
+      </div>
+      <div class="hn-div"></div>
+      <div class="hn-cell">
+        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">4.1<span style="font-size:26px; opacity:.5;">/5</span></div>
+        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Value rating for filtering reviews by skin type &amp; tone</p>
+      </div>
+      <div class="hn-div"></div>
+      <div class="hn-cell">
+        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">3.8<span style="font-size:26px; opacity:.5;">/5</span></div>
+        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Likelihood to use an honest, unsponsored&nbsp;platform</p>
+      </div>
+    </div>
+    </div>
+
+    <div class="sv-panel" id="sv-full" role="tabpanel" aria-labelledby="sv-tab-full" hidden>
+      <div style="max-width:840px; width:100%; margin:0; display:flex; flex-direction:column; gap:26px;">
+      
+            <div>
+              <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Sources checked before buying</div>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">Just one</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:21.4%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">3 of 14</div></div>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">2-3 sources</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:64.3%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">9 of 14</div></div>
+              <div style="display:flex; align-items:center; gap:16px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">4-5 sources</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">2 of 14</div></div>
+            </div>
+      
+            <div style="border-top:1px solid rgba(241,229,218,.16); padding-top:22px;">
+              <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">What would build trust most</div>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Consistent reviews</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:57.1%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">8 of 14</div></div>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Long-term reviews</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:50%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">7 of 14</div></div>
+              <div style="display:flex; align-items:center; gap:16px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Shares my skin type</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:42.9%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:64px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">6 of 14</div></div>
+            </div>
+      
+            <div style="border-top:1px solid rgba(241,229,218,.16); padding-top:22px; display:flex; gap:50px;">
+              <div style="flex:1;">
+                <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Value of filtering by skin/tone &middot; average 4.1/5 <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:11px; opacity:.85;">(1 = not valuable, 5 = extremely valuable)</span></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">1</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">2</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">3</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:21.4%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">4</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">5</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:57.1%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Likely to use an honest platform &middot; average 3.8/5 <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:11px; opacity:.85;">(1 = very unlikely, 5 = extremely likely)</span></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">1</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">2</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">3</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">4</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:42.9%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
+                <div style="display:flex; align-items:center; gap:12px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">5</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:28.6%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
+              </div>
+            </div>
+      
+          </div>
+    </div>
+  </section></div>
+<div class="slide-shell"><section class="slide" data-title="Competitors">
+    <div class="eyebrow">Competitors</div>
+    <h2 style="font-size:clamp(26px,3.2vw,36px); max-width:760px; margin-bottom:10px;">Plenty of apps match shades. <em>None promise unsponsored reviews.</em></h2>
+    <p style="font-size:13px; opacity:.7; max-width:640px; margin-bottom:20px;">I compared Sephora, Ulta, and Findation using their own pages. Shade matching already exists. Like Findation, Nuance asks which foundations you wear and finds your shade in other brands. None of them say their reviews are free of sponsored posts, and 8 of the 14 people I surveyed trust sponsored content&nbsp;less.</p>
+    <div class="cmp-wrap"><table class="cmp"><thead><tr><th></th><th scope="col">Sephora</th><th scope="col">Ulta Beauty</th><th scope="col">Findation</th><th scope="col" class="cmp-me">Nuance<small>My app</small></th></tr></thead><tbody><tr><th scope="row">Shade matching</th><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">In-store Color iQ scan</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">Foundation Shade&nbsp;Matcher</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">Matches across&nbsp;brands</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Matches from foundations you already&nbsp;wear</span></td></tr><tr><th scope="row">Reviews from people like you</th><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">Reviewers list skin tone +&nbsp;type</span></td><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">Users rate matches</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Filter by skin type + tone</span></td></tr><tr><th scope="row">Reviews nobody was paid for</th><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-n">Not listed</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Verified first, nothing&nbsp;sponsored</span></td></tr><tr><th scope="row">Routine builder</th><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">AI shopping&nbsp;assistant</span></td><td><span class="cmp-n">Not listed</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Routine Builder</span></td></tr></tbody></table></div>
+    <p class="cmp-foot">"Not listed" means the feature isn't mentioned in the app's own store page, website or help pages.</p><p class="cmp-swipe">Swipe the table to compare &rarr;</p>
+  </section></div>
+
+    <!-- 7. how might we -->
+  <div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="How Might We" style="background:#e7d6bd; color:var(--ink);">
+    <div class="eyebrow" style="color:var(--caramel);">How Might We Statement</div>
+    <h2 style="font-size:52px; max-width:900px; line-height:1.3; color:var(--ink);">
+      How might we help <em style="color:var(--caramel);">people who've been burned by the wrong shade</em> discover affordable makeup in a way that feels reliable instead of risky?
+    </h2>
+  </section></div>
+
+
+  <!-- how honest reviews work -->
+  <div class="slide-shell"><section class="slide" data-title="How Reviews Stay Honest">
+    <div class="eyebrow">The Core Promise &middot; How It Works</div>
+    <h2 style="font-size:clamp(26px,3.2vw,36px); max-width:780px; margin-bottom:10px;">How matching works, and <em>how reviews stay honest.</em></h2>
+    <p style="font-size:13.5px; opacity:.72; max-width:680px; margin-bottom:24px; line-height:1.7;">8 of the 14 people I surveyed trust sponsored content less, even when it's disclosed. So the promise "nothing here is paid for" has to be built into how reviews work, not just written on a banner.</p>
+    <div class="honest-grid">
+      <div class="honest-card"><div class="honest-k">The match &middot; Where the data comes from</div><p>You pick foundations you already wear. Nuance maps them onto a shade database built from each brand's published shade range, then corrected by people's "this matched / this didn't" reports, so matches improve as more people confirm them.</p></div>
+      <div class="honest-card"><div class="honest-k">1 &middot; Verified buyers</div><p>A review counts only if the reviewer connected the order or uploaded a receipt. Unverified reviews can still be read, but they sit below, clearly marked.</p></div>
+      <div class="honest-card"><div class="honest-k">2 &middot; Shade context on every review</div><p>Each review shows the reviewer's undertone, depth and skin type, so "it matched perfectly" means something for <em>your</em> skin. You can filter to people like you.</p></div>
+      <div class="honest-card"><div class="honest-k">3 &middot; Sponsors and bots stay out</div><p>Reviews with discount codes, affiliate links or "gifted by the brand" are flagged and left out of ratings. Bursts of near-identical reviews, or accounts with no purchase history, are held for a check. Brands can't pay to remove, hide or reorder reviews.</p></div>
+      <div class="honest-card"><div class="honest-k">4 &middot; How it pays for itself</div><p>Nuance Plus, a small subscription for unlimited shade matches and routine checks. Brands can pay to have their full shade range mapped so matches are accurate, but never for ratings or placement.</p></div>
+    </div>
+    <div class="honest-decision">
+      <span class="honest-stamp">A decision that cost money</span>
+      <div><b>I chose not to use affiliate links.</b>
+        <p>Affiliate links would have made Nuance more money: every "buy" tap would have earned a commission. But they would also give the app a reason to push some products over others, which is exactly the sponsored feeling people told me they don't trust. So purchases link straight to the store with nothing attached, and the money comes from the subscription instead.</p></div>
+    </div>
+    <p class="honest-foot">This is the proposed model. The next test checks whether people actually trust it (see What Is Next).</p>
+  </section></div>
   <!-- 4. what they told us -->
   <div class="slide-shell"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
@@ -1207,227 +1362,6 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           </div>
     </div>
   </section></div>
-<div class="slide-shell"><section class="slide" data-title="What They Told Us">
-    <div class="eyebrow" style="letter-spacing:.2em;">Research Findings &middot; Interviews &amp; Survey</div>
-    <h2 style="font-size:30px; margin-bottom:26px;">What people <em>told me.</em></h2>
-    <div style="display:grid; grid-template-columns:250px 1fr; gap:44px; align-items:start;">
-      <div>
-        <div style="width:26px; height:1px; background:var(--well-red); margin-bottom:16px;"></div>
-        <p style="font-family:'Playfair Display',serif; font-style:italic; font-weight:500; font-size:29px; line-height:1.3; color:var(--linen); margin:0;">If it takes too long, I give up.</p>
-        <div style="font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--well-red); margin-top:16px;">Most Common &middot; Decision Fatigue</div>
-        <p style="font-size:13px; opacity:.6; margin-top:10px; max-width:230px; line-height:1.6;">People are scared of wasting money, so they research longer, and some give up.</p>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; column-gap:32px; row-gap:30px;">
-        <div style="border-left:2px solid var(--amber); padding-left:18px;">
-          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I never trust sponsored&nbsp;posts."</p>
-          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Trust</div>
-        </div>
-        <div style="border-left:2px solid var(--amber); padding-left:18px;">
-          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I look for people with my skin&nbsp;type."</p>
-          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Identity</div>
-        </div>
-        <div style="border-left:2px solid var(--amber); padding-left:18px;">
-          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"Shades never match in real life."</p>
-          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Accuracy</div>
-        </div>
-        <div style="border-left:2px solid var(--amber); padding-left:18px;">
-          <p style="font-family:'Playfair Display',serif; font-size:17px; line-height:1.4; margin:0;">"I check many reviews before&nbsp;buying."</p>
-          <div style="font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin-top:10px;">Patience</div>
-        </div>
-      </div>
-    </div>
-  </section></div>
-
-  <!-- 5. by the numbers -->
-  <div class="slide-shell dark2"><section class="slide dark2" data-title="The Headline Numbers">
-    <div class="eyebrow">Research Findings &middot; The Headline Numbers</div>
-    <h2 style="font-size:32px; max-width:700px; margin-bottom:8px;">What the survey <em>showed.</em></h2>
-    <p style="opacity:.65; font-size:13px; margin-bottom:18px;">14 people answered, mostly ages 18 to 34.</p>
-
-    <div class="sv-tabs" role="tablist" aria-label="Survey results">
-      <button class="sv-tab on" type="button" role="tab" id="sv-tab-head" aria-controls="sv-head" aria-selected="true">Headline numbers</button>
-      <button class="sv-tab" type="button" role="tab" id="sv-tab-full" aria-controls="sv-full" aria-selected="false">The full survey</button>
-    </div>
-
-    <div class="sv-panel" id="sv-head" role="tabpanel" aria-labelledby="sv-tab-head">
-      <div class="hn-row">
-      <div class="hn-cell">
-        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">85.7<span style="font-size:26px; opacity:.5;">%</span></div>
-        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Disappointed by an online-recommended&nbsp;purchase</p>
-      </div>
-      <div class="hn-div"></div>
-      <div class="hn-cell">
-        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">57.1<span style="font-size:26px; opacity:.5;">%</span></div>
-        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Trust sponsored content less, even when&nbsp;disclosed</p>
-      </div>
-      <div class="hn-div"></div>
-      <div class="hn-cell">
-        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">4.14<span style="font-size:26px; opacity:.5;">/5</span></div>
-        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Value rating for filtering reviews by skin type &amp; tone</p>
-      </div>
-      <div class="hn-div"></div>
-      <div class="hn-cell">
-        <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:56px; color:var(--linen); line-height:1;">3.79<span style="font-size:26px; opacity:.5;">/5</span></div>
-        <p style="font-size:12.5px; opacity:.6; margin-top:12px; max-width:190px; line-height:1.6;">Likelihood to use an honest, unsponsored&nbsp;platform</p>
-      </div>
-    </div>
-    </div>
-
-    <div class="sv-panel" id="sv-full" role="tabpanel" aria-labelledby="sv-tab-full" hidden>
-      <div style="max-width:840px; width:100%; margin:0; display:flex; flex-direction:column; gap:26px;">
-      
-            <div>
-              <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Sources checked before buying</div>
-              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">Just one</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:21.4%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">21.4%</div></div>
-              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">2-3 sources</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:64.3%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">64.3%</div></div>
-              <div style="display:flex; align-items:center; gap:16px;"><div style="width:120px; font-size:14px; opacity:.85; flex-shrink:0;">4-5 sources</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">14.3%</div></div>
-            </div>
-      
-            <div style="border-top:1px solid rgba(241,229,218,.16); padding-top:22px;">
-              <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">What would build trust most</div>
-              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Consistent reviews</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:57.1%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">57.1%</div></div>
-              <div style="display:flex; align-items:center; gap:16px; margin-bottom:9px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Long-term reviews</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:50%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">50%</div></div>
-              <div style="display:flex; align-items:center; gap:16px;"><div style="width:150px; font-size:14px; opacity:.85; flex-shrink:0;">Shares my skin type</div><div style="flex:1; height:14px; border-radius:7px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:42.9%; height:100%; border-radius:7px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div><div style="width:52px; font-size:13px; opacity:.75; text-align:right; flex-shrink:0;">42.9%</div></div>
-            </div>
-      
-            <div style="border-top:1px solid rgba(241,229,218,.16); padding-top:22px; display:flex; gap:50px;">
-              <div style="flex:1;">
-                <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Value of filtering by skin/tone &middot; avg 4.14/5 <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:11px; opacity:.85;">(1 = not valuable, 5 = extremely valuable)</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">1</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">2</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">3</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:21.4%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">4</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">5</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:57.1%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
-              </div>
-              <div style="flex:1;">
-                <div style="font-family:'Playfair Display',serif; font-size:14px; color:var(--amber); margin-bottom:12px;">Likely to use an honest platform &middot; avg 3.79/5 <span style="font-family:'Lato',sans-serif; font-style:normal; font-size:11px; opacity:.85;">(1 = very unlikely, 5 = extremely likely)</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">1</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">2</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:7.1%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">3</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:14.3%; height:100%; border-radius:6px; background:var(--amber);"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:7px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">4</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:42.9%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
-                <div style="display:flex; align-items:center; gap:12px;"><div style="width:16px; font-size:12.5px; opacity:.6; flex-shrink:0;">5</div><div style="flex:1; height:12px; border-radius:6px; background:rgba(241,229,218,.13); overflow:hidden;"><div style="width:28.6%; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--amber), var(--amber-soft));"></div></div></div>
-              </div>
-            </div>
-      
-          </div>
-    </div>
-  </section></div>
-<div class="slide-shell"><section class="slide" data-title="Competitors">
-    <div class="eyebrow">Competitors</div>
-    <h2 style="font-size:clamp(26px,3.2vw,36px); max-width:760px; margin-bottom:10px;">Plenty of apps match shades. <em>None promise unsponsored reviews.</em></h2>
-    <p style="font-size:13px; opacity:.7; max-width:640px; margin-bottom:20px;">I compared Sephora, Ulta, and Findation using their own pages. Shade matching already exists. Like Findation, Nuance asks which foundations you wear and finds your shade in other brands. None of them say their reviews are free of sponsored posts, and 57% of the people I surveyed trust sponsored content&nbsp;less.</p>
-    <div class="cmp-wrap"><table class="cmp"><thead><tr><th></th><th scope="col">Sephora</th><th scope="col">Ulta Beauty</th><th scope="col">Findation</th><th scope="col" class="cmp-me">Nuance<small>My app</small></th></tr></thead><tbody><tr><th scope="row">Shade matching</th><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">In-store Color iQ scan</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">Foundation Shade&nbsp;Matcher</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">Matches across&nbsp;brands</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Matches from foundations you already&nbsp;wear</span></td></tr><tr><th scope="row">Reviews from people like you</th><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">Reviewers list skin tone +&nbsp;type</span></td><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-p" aria-label="Partly"></span><span class="cmp-t">Users rate matches</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Filter by skin type + tone</span></td></tr><tr><th scope="row">Reviews nobody was paid for</th><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-n">Not listed</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Verified first, nothing&nbsp;sponsored</span></td></tr><tr><th scope="row">Routine builder</th><td><span class="cmp-n">Not listed</span></td><td><span class="cmp-y" aria-label="Yes"></span><span class="cmp-t">AI shopping&nbsp;assistant</span></td><td><span class="cmp-n">Not listed</span></td><td class="cmp-me"><span class="cmp-y"></span><span class="cmp-t">Routine Builder</span></td></tr></tbody></table></div>
-    <p class="cmp-foot">"Not listed" means the feature isn't mentioned in the app's own store page, website or help pages.</p><p class="cmp-swipe">Swipe the table to compare &rarr;</p>
-  </section></div>
-
-  <div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="Before" style="background:#e7d6bd; color:var(--ink);">
-    <div class="two-col" style="align-items:center;">
-      <div class="col" style="max-width:460px;">
-        <div class="eyebrow" style="color:var(--caramel);">Before</div>
-        <h2 style="font-size:48px; line-height:1.1; color:var(--ink);">Stacy's&nbsp;frustrations</h2>
-        <p style="font-family:'Playfair Display',serif; font-size:28px; line-height:1.4; margin-top:22px; color:var(--ink);">
-          &ldquo;If it takes too long,<br>I give up.&rdquo;
-        </p>
-        <ul style="list-style:none; padding:0; margin-top:30px; font-size:15px; line-height:2.1; opacity:.8;">
-          <li>Spends hours searching for one product</li>
-          <li>Cannot trust reviews</li>
-          <li>Wastes money on the wrong products</li>
-        </ul>
-      </div>
-      <div class="col" style="display:flex; justify-content:center;">
-        <div style="position:relative; background:rgba(38,38,36,.06); border-radius:8px; padding:16px;">
-          <img loading="lazy" decoding="async" src="img/nuancepersona_1.png" alt="Stacy, frustrated, applying a shade that isn't quite right" style="width:100%; max-width:400px; border-radius:3px; display:block;">
-          <div class="pill" style="position:absolute; left:32px; bottom:32px; background:rgba(26,25,23,.85); color:var(--linen); border-color:transparent;">User Pain Point</div>
-        </div>
-      </div>
-    </div>
-  </section></div>
-
-  <!-- 6. persona -->
-  <div class="slide-shell dark2"><section class="slide dark2" data-title="Persona" style="padding-top:64px; padding-bottom:64px;">
-    <div class="persona-grid">
-
-      <!-- Sidebar: identity -->
-      <div class="persona-sidebar">
-        <h2>Stacy<br>Keech</h2>
-        <p style="opacity:.65; font-size:12px; letter-spacing:.05em; margin-top:10px;">22 &middot; Student &middot; Atlanta, GA</p>
-
-        <div class="persona-mini-label" style="margin-top:30px;">Goals</div>
-        <ul>
-          <li>Find foundation that matches her skin tone</li>
-          <li>Build a reliable everyday routine</li>
-          <li>Feel represented in the beauty world</li>
-          <li>Avoid wasting money on wrong products</li>
-        </ul>
-
-        <div class="persona-mini-label">Frustrations</div>
-        <ul>
-          <li>Shade tools give her the wrong match</li>
-          <li>TikTok reviews don't share her skin tone</li>
-          <li>Can't afford to return wrong purchases</li>
-          <li>No app remembers her shade, so she starts over every time she tries a new one</li>
-        </ul>
-
-        <div style="margin-top:auto; padding-top:26px;">
-          <span class="pill" style="display:block; text-align:center; margin-bottom:8px; margin-right:0;">Drugstore</span>
-          <span class="pill" style="display:block; text-align:center; margin-bottom:8px; margin-right:0;">Intermediate</span>
-          <span class="pill" style="display:block; text-align:center; margin-bottom:0; margin-right:0;">iOS User</span>
-        </div>
-      </div>
-
-      <!-- Middle: the insight -->
-      <div class="persona-mid">
-        <div class="eyebrow">Who I'm Designing For</div>
-        <p style="font-size:19px; line-height:1.45; font-family:'Playfair Display',serif; max-width:520px;">
-          Stacy is based on the 14 people I surveyed and the 7 people who tested Nuance. She wants to buy makeup she <em>can trust.</em>
-        </p>
-
-        <div class="persona-insight">
-          <h3>What she says she wants</h3>
-          <p>"Better shade matching. More reviews from people who look like me."</p>
-          <p>"I just want to find something that works on the first try."</p>
-        </div>
-        <div class="persona-insight">
-          <h3>What she needs</h3>
-          <p>Confidence that a product is <em>right for her.</em></p>
-          <p>Recommendations she can trust, without starting over.</p>
-        </div>
-        <div class="persona-insight">
-          <h3>The gap I had to close</h3>
-          <p>The more she read, the <em>less</em> sure she felt.</p>
-          <p>Nuance gives her one guided path to the right product.</p>
-        </div>
-      </div>
-
-      <!-- Right: portrait + habits + quote -->
-      <div class="persona-right">
-        <div class="persona-portrait-wrap">
-          <img loading="lazy" decoding="async" src="img/nuancepersona_3.png" alt="Stacy, uncertain, applying a shade that isn't quite right">
-        </div>
-        <div class="persona-habits">
-          <div class="persona-mini-label" style="margin-top:0;">Known Habits</div>
-          <ul>
-            <li>&middot; Checks 2&ndash;3 sources before any purchase; rarely buys on first impression</li>
-            <li>&middot; Buys in-store when possible to swatch; online only for&nbsp;replenishment</li>
-            <li>&middot; Waits weeks to see if buzz fades or negative reviews surface before committing</li>
-          </ul>
-        </div>
-        <div class="persona-quote">
-          "I've bought the same foundation three times in the wrong shade. I just want something that actually matches me."
-        </div>
-      </div>
-
-    </div>
-  </section></div>
-
-  <!-- 7. how might we -->
-  <div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="How Might We" style="background:#e7d6bd; color:var(--ink);">
-    <div class="eyebrow" style="color:var(--caramel);">How Might We Statement</div>
-    <h2 style="font-size:52px; max-width:900px; line-height:1.3; color:var(--ink);">
-      How might we help <em style="color:var(--caramel);">Stacy</em> discover affordable makeup in a way that feels reliable instead of risky?
-    </h2>
-  </section></div>
-
   <!-- moodboard -->
   <div class="slide-shell dark2"><section class="slide dark2" data-title="Testing &amp; Results">
     <div class="eyebrow">Testing &amp; Results</div>
@@ -1521,6 +1455,28 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           </div>
     </div>
   </section></div>
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Testing The Promise">
+    <div class="eyebrow">Testing · The core promise</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Did people trust the match and the reviews?</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Test the two promises with 3–5 new people. Report what they did and said, then one change you made.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Task 1: find your shade in a brand you've never worn. Would you buy it?</li><li>Task 2: read the reviews for a foundation. Do you trust them, and why?</li><li>What they pointed to (verified badge? shade context?) and what you changed</li></ul><div style="overflow-x:auto; margin-top:14px;"><table style="border-collapse:collapse; width:100%; font-size:13px;"><tr><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Task</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Would buy / trusts it</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">What they said</th></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Find your shade</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Trust the reviews</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr></table></div>
+    </div>
+  </section></div>
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Before And After">
+    <div class="eyebrow">What Testing Changed</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Before and after, on the real screens.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Replace the Figma embeds here with 2–3 exported stills, each annotated with what changed and why.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Product card: "$$$$" → the real price ($52)</li><li>Shade swatch: small → full-size real colour</li><li>Quiz count bug ("2 selected" with nothing chosen) → fixed</li></ul>
+    </div>
+  </section></div>
 <div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="Design System" style="background:#e7d6bd; color:var(--ink);">
     <div class="eyebrow" style="color:var(--caramel);">Design System</div>
     <h2 style="font-size:40px; color:var(--ink); margin-bottom:6px;">Warm, editorial, <em style="color:var(--caramel);">skin-first</em>.</h2>
@@ -1533,7 +1489,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
     <div class="sv-panel" id="ds-mood" role="tabpanel" aria-labelledby="ds-tab-mood">
         <div style="border-radius:8px; overflow:hidden;">
-              <img loading="lazy" decoding="async" width="1920" height="1080" src="img/nuance_moodboard.png" alt="Nuance moodboard: warm editorial beauty references, typography, and colour palette" style="width:100%; height:auto; display:block;">
+              <img loading="lazy" decoding="async" width="1920" height="1080" src="img/nuance_moodboard.png" alt="Nuance moodboard: warm editorial beauty references, typography, and colour palette" style="height:auto; display:block;">
             </div>
             <div class="two-col" style="margin-top:26px;">
               <div class="col"><div class="meta-label">Typography</div><div class="meta-value">Playfair Display &middot; Lato</div></div>
@@ -1574,33 +1530,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
     <div class="sv-panel" id="ds-ui" role="tabpanel" aria-labelledby="ds-tab-ui" hidden>
         <div style="margin-top:34px;">
-              <img loading="lazy" decoding="async" width="1619" height="675" src="img/nuance_buttonsui.png" alt="Nuance UI kit: buttons, pills and tags, cards, and navigation and input components" style="width:100%; height:auto; display:block;">
+              <img loading="lazy" decoding="async" width="1619" height="675" src="img/nuance_buttonsui.png" alt="Nuance UI kit: buttons, pills and tags, cards, and navigation and input components" style="height:auto; display:block;">
             </div>
     </div>
   </section></div>
-<div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="Outcome" style="background:#e7d6bd; color:var(--ink);">
-    <div class="two-col" style="align-items:center;">
-      <div class="col" style="max-width:440px;">
-        <div class="eyebrow" style="color:var(--caramel);">Projected Scenario</div>
-        <h2 style="font-size:48px; line-height:1.1; color:var(--ink);">6 months&nbsp;later</h2>
-        <p style="font-size:12.5px; line-height:1.6; margin-top:10px; letter-spacing:.02em; opacity:.7; max-width:400px; color:var(--ink);">Nuance is a concept project, so this is the outcome the design is built to produce, not a measured&nbsp;result.</p>
-        <p style="font-size:22px; line-height:1.4; margin-top:20px; font-family:'Playfair Display',serif; color:var(--ink);">Stacy finds the right product fast.</p>
-        <ul style="list-style:none; padding:0; margin-top:26px; font-size:15px; line-height:2; opacity:.8;">
-          <li>&bull; She trusts real reviews that aren't sponsored.</li>
-          <li>&bull; Her routine is organized, personalized, and compatible.</li>
-          <li>&bull; No more wasting money on products that don't match her skin.</li>
-          <li>&bull; Switching foundations is easier because her shade always matches.</li>
-        </ul>
-      </div>
-      <div class="col" style="display:flex; justify-content:center;">
-        <div style="position:relative; width:100%; max-width:420px;">
-          <img loading="lazy" decoding="async" src="img/nuancepersona_2.png" alt="Stacy, delighted, having found her match" style="width:100%; height:520px; object-fit:cover; object-position:top; border-radius:4px; display:block; box-shadow:0 30px 60px rgba(0,0,0,.25);">
-          <div class="pill" style="position:absolute; left:20px; bottom:20px; background:rgba(26,25,23,.8); color:var(--linen); backdrop-filter:blur(6px); border-color:transparent;">User Scenario</div>
-        </div>
-      </div>
-    </div>
-  </section></div>
-
   <!-- 14. what's next -->
   <div class="slide-shell light"><section class="slide light" data-title="What's Next">
     <div class="eyebrow">What Is Next?</div>
@@ -1608,9 +1541,18 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <ul style="margin-top:34px; padding-left:20px; font-size:17px; line-height:2.3; max-width:640px;">
       <li>Add a video tutorial on how to use the product</li>
       <li>Add a description of what the item does (effects like blurring)</li>
-      <li>Show ingredients and their effects</li>
+      <li>Show ingredients and their effects. Round 1 testers asked for this, and it's first on the list for the next version.</li>
       <li>Show how it looks on the face in different lighting without filters</li>
     </ul>
+  
+    <div class="test-plan">
+      <div class="eyebrow" style="margin-bottom:10px;">Next test &middot; The promise, not the buttons</div>
+      <p style="font-size:13.5px; opacity:.75; max-width:640px; margin:0 0 14px; line-height:1.7;">Both rounds so far found interface fixes. The next round checks the two things Nuance actually promises, with 3 to 5 new people.</p>
+      <ol>
+        <li><b>The match.</b> "Find your shade in a brand you've never worn." Then: would you buy it? Pass: most would, without checking anywhere else.</li>
+        <li><b>The reviews.</b> "Read the reviews for this foundation." Then: do you trust them, and why? Pass: people point to the verified badge or the shade context unprompted.</li>
+      </ol>
+    </div>
   </section></div>
 
   <!-- 15. thank you -->
@@ -1621,20 +1563,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div class="sv-grid"><div class="sv-group"><div class="sv-label">Competitors</div><ul><li><span class="sv-dot"></span><span><a href="https://digiday.com/marketing/color-iq-sephoras-shade-matching-skin-care-tool-boosts-brand-loyalty/" target="_blank" rel="noopener">Digiday, How Color iQ, Sephora's shade-matching tool, works</a></span></li><li><span class="sv-dot"></span><span><a href="https://www.sephora.com/beauty/ratings-reviews" target="_blank" rel="noopener">Sephora, Ratings &amp; Reviews guidelines</a></span></li><li><span class="sv-dot"></span><span><a href="https://apps.apple.com/us/app/ulta-beauty-makeup-skincare/id561930308" target="_blank" rel="noopener">Ulta Beauty app, App Store listing</a></span></li><li><span class="sv-dot"></span><span><a href="https://www.makeuseof.com/tag/findation-find-perfect-shade-foundation/" target="_blank" rel="noopener">MakeUseOf, How Findation matches foundation shades</a></span></li></ul></div><div class="sv-group"><div class="sv-label">My own research</div><ul><li><span class="sv-dot"></span><span>Survey of 14 people, mostly ages 18 to 34</span></li><li><span class="sv-dot"></span><span>Interviews about how people shop for makeup</span></li><li><span class="sv-dot"></span><span>Usability testing, round 1: Ashley, Bethany, Lida and Naka</span></li><li><span class="sv-dot"></span><span>Usability testing, round 2: Fred, Beth and Ashe</span></li></ul></div></div>
   </section></div>
 
-  <div class="slide-shell"><section class="slide" data-title="Thank You">
-    <div class="eyebrow">Conclusion</div>
-    <h2 style="font-size:72px;">Thank <em>you</em></h2>
-    <p style="font-size:26px; font-family:'Playfair Display',serif; margin-top:26px; opacity:.9;">
-      Makeup shopping<br>should be easy.
-    </p>
-    <div style="width:60px; height:2px; background:var(--amber); margin:40px 0 18px;"></div>
-    <div style="font-weight:700; letter-spacing:.06em;">ALISA UTESHEVA</div>
-    <div style="opacity:.7; font-size:14px;">Product Designer &middot; UX/UI</div>
-      <nav class="cs-end" aria-label="Case study navigation">
-      <a href="index.html#work"><span aria-hidden="true">&larr;</span> All Case Studies</a>
-      <a class="next" href="reboot.html">Next &middot; Reboot <span aria-hidden="true">&rarr;</span></a>
-    </nav>
-  </section></div>
+  
 
 
 </div>
