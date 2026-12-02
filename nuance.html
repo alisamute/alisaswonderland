@@ -922,14 +922,14 @@
   .honest-card { border: 1px solid rgba(241,229,218,.18); border-radius: 6px; padding: 16px 16px 14px; background: rgba(241,229,218,.04); }
   .honest-card p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; opacity: .82; }
   .honest-k { font-family: 'Lato', sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
-  .honest-decision { margin-top: 22px; max-width: 760px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; border-left: 2px solid var(--amber); padding: 6px 0 6px 18px; }
-  .honest-decision b { font-family: 'Playfair Display', serif; font-size: 19px; }
-  .honest-decision p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; opacity: .85; }
-  .honest-stamp { font-family: 'Lato', sans-serif; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); border: 1.5px solid var(--amber); border-radius: 3px; padding: 5px 8px; transform: rotate(-3deg); white-space: nowrap; }
+  .honest-decision { margin: 26px 0 0; max-width: 760px; padding: 22px 0 20px; border-top: 1px solid rgba(201,149,94,.55); border-bottom: 1px solid rgba(201,149,94,.55); position: relative; }
+  .honest-decision figcaption { font-family: 'Lato', sans-serif; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
+  .honest-decision blockquote { margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight: 400; }
+  .honest-decision blockquote em { color: var(--amber); font-style: italic; }
+  .honest-decision p { margin: 12px 0 0; font-size: 14px; line-height: 1.75; opacity: .82; max-width: 640px; }
   .honest-foot { margin-top: 16px; font-size: 12.5px; opacity: .6; }
   .test-plan { margin-top: 30px; max-width: 760px; border-top: 1px solid var(--line); padding-top: 22px; }
   .test-plan ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; }
-  @media (max-width: 640px) { .honest-decision { grid-template-columns: 1fr; } .honest-stamp { justify-self: start; } }
 </style>
 <style id="unified-nav-font">
   @font-face{font-family:'Fraunces';src:url('fonts/fraunces-soft.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap;}
@@ -1042,6 +1042,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     .brandmark, .scroll-cue{ display:none !important; }
   }
   @media (max-width:760px){ section[data-title="Cover"] div[style*="nowrap"]{ white-space:normal !important; } }
+  .proto-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin:4px 0 18px; }
+  .proto-btn{ display:inline-block; background:var(--amber); color:#262624; font-family:'Lato',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:13px 20px; border-radius:100px; text-decoration:none; transition:transform .15s, filter .15s; }
+  .proto-btn:hover{ transform:translateY(-2px); filter:brightness(1.06); }
+  .proto-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -1062,14 +1066,14 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </nav>
 
   <nav class="chapters" aria-label="Case study sections">
-      <a href="#" data-slide="1">Overview</a>
-      <a href="#" data-slide="2">Research</a>
-      <a href="#" data-slide="5">The idea</a>
-      <a href="#" data-slide="7">Screens</a>
-      <a href="#" data-slide="8">Testing</a>
-      <a href="#" data-slide="11">Design</a>
-      <a href="#" data-slide="12">Next</a>
-  </nav>
+  <a href="#" data-slide="1">Prototype</a>
+  <a href="#" data-slide="2">Problem</a>
+  <a href="#" data-slide="3">Research</a>
+  <a href="#" data-slide="6">The idea</a>
+  <a href="#" data-slide="8">Testing</a>
+  <a href="#" data-slide="11">Design</a>
+  <a href="#" data-slide="12">Next</a>
+</nav>
 
 
 <div class="progress-line" id="progressLine"></div>
@@ -1108,6 +1112,105 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <svg class="cue-chev" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v10"/><path d="M3.6 8.4 8 12.8l4.4-4.4"/></svg>
     </div>
   </div>
+
+  <!-- 4. what they told us -->
+  <div class="slide-shell"><section class="slide" data-title="Prototype">
+    <div class="eyebrow">Prototype</div>
+    <div class="proto-head">
+      <h2 style="font-size:clamp(28px,3.4vw,40px); margin:0;">The final design, <em>before the story behind it.</em></h2>
+    </div>
+
+    <div class="sv-tabs" role="tablist" aria-label="Prototype">
+      <button class="sv-tab on" type="button" role="tab" id="pt-tab-reviews" aria-controls="pt-reviews" aria-selected="true">Reviews</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-routine" aria-controls="pt-routine" aria-selected="false">Routines</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-quiz" aria-controls="pt-quiz" aria-selected="false">Shade quiz</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-web" aria-controls="pt-web" aria-selected="false">Desktop web</button>
+    </div>
+
+    <div class="sv-panel" id="pt-reviews" role="tabpanel" aria-labelledby="pt-tab-reviews">
+      <div class="two-col">
+            <div class="col" style="max-width:420px;">
+              <h2 style="font-size:44px; line-height:1.15;">Find products that <em>work</em> for you.</h2>
+              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">Filter by shade, values, and skin type. Products ranked by routine compatibility. Real unsponsored reviews only.</p>
+              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
+                <li>&bull; <b>Swatch-matched results:</b> only shades that work for your skin tone</li>
+                <li>&bull; <b>Values filter:</b> vegan, cruelty-free, fragrance-free, and more</li>
+                <li>&bull; <b>Routine compatibility ranking</b></li>
+                <li>&bull; <b>Verified vs. in-app reviews</b></li>
+              </ul>
+              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A888&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
+            </div>
+            <div class="col" style="display:flex; justify-content:center;">
+              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
+                <iframe loading="lazy" title="Nuance interactive prototype: Discover flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A888&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+    </div>
+
+    <div class="sv-panel" id="pt-routine" role="tabpanel" aria-labelledby="pt-tab-routine" hidden>
+      <div class="two-col">
+            <div class="col" style="max-width:420px;">
+              <h2 style="font-size:44px; line-height:1.15;">All your routines <em>in one place.</em></h2>
+              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">Browse your routines, check compatibility, fix conflicts, and add products, all in one place.</p>
+              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
+                <li>&bull; Browse all your routines</li>
+                <li>&bull; Tap to see what's compatible</li>
+                <li>&bull; Fix conflicts with one tap</li>
+                <li>&bull; Add products to any step</li>
+              </ul>
+              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1118&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
+            </div>
+            <div class="col" style="display:flex; justify-content:center;">
+              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
+                <iframe loading="lazy" title="Nuance interactive prototype: Match flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1118&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+    </div>
+
+    <div class="sv-panel" id="pt-quiz" role="tabpanel" aria-labelledby="pt-tab-quiz" hidden>
+      <div class="two-col">
+            <div class="col" style="max-width:420px;">
+              <h2 style="font-size:44px; line-height:1.15;">Find your <em>shade.</em></h2>
+              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">A guided quiz that learns your skin tone, budget, and finish preference, then matches your existing shade across brands.</p>
+              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
+                <li>&bull; Skin tone quiz, undertone, depth, swatch</li>
+                <li>&bull; Budget + finish preference</li>
+                <li>&bull; Shade cross-matching across brands</li>
+                <li>&bull; Personalized, ranked results</li>
+              </ul>
+              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1348&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
+            </div>
+            <div class="col" style="display:flex; justify-content:center;">
+              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
+                <iframe loading="lazy" title="Nuance interactive prototype: Routine flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1348&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+    </div>
+
+    <div class="sv-panel" id="pt-web" role="tabpanel" aria-labelledby="pt-tab-web" hidden>
+      <div class="two-col" style="gap:40px;">
+            <div class="col" style="max-width:360px;">
+              <h2 style="font-size:44px; line-height:1.15;">Nuance <em>on desktop.</em></h2>
+              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">I took Nuance from phone to desktop web without changing what it does. Shade matching, routines, and the quiz all work on a wider screen.</p>
+              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
+                <li>&bull; Home, Shop, Product Detail, My Routines, Quiz</li>
+                <li>&bull; Routines become a list-and-detail split view</li>
+                <li>&bull; The quiz unrolls into one scroll, not 14 taps</li>
+                <li>&bull; Same palette, sampled from the real app</li>
+              </ul>
+              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&t=yQUcLi4CPvOXKkPE-1&scaling=scale-down&content-scaling=fixed&page-id=1191%3A262&starting-point-node-id=1191%3A1533&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View the Figma web prototype &rarr;</a>
+            </div>
+            <div class="col" style="display:flex; justify-content:center;">
+              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
+                <iframe loading="lazy" title="Nuance web prototype" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&t=yQUcLi4CPvOXKkPE-1&scaling=scale-down&content-scaling=fixed&page-id=1191%3A262&starting-point-node-id=1191%3A1533&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+    </div>
+  </section></div>
 
   <!-- 3. the problem -->
   <div class="slide-shell light" style="background:#e7d6bd;"><section class="slide light" data-title="The Problem" style="overflow:visible; background:#e7d6bd; color:var(--ink);">
@@ -1269,108 +1372,14 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div class="honest-card"><div class="honest-k">3 &middot; Sponsors and bots stay out</div><p>Reviews with discount codes, affiliate links or "gifted by the brand" are flagged and left out of ratings. Bursts of near-identical reviews, or accounts with no purchase history, are held for a check. Brands can't pay to remove, hide or reorder reviews.</p></div>
       <div class="honest-card"><div class="honest-k">4 &middot; How it pays for itself</div><p>Nuance Plus, a small subscription for unlimited shade matches and routine checks. Brands can pay to have their full shade range mapped so matches are accurate, but never for ratings or placement.</p></div>
     </div>
-    <div class="honest-decision">
-      <span class="honest-stamp">A decision that cost money</span>
-      <div><b>I chose not to use affiliate links.</b>
-        <p>Affiliate links would have made Nuance more money: every "buy" tap would have earned a commission. But they would also give the app a reason to push some products over others, which is exactly the sponsored feeling people told me they don't trust. So purchases link straight to the store with nothing attached, and the money comes from the subscription instead.</p></div>
-    </div>
+    <figure class="honest-decision">
+      <figcaption>A decision that cost money</figcaption>
+      <blockquote>I chose not to use <em>affiliate links.</em></blockquote>
+      <p>Affiliate links would have made Nuance more money: every "buy" tap would have earned a commission. But they would also give the app a reason to push some products over others, which is exactly the sponsored feeling people told me they don't trust. So purchases link straight to the store with nothing attached, and the money comes from the subscription instead.</p>
+    </figure>
     <p class="honest-foot">This is the proposed model. The next test checks whether people actually trust it (see What Is Next).</p>
   </section></div>
-  <!-- 4. what they told us -->
-  <div class="slide-shell"><section class="slide" data-title="Prototype">
-    <div class="eyebrow">Prototype</div>
 
-    <div class="sv-tabs" role="tablist" aria-label="Prototype">
-      <button class="sv-tab on" type="button" role="tab" id="pt-tab-reviews" aria-controls="pt-reviews" aria-selected="true">Reviews</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-routine" aria-controls="pt-routine" aria-selected="false">Routines</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-quiz" aria-controls="pt-quiz" aria-selected="false">Shade quiz</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-web" aria-controls="pt-web" aria-selected="false">Desktop web</button>
-    </div>
-
-    <div class="sv-panel" id="pt-reviews" role="tabpanel" aria-labelledby="pt-tab-reviews">
-      <div class="two-col">
-            <div class="col" style="max-width:420px;">
-              <h2 style="font-size:44px; line-height:1.15;">Find products that <em>work</em> for you.</h2>
-              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">Filter by shade, values, and skin type. Products ranked by routine compatibility. Real unsponsored reviews only.</p>
-              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
-                <li>&bull; <b>Swatch-matched results:</b> only shades that work for your skin tone</li>
-                <li>&bull; <b>Values filter:</b> vegan, cruelty-free, fragrance-free, and more</li>
-                <li>&bull; <b>Routine compatibility ranking</b></li>
-                <li>&bull; <b>Verified vs. in-app reviews</b></li>
-              </ul>
-              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A888&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
-            </div>
-            <div class="col" style="display:flex; justify-content:center;">
-              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
-                <iframe loading="lazy" title="Nuance interactive prototype: Discover flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A888&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
-              </div>
-            </div>
-          </div>
-    </div>
-
-    <div class="sv-panel" id="pt-routine" role="tabpanel" aria-labelledby="pt-tab-routine" hidden>
-      <div class="two-col">
-            <div class="col" style="max-width:420px;">
-              <h2 style="font-size:44px; line-height:1.15;">All your routines <em>in one place.</em></h2>
-              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">Browse your routines, check compatibility, fix conflicts, and add products, all in one place.</p>
-              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
-                <li>&bull; Browse all your routines</li>
-                <li>&bull; Tap to see what's compatible</li>
-                <li>&bull; Fix conflicts with one tap</li>
-                <li>&bull; Add products to any step</li>
-              </ul>
-              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1118&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
-            </div>
-            <div class="col" style="display:flex; justify-content:center;">
-              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
-                <iframe loading="lazy" title="Nuance interactive prototype: Match flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1118&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
-              </div>
-            </div>
-          </div>
-    </div>
-
-    <div class="sv-panel" id="pt-quiz" role="tabpanel" aria-labelledby="pt-tab-quiz" hidden>
-      <div class="two-col">
-            <div class="col" style="max-width:420px;">
-              <h2 style="font-size:44px; line-height:1.15;">Find your <em>shade.</em></h2>
-              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">A guided quiz that learns your skin tone, budget, and finish preference, then matches your existing shade across brands.</p>
-              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
-                <li>&bull; Skin tone quiz, undertone, depth, swatch</li>
-                <li>&bull; Budget + finish preference</li>
-                <li>&bull; Shade cross-matching across brands</li>
-                <li>&bull; Personalized, ranked results</li>
-              </ul>
-              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1348&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
-            </div>
-            <div class="col" style="display:flex; justify-content:center;">
-              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
-                <iframe loading="lazy" title="Nuance interactive prototype: Routine flow" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&scaling=scale-down&content-scaling=fixed&page-id=952%3A289&starting-point-node-id=952%3A1348&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
-              </div>
-            </div>
-          </div>
-    </div>
-
-    <div class="sv-panel" id="pt-web" role="tabpanel" aria-labelledby="pt-tab-web" hidden>
-      <div class="two-col" style="gap:40px;">
-            <div class="col" style="max-width:360px;">
-              <h2 style="font-size:44px; line-height:1.15;">Nuance <em>on desktop.</em></h2>
-              <p style="opacity:.75; font-size:14px; margin-top:16px; line-height:1.7;">I took Nuance from phone to desktop web without changing what it does. Shade matching, routines, and the quiz all work on a wider screen.</p>
-              <ul style="list-style:none; padding:0; margin-top:22px; font-size:14px; line-height:2;">
-                <li>&bull; Home, Shop, Product Detail, My Routines, Quiz</li>
-                <li>&bull; Routines become a list-and-detail split view</li>
-                <li>&bull; The quiz unrolls into one scroll, not 14 taps</li>
-                <li>&bull; Same palette, sampled from the real app</li>
-              </ul>
-              <a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&t=yQUcLi4CPvOXKkPE-1&scaling=scale-down&content-scaling=fixed&page-id=1191%3A262&starting-point-node-id=1191%3A1533&show-proto-sidebar=1" class="proto-btn" target="_blank" rel="noopener">View Web Prototype &rarr;</a>
-            </div>
-            <div class="col" style="display:flex; justify-content:center;">
-              <div style="width:100%; max-width:520px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
-                <iframe loading="lazy" title="Nuance web prototype" style="width:100%; height:100%; border:none;" src="https://embed.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&t=yQUcLi4CPvOXKkPE-1&scaling=scale-down&content-scaling=fixed&page-id=1191%3A262&starting-point-node-id=1191%3A1533&show-proto-sidebar=1&embed-host=share" allowfullscreen></iframe>
-              </div>
-            </div>
-          </div>
-    </div>
-  </section></div>
   <!-- moodboard -->
   <div class="slide-shell dark2"><section class="slide dark2" data-title="Testing &amp; Results">
     <div class="eyebrow">Testing &amp; Results</div>

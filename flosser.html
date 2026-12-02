@@ -1051,6 +1051,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     .slide{ padding-top:86px !important; }
     .brandmark, .scroll-cue{ display:none !important; }
   }
+  .proto-btn{ display:inline-block; background:var(--pink); color:#fff; font-family:'Manrope',sans-serif; font-size:13px; font-weight:800; letter-spacing:.02em; padding:12px 22px; border-radius:100px; text-decoration:none; transition:transform .15s, box-shadow .15s; }
+  .proto-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.12); }
+  .proto-btn:focus-visible{ outline:2px solid var(--pink); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -1071,11 +1074,12 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </nav>
 
   <nav class="chapters" aria-label="Case study sections">
-  <a href="#" data-slide="1">Problem</a>
-  <a href="#" data-slide="2">Research</a>
-  <a href="#" data-slide="5">Insight</a>
-  <a href="#" data-slide="7">Gameplay</a>
-  <a href="#" data-slide="8">Design</a>
+  <a href="#" data-slide="1">Final design</a>
+  <a href="#" data-slide="2">Problem</a>
+  <a href="#" data-slide="3">Research</a>
+  <a href="#" data-slide="6">Insight</a>
+  <a href="#" data-slide="8">Gameplay</a>
+  <a href="#" data-slide="9">Design</a>
   <a href="#" data-slide="11">Testing</a>
   <a href="#" data-slide="13">Brand</a>
   <a href="#" data-slide="14">Wrap Up</a>
@@ -1123,6 +1127,43 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </div>
 
+  <!-- 16. prototype -->
+  <div class="slide-shell"><section class="slide" data-title="The Experience">
+    <div class="eyebrow">The final design</div>
+    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px; color:#2F4A28;">Three screens, one loop.</h2>
+    <div style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
+
+      <div style="text-align:center; max-width:min(200px,28vw);">
+        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
+          <img loading="lazy" decoding="async" src="img/flosser_home.png" alt="Flosser home screen showing Chip the tooth mascot, a 1-day streak, and the week's flossing checklist" style="width:100%; height:auto; display:block;">
+        </div>
+        <div class="meta-label" style="margin-top:12px;">Home</div>
+        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">Opens straight to Chip and today's streak, no setup screen in the way.</p>
+      </div>
+
+      <div style="text-align:center; max-width:min(200px,28vw);">
+        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
+          <img loading="lazy" decoding="async" src="img/flosser_timer.png" alt="Flosser timer screen with a 2-minute countdown ring and skip-timer option" style="width:100%; height:auto; display:block;">
+        </div>
+        <div class="meta-label" style="margin-top:12px;">Timer &amp; Guide</div>
+        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">A two-minute timer so you don't rush.</p>
+      </div>
+
+      <div style="text-align:center; max-width:min(200px,28vw);">
+        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
+          <img loading="lazy" decoding="async" src="img/flosser_friends.png" alt="Flosser friends activity screen showing each friend's weekly flossing streak" style="width:100%; height:auto; display:block;">
+        </div>
+        <div class="meta-label" style="margin-top:12px;">Friends</div>
+        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">See how friends are keeping up with their streaks, so you can hold each other&nbsp;accountable.</p>
+      </div>
+
+    </div>
+    <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
+    <p style="text-align:center; margin-top:16px;"><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a></p>
+  </section></div>
+
+
+
   <!-- 4. why i built this -->
   <div class="slide-shell panel"><section class="slide panel" data-title="Why I Built This">
     <div class="eyebrow">Personal Interest</div>
@@ -1157,8 +1198,6 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <p class="src-note">Numbers match the Sources page at the end.</p>
   </div>
   </section></div>
-
-
 
 <div class="slide-shell" style="background:#212B18;"><section class="slide" data-title="By the Numbers" style="color:var(--void);">
     <div class="eyebrow" style="color:var(--pink);">Survey Says</div>
@@ -1791,40 +1830,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </section></div>
 
-  <!-- 16. prototype -->
-  <div class="slide-shell"><section class="slide" data-title="The Experience">
-    <div class="eyebrow">The Experience</div>
-    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px; color:#2F4A28;">Three screens, one loop.</h2>
-    <div style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
 
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_home.png" alt="Flosser home screen showing Chip the tooth mascot, a 1-day streak, and the week's flossing checklist" style="width:100%; height:auto; display:block;">
-        </div>
-        <div class="meta-label" style="margin-top:12px;">Home</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">Opens straight to Chip and today's streak, no setup screen in the way.</p>
-      </div>
-
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_timer.png" alt="Flosser timer screen with a 2-minute countdown ring and skip-timer option" style="width:100%; height:auto; display:block;">
-        </div>
-        <div class="meta-label" style="margin-top:12px;">Timer &amp; Guide</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">A two-minute timer so you don't rush.</p>
-      </div>
-
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_friends.png" alt="Flosser friends activity screen showing each friend's weekly flossing streak" style="width:100%; height:auto; display:block;">
-        </div>
-        <div class="meta-label" style="margin-top:12px;">Friends</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">See how friends are keeping up with their streaks, so you can hold each other&nbsp;accountable.</p>
-      </div>
-
-    </div>
-    <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
-    <p style="text-align:center; margin-top:12px;"><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="link" target="_blank" rel="noopener">Try the full prototype in Figma &rarr;</a></p>
-  </section></div>
 
 
   <!-- PLACEHOLDER: fill in, then remove the dashed box -->
