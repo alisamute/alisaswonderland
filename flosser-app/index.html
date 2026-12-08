@@ -110,6 +110,10 @@
   @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
   .chip-wrap svg.happy{ animation:bob 2.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+  .links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .links a{ font-size:13px; font-weight:800; text-decoration:none; border-radius:100px; padding:9px 14px; }
+  .links .main{ background:var(--coral); color:#fff; }
+  .links .alt{ border:1.5px solid var(--green); color:var(--green); background:#fff; }
 </style>
 </head>
 <body>
@@ -124,6 +128,7 @@
       <button type="button" data-demo="week">✨ Fill the week</button>
       <button type="button" data-demo="reset">↺ Reset the demo</button>
     </div>
+    <div class="links"><a class="main" href="../flosser.html" target="_top">&larr; Read the case study</a><a class="alt" href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" target="_blank" rel="noopener">View the Figma prototype &#8599;</a></div>
   </div>
 
   <div class="phone">

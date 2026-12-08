@@ -144,6 +144,10 @@
   .sheet p{ font-size:13.5px; line-height:1.6; color:#5a4d42; margin:0 0 14px; }
   :focus-visible{ outline:2px solid var(--caramel); outline-offset:2px; }
   @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+  .links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .links a{ font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-radius:100px; padding:9px 14px; }
+  .links .main{ background:#2b1d14; color:#F1E5DA; }
+  .links .alt{ border:1px solid #2b1d14; color:#2b1d14; }
 </style>
 </head>
 <body>
@@ -153,6 +157,7 @@
     <p>The Figma design, built so you can actually use it. Take the shade quiz, open a product to see your match and verified reviews from people with skin like yours, and build a routine that warns you about clashes.</p>
     <p>The products and reviews are made up.</p>
     <button type="button" id="reset">Reset the demo</button>
+    <div class="links"><a class="main" href="../nuance.html" target="_top">&larr; Read the case study</a><a class="alt" href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888" target="_blank" rel="noopener">View the Figma prototype &#8599;</a></div>
   </div>
 
   <div class="phone" id="phone">

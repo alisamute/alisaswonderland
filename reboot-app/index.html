@@ -131,6 +131,10 @@
   .empty{ text-align:center; color:var(--muted); padding:30px 12px; font-size:14px; line-height:1.6; }
   :focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
   @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+  .links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .links a{ font-size:13px; font-weight:600; text-decoration:none; border-radius:100px; padding:9px 14px; }
+  .links .main{ background:linear-gradient(90deg,#FF3D9A,#8B5CF6); color:#fff; }
+  .links .alt{ border:1px solid var(--cyan); color:var(--cyan); }
 </style>
 </head>
 <body>
@@ -140,6 +144,7 @@
     <p>The Figma design, working. Saving and liking are the core: like pins to shape For You, save them into boards, or save something from a YouTube, Reddit or TikTok link. Guides and skill trees are extra pin types.</p>
     <p>In For You, tap ✕ on anything that isn't for you and the feed learns. The pins and players are made up, and the pictures are generated, not real game footage.</p>
     <button type="button" id="reset">Reset the demo</button>
+    <div class="links"><a class="main" href="../reboot.html" target="_top">&larr; Read the case study</a><a class="alt" href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1643" target="_blank" rel="noopener">View the Figma prototype &#8599;</a></div>
   </div>
 
   <div class="phone">
