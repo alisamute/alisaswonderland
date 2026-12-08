@@ -1060,7 +1060,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <a href="#" data-slide="1">Overview</a>
   <a href="#" data-slide="2">Prototype</a>
   <a href="#" data-slide="5">Research</a>
-  <a href="#" data-slide="8">Design</a>
+  <a href="#" data-slide="7">Design</a>
   <a href="#" data-slide="10">Testing</a>
   <a href="#" data-slide="12">Branding</a>
   <a href="#" data-slide="13">Wrap Up</a>
@@ -1513,6 +1513,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
   </div>
 
+<script>
+/* Placeholder slides (the dashed "to fill in" boxes) are drafts: hidden from visitors,
+   shown when the address ends in ?drafts. Runs before the deck scripts so the counter
+   and the section menu only ever see the real slides. */
+(function(){
+  if(/[?&]drafts\b/.test(location.search)) return;
+  var shells=[].slice.call(document.querySelectorAll('.slide-shell'));
+  var nav=document.querySelector('nav.chapters');
+  var links=nav?[].map.call(nav.querySelectorAll('a[data-slide]'),function(a){ return {a:a, el:shells[+a.getAttribute('data-slide')]}; }):[];
+  shells.forEach(function(sh){ if(sh.querySelector('.ph-box')) sh.parentNode.removeChild(sh); });
+  var left=[].slice.call(document.querySelectorAll('.slide-shell'));
+  links.forEach(function(l){ var el=l.el; while(el && left.indexOf(el)<0) el=el.nextElementSibling; var i=el?left.indexOf(el):-1; if(i>=0) l.a.setAttribute('data-slide', i); });
+})();
+</script>
 <script>
   const slides = [...document.querySelectorAll('.slide')];
   const total = slides.length;

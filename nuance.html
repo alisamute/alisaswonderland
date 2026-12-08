@@ -1058,6 +1058,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .code-btn{ display:inline-block; background:var(--linen); color:#262624; font-family:'Lato',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:14px 22px; border-radius:100px; text-decoration:none; transition:transform .15s, box-shadow .15s; }
   .code-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 20px rgba(201,149,94,.35); }
   .code-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .live-app{ display:flex; flex-wrap:wrap; align-items:center; gap:28px 48px; margin:6px 0 30px; }
+  .live-copy{ flex:1 1 300px; max-width:440px; }
+  .live-copy p{ margin:0 0 10px; line-height:1.6; }
+  .live-copy ul{ margin:0; padding-left:18px; display:grid; gap:6px; font-size:14.5px; line-height:1.5; }
+  .live-phone{ flex:none; width:330px; height:min(640px, 78vh); border-radius:38px; overflow:hidden; padding:8px; }
+  .live-phone iframe{ width:100%; height:100%; border:0; border-radius:30px; display:block; }
+  @media (max-width:760px){ .live-phone{ width:100%; max-width:360px; margin:0 auto; } }
+  .live-phone{ background:#161513; box-shadow:0 0 0 1px rgba(201,149,94,.35), 0 30px 60px rgba(0,0,0,.45); }
+  .live-phone iframe{ background:#F2E4D2; }
+  .live-copy b{ color:var(--amber); font-weight:700; }
 </style>
 </head>
 <body>
@@ -1128,9 +1138,19 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <!-- 4. what they told us -->
   <div class="slide-shell"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
-    <div class="proto-head">
-      <h2 style="font-size:clamp(28px,3.4vw,40px); margin:0;">The final design, <em>coded and in Figma.</em></h2>
-      <div class="code-cta"><a class="code-btn" href="nuance-app/" target="_blank" rel="noopener">Try the coded app &rarr;</a><span>Figma prototype on each tab below</span></div>
+    <div class="live-app">
+      <div class="live-copy">
+        <h2 style="font-size:clamp(28px,3.4vw,40px); margin:0 0 10px;">Try it <em>right here.</em></h2>
+        <p style="opacity:.8;">The real, coded app, running in the page. Things to try:</p>
+        <ul style="opacity:.85;">
+          <li>Take the <b>4-question shade quiz</b></li>
+          <li>Open a product to see <b>your match</b> and reviews from <b>people like you</b></li>
+          <li>Spot the <b>hidden sponsored review</b> and tap "Why?"</li>
+          <li>Add the retinol cream to your routine and watch the <b>clash warning</b></li>
+        </ul>
+        <div class="code-cta" style="margin-top:16px;"><a class="code-btn" href="nuance-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a><span>The Figma prototype is on the tabs below</span></div>
+      </div>
+      <div class="live-phone"><iframe src="nuance-app/" title="Nuance coded app, interactive" loading="lazy"></iframe></div>
     </div>
 
     <div class="sv-tabs" role="tablist" aria-label="Prototype">
@@ -1626,6 +1646,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 <div class="nav-arrow" id="nextBtn">&#8594;</div>
 <div class="dots" id="dots"></div>
 
+<script>
+/* Placeholder slides (the dashed "to fill in" boxes) are drafts: hidden from visitors,
+   shown when the address ends in ?drafts. Runs before the deck scripts so the counter
+   and the section menu only ever see the real slides. */
+(function(){
+  if(/[?&]drafts\b/.test(location.search)) return;
+  var shells=[].slice.call(document.querySelectorAll('.slide-shell'));
+  var nav=document.querySelector('nav.chapters');
+  var links=nav?[].map.call(nav.querySelectorAll('a[data-slide]'),function(a){ return {a:a, el:shells[+a.getAttribute('data-slide')]}; }):[];
+  shells.forEach(function(sh){ if(sh.querySelector('.ph-box')) sh.parentNode.removeChild(sh); });
+  var left=[].slice.call(document.querySelectorAll('.slide-shell'));
+  links.forEach(function(l){ var el=l.el; while(el && left.indexOf(el)<0) el=el.nextElementSibling; var i=el?left.indexOf(el):-1; if(i>=0) l.a.setAttribute('data-slide', i); });
+})();
+</script>
 <script>
   const slides = [...document.querySelectorAll('.slide')];
   const total = slides.length;

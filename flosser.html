@@ -1062,6 +1062,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .proto-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.12); }
   .proto-btn:focus-visible{ outline:2px solid var(--pink); outline-offset:3px; }
   .try-row{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 22px; margin-top:16px; }
+  .live-app{ display:flex; flex-wrap:wrap; align-items:center; gap:28px 48px; margin:6px 0 30px; }
+  .live-copy{ flex:1 1 300px; max-width:440px; }
+  .live-copy p{ margin:0 0 10px; line-height:1.6; }
+  .live-copy ul{ margin:0; padding-left:18px; display:grid; gap:6px; font-size:14.5px; line-height:1.5; }
+  .live-phone{ flex:none; width:330px; height:min(640px, 78vh); border-radius:38px; overflow:hidden; padding:8px; }
+  .live-phone iframe{ width:100%; height:100%; border:0; border-radius:30px; display:block; }
+  @media (max-width:760px){ .live-phone{ width:100%; max-width:360px; margin:0 auto; } }
+  .live-phone{ background:#1C2A20; box-shadow:0 20px 50px rgba(28,42,32,.25); }
+  .live-phone iframe{ background:#FBF7EF; }
+  .live-copy b{ color:var(--pink); }
 </style>
 </head>
 <body>
@@ -1167,7 +1177,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
     </div>
     <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
-    <p class="try-row"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Try the coded app &rarr;</a><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="link" target="_blank" rel="noopener">View the Figma prototype &rarr;</a></p>
+    <div class="live-app" style="margin-top:34px; text-align:left;">
+      <div class="live-copy">
+        <h2 style="font-size:clamp(24px,3vw,32px); margin:0 0 10px;">Try it right here.</h2>
+        <p style="color:var(--muted);">The real, coded app, running in the page. Things to try:</p>
+        <ul>
+          <li>Tap <b>Start Flossing</b>: the guide moves along with the two-minute timer</li>
+          <li>Tap <b>⚙</b> and preview tonight's <b>reminder</b></li>
+          <li>Open the <b>closet</b> and dress Chip up</li>
+          <li><b>Nudge</b> a friend who hasn't flossed yet</li>
+        </ul>
+        <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="link" target="_blank" rel="noopener">View the Figma prototype &rarr;</a></p>
+      </div>
+      <div class="live-phone"><iframe src="flosser-app/" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
+    </div>
   </section></div>
 
 
@@ -2041,6 +2064,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
   </div>
 
+<script>
+/* Placeholder slides (the dashed "to fill in" boxes) are drafts: hidden from visitors,
+   shown when the address ends in ?drafts. Runs before the deck scripts so the counter
+   and the section menu only ever see the real slides. */
+(function(){
+  if(/[?&]drafts\b/.test(location.search)) return;
+  var shells=[].slice.call(document.querySelectorAll('.slide-shell'));
+  var nav=document.querySelector('nav.chapters');
+  var links=nav?[].map.call(nav.querySelectorAll('a[data-slide]'),function(a){ return {a:a, el:shells[+a.getAttribute('data-slide')]}; }):[];
+  shells.forEach(function(sh){ if(sh.querySelector('.ph-box')) sh.parentNode.removeChild(sh); });
+  var left=[].slice.call(document.querySelectorAll('.slide-shell'));
+  links.forEach(function(l){ var el=l.el; while(el && left.indexOf(el)<0) el=el.nextElementSibling; var i=el?left.indexOf(el):-1; if(i>=0) l.a.setAttribute('data-slide', i); });
+})();
+</script>
 <script>
   const slides = [...document.querySelectorAll('.slide')];
   const total = slides.length;
