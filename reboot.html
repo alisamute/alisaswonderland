@@ -1022,6 +1022,21 @@ body .slide-pager{right:var(--edge) !important}
 body .portfolio-nav ul li:first-child::before{content:none}
 @media(min-width:641px){body .portfolio-nav ul li:first-child{margin-left:22px}}
 body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav-home,body .portfolio-nav:focus-within .nav-home{color:var(--c-acc)}
+  .try-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin:4px 0 18px; }
+  .code-cta{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+  .code-cta span{ font-size:11.5px; opacity:.6; }
+  .code-btn{ display:inline-block; background:var(--grad); color:#fff; font-weight:700; font-size:14px; letter-spacing:.04em; padding:13px 22px; border-radius:100px; text-decoration:none; box-shadow:0 0 22px rgba(255,61,154,.35); transition:transform .15s, box-shadow .15s; }
+  .code-btn:hover{ transform:translateY(-2px); box-shadow:0 0 30px rgba(45,226,255,.5); }
+  .code-btn:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
+  .live-app{ display:flex; flex-wrap:wrap; align-items:center; gap:28px 48px; margin:6px 0 30px; }
+  .live-copy{ flex:1 1 300px; max-width:440px; }
+  .live-copy p{ margin:0 0 10px; opacity:.85; line-height:1.6; }
+  .live-copy ul{ margin:0; padding-left:18px; display:grid; gap:6px; font-size:14.5px; }
+  .live-copy b{ color:var(--cyan); }
+  .live-phone{ flex:none; width:330px; height:min(640px, 78vh); border-radius:38px; overflow:hidden; padding:8px; background:#050506;
+    box-shadow:0 0 0 1px #3a3946, 0 0 34px rgba(255,61,154,.25), 0 30px 60px rgba(0,0,0,.5); }
+  .live-phone iframe{ width:100%; height:100%; border:0; border-radius:30px; display:block; background:#0B0B0D; }
+  @media (max-width:760px){ .live-phone{ width:100%; max-width:360px; margin:0 auto; } }
 </style>
 </head>
 <body>
@@ -1044,12 +1059,11 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <nav class="chapters" aria-label="Case study sections">
   <a href="#" data-slide="1">Overview</a>
   <a href="#" data-slide="2">Prototype</a>
-  <a href="#" data-slide="4">Research</a>
-  <a href="#" data-slide="5">Persona</a>
-  <a href="#" data-slide="7">Design</a>
-  <a href="#" data-slide="9">Testing</a>
-  <a href="#" data-slide="11">Branding</a>
-  <a href="#" data-slide="12">Wrap Up</a>
+  <a href="#" data-slide="5">Research</a>
+  <a href="#" data-slide="8">Design</a>
+  <a href="#" data-slide="10">Testing</a>
+  <a href="#" data-slide="12">Branding</a>
+  <a href="#" data-slide="13">Wrap Up</a>
   </nav>
 
 
@@ -1104,7 +1118,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div class="col rb-hmw" style="border-left:2px solid var(--cyan); padding-left:32px;">
         <div class="tag" style="color:var(--cyan);">How Might We</div>
         <h2 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:clamp(24px,3vw,30px); line-height:1.35; margin-top:10px;">
-          How might we give gamers one place for inspiration and guidance, so they never get stuck or jump between apps?
+          How might we give gamers one place to save and share everything they love from their games, so nothing they find gets lost across apps?
         </h2>
       </div>
     </div>
@@ -1113,6 +1127,20 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <!-- 4. the big idea -->
   <div class="slide-shell panel"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
+    <div class="live-app">
+      <div class="live-copy">
+        <h2 style="font-size:clamp(26px,3.2vw,38px); margin:0 0 10px;">Try it right here.</h2>
+        <p>This is the real, coded app, running in the page. Saving and liking are the core:</p>
+        <ul>
+          <li><b>Pick</b> what you're into on the first screen</li>
+          <li><b>Like</b> pins with ♥ and watch For You change</li>
+          <li><b>Save</b> them into boards with 📌</li>
+          <li><b>Open</b> a guide or the skill tree, the add-ons</li>
+        </ul>
+        <div class="code-cta" style="margin-top:16px;"><a class="code-btn" href="reboot-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a><span>The Figma prototype is on the tabs below</span></div>
+      </div>
+      <div class="live-phone"><iframe src="reboot-app/" title="Reboot coded app, interactive" loading="lazy"></iframe></div>
+    </div>
 
     <div class="sv-tabs" role="tablist" aria-label="Prototype">
       <button class="sv-tab on" type="button" role="tab" id="pt-tab-explore" aria-controls="pt-explore" aria-selected="true">Explore</button>
@@ -1126,7 +1154,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
             <div class="col" style="max-width:420px;">
               <h2 style="font-size:38px; line-height:1.15;">Explore what you like.</h2>
               <p class="lead" style="margin-top:16px;">Mod pack showcases, gameplay highlights, and console tutorials, all in one feed.</p>
-              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1643" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
+              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1643" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
             </div>
             <div class="col" style="display:flex; justify-content:center;">
               <div class="rb-screen" style="position:relative; width:100%; max-width:480px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
@@ -1142,7 +1170,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
             <div class="col" style="max-width:420px;">
               <h2 style="font-size:38px; line-height:1.15;">Boards that stay&nbsp;organized.</h2>
               <p class="lead" style="margin-top:16px;">Sub-boards for every project keep builds, outfits, and inspiration sorted.</p>
-              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1409" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
+              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1409" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
             </div>
             <div class="col" style="display:flex; justify-content:center;">
               <div class="rb-screen" style="position:relative; width:100%; max-width:480px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
@@ -1158,7 +1186,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
             <div class="col" style="max-width:420px;">
               <h2 style="font-size:38px; line-height:1.15;">Help when you're stuck.</h2>
               <p class="lead" style="margin-top:16px;">Step-by-step guides for puzzles and bosses, right in the&nbsp;app.</p>
-              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1536" class="proto-btn" target="_blank" rel="noopener">View Prototype &rarr;</a>
+              <a href="https://www.figma.com/proto/HQadzgQPnOnY0y8I1S6nNK/reboot?node-id=467-1536" class="proto-btn" target="_blank" rel="noopener">View the Figma prototype &rarr;</a>
             </div>
             <div class="col" style="display:flex; justify-content:center;">
               <div class="rb-screen" style="position:relative; width:100%; max-width:480px; aspect-ratio:800/450; border-radius:6px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.35);">
@@ -1180,12 +1208,25 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div class="eyebrow">The Big Idea</div>
     <h2 class="chrome-text" style="font-size:30px; max-width:640px; font-weight:400;">Pinterest, built for gamers.</h2>
     <div class="grid-3" style="max-width:820px;">
-      <div class="card rb-c-pink"><div class="tag">For You</div><p>Posts from other gamers, picked only from what you like.</p></div>
-      <div class="card rb-c-purple"><div class="tag">Organized</div><p>Boards and sub-boards keep every idea easy to find.</p></div>
-      <div class="card rb-c-cyan"><div class="tag">Guided</div><p>Step-by-step help, so you never leave the app to get unstuck.</p></div>
+      <div class="card rb-c-pink"><div class="tag">Save</div><p>Anything from any game: builds, outfits, clips, themes. Into boards and sub-boards, so it's easy to find again.</p></div>
+      <div class="card rb-c-purple"><div class="tag">Like &amp; discover</div><p>Every like and save teaches the For You feed what you're into, with a "Not for me" when it guesses wrong.</p></div>
+      <div class="card rb-c-cyan"><div class="tag">Add-ons</div><p>Guides and skill trees, when a game has them. They're pin types, attached to the post, not separate apps.</p></div>
     </div>
+    <p style="max-width:720px; margin-top:18px; font-size:14px; opacity:.8;">Saving and liking are the core. Everything else is a kind of pin you can save.</p>
   </section></div>
 
+
+  <!-- the big decision -->
+  <div class="slide-shell"><section class="slide" data-title="Pinboard Not Timeline">
+    <div class="eyebrow">The Big Decision</div>
+    <h2 class="chrome-text" style="font-size:clamp(26px,3.2vw,36px); max-width:760px; font-weight:400; margin-bottom:14px;">A pinboard, not a timeline.</h2>
+    <div class="grid-3" style="max-width:860px;">
+      <div class="card rb-c-pink"><div class="tag">What changed my mind</div><p>A friend pushed for a scrolling timeline. But a timeline turns Reboot into one more gaming Twitter or Reddit, where posts disappear after a day. Saving is the part no other gaming app does well.</p></div>
+      <div class="card rb-c-purple"><div class="tag">What I kept</div><p>Following people and the For You feed stay, as ways to find things worth saving. They feed the pinboard instead of replacing it.</p></div>
+      <div class="card rb-c-cyan"><div class="tag">Where pins come from</div><p>"Save to Reboot" works from YouTube, Reddit, TikTok and screenshots, with credit to the creator. So the app is useful from day one, even before anyone posts original guides.</p></div>
+    </div>
+    <p style="max-width:720px; margin-top:18px; font-size:13.5px; opacity:.75;">Still to prove: that gamers really lose things they save today. That's the first question in the next round of interviews.</p>
+  </section></div>
   <!-- 5. research & competitors -->
   <div class="slide-shell panel"><section class="slide" data-title="Research">
     <div class="eyebrow">Research</div>
@@ -1221,119 +1262,17 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           <p style="font-size:13px; opacity:.55; margin-top:24px; max-width:600px;">From the session and app reviews: gamers use Pinterest, TikTok, and screenshots, and they lose track of ideas. They want one app to find and save them.</p>
     </div>
   </section></div>
-<div class="slide-shell panel"><section class="slide panel" data-title="Personas">
-    <div class="eyebrow">Personas</div>
-    <p class="tab-hint"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 0 1 4 0v5"/><path d="M13 11V9a2 2 0 0 1 4 0v2"/><path d="M17 11v-1a2 2 0 0 1 4 0v6a5 5 0 0 1-5 5h-3a6 6 0 0 1-6-6v-4a2 2 0 0 1 4 0"/></svg>Click a name to see that persona.</p>
-    <div class="tab-row">
-      <button class="tab-btn active" data-tab="ava">Ava Martinez</button>
-      <button class="tab-btn" data-tab="ethan">Ethan Parker</button>
-      <button class="tab-btn" data-tab="lily">Lily Kim</button>
-    </div>
 
-    <div class="tab-panel active" data-panel="ava">
-      <div class="two-col top">
-        <div class="col hud-frame" style="flex:0 0 280px;">
-          <div class="hud-corner-tl"></div><div class="hud-corner-br"></div>
-          <div class="hud-tag">SUBJECT_01</div>
-          <img loading="lazy" decoding="async" src="img/rebootpersona_3.png" alt="Ava Martinez" style="width:100%; height:340px; border-radius:8px; object-fit:cover; object-position:68% 20%; display:block; box-shadow:0 0 0 1px rgba(45,226,255,.3), 0 20px 40px rgba(0,0,0,.4);">
-        </div>
-        <div class="col">
-          <h3 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:22px; margin-bottom:4px;">Ava Martinez</h3>
-          <div class="meta-value" style="opacity:.6; margin-bottom:14px;">20 &middot; Creative Builder &middot; PS5</div>
-          <p style="font-size:12.5px; opacity:.65; line-height:1.6; max-width:420px; margin-bottom:16px;">A design student who builds Minecraft worlds for class projects. She wants her group's inspiration in one shared place, not scattered&nbsp;screenshots.</p>
-          <div class="grid-2" style="margin-top:0;">
-            <div><div class="meta-label">Goals</div><ul class="tight"><li>One place for Minecraft screenshots &amp; builds</li><li>Share and collaborate with&nbsp;classmates</li></ul></div>
-            <div><div class="meta-label">Pain Points</div><ul class="tight"><li>Screenshots scattered across&nbsp;devices</li><li>No collaboration tools for&nbsp;inspiration</li></ul></div>
-          </div>
-        </div>
-        <div class="col" style="flex:0 0 240px;">
-          <div class="card" style="border-color:var(--cyan);"><div class="tag">Quote</div><p style="font-size:14px; font-style:italic; opacity:.9;">"I need one place to keep all my game ideas so I can find them easily."</p></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-panel" data-panel="ethan">
-      <div class="two-col top">
-        <div class="col hud-frame" style="flex:0 0 280px;">
-          <div class="hud-corner-tl"></div><div class="hud-corner-br"></div>
-          <div class="hud-tag">SUBJECT_02</div>
-          <img decoding="async" src="img/rebootpersona_1.png" alt="Ethan Parker" style="width:100%; height:340px; border-radius:8px; object-fit:cover; object-position:78% 30%; display:block; box-shadow:0 0 0 1px rgba(255,61,154,.3), 0 20px 40px rgba(0,0,0,.4);">
-        </div>
-        <div class="col">
-          <h3 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:22px; margin-bottom:4px;">Ethan Parker</h3>
-          <div class="meta-value" style="opacity:.6; margin-bottom:14px;">19 &middot; Adventure Enthusiast &middot; PC&nbsp;(emulator)</div>
-          <p style="font-size:12.5px; opacity:.65; line-height:1.6; max-width:420px; margin-bottom:16px;">He picked up Majora's Mask again on an emulator after years away. He keeps hitting puzzles he barely remembers and doesn't want to search five forums.</p>
-          <div class="grid-2" style="margin-top:0;">
-            <div><div class="meta-label">Goals</div><ul class="tight"><li>Step-by-step guide with&nbsp;pictures</li><li>Replay childhood Zelda games&nbsp;confidently</li></ul></div>
-            <div><div class="meta-label">Pain Points</div><ul class="tight"><li>Gets stuck on puzzles/bosses he barely&nbsp;remembers</li><li>No clear guidance without leaving the game</li></ul></div>
-          </div>
-        </div>
-        <div class="col" style="flex:0 0 240px;">
-          <div class="card" style="border-color:var(--pink);"><div class="tag">Quote</div><p style="font-size:14px; font-style:italic; opacity:.9;">"I just want to know where to go next without hunting five forums."</p></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-panel" data-panel="lily">
-      <div class="two-col top">
-        <div class="col hud-frame" style="flex:0 0 280px;">
-          <div class="hud-corner-tl"></div><div class="hud-corner-br"></div>
-          <div class="hud-tag">SUBJECT_03</div>
-          <img decoding="async" src="img/rebootpersona_2.png" alt="Lily Kim" style="width:100%; height:340px; border-radius:8px; object-fit:cover; object-position:72% 28%; display:block; box-shadow:0 0 0 1px rgba(139,92,246,.3), 0 20px 40px rgba(0,0,0,.4);">
-        </div>
-        <div class="col">
-          <h3 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:22px; margin-bottom:4px;">Lily Kim</h3>
-          <div class="meta-value" style="opacity:.6; margin-bottom:14px;">22 &middot; Aesthetic Lover &middot; 3DS</div>
-          <p style="font-size:12.5px; opacity:.65; line-height:1.6; max-width:420px; margin-bottom:16px;">She collects Nintendo 3DS themes that match her style. When she finds one she loves, she wants a fast way to find ten more like it.</p>
-          <div class="grid-2" style="margin-top:0;">
-            <div><div class="meta-label">Goals</div><ul class="tight"><li>Find themes/games matching her&nbsp;aesthetic</li><li>Discover more like what she already loves</li></ul></div>
-            <div><div class="meta-label">Pain Points</div><ul class="tight"><li>Hard to find a matching Nintendo theme</li><li>Hard to find more once she finds one</li></ul></div>
-          </div>
-        </div>
-        <div class="col" style="flex:0 0 240px;">
-          <div class="card" style="border-color:var(--purple);"><div class="tag">Quote</div><p style="font-size:14px; font-style:italic; opacity:.9;">"When I find a theme I love, I want ten more just like it."</p></div>
-        </div>
-      </div>
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Competitors">
+    <div class="eyebrow">Research · Competitors</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Where gamers already go.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Compare Reboot with the places your intro names, not only other pinboard apps.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>YouTube, Discord, Fandom wikis, TikTok, Game8 / IGN guides</li><li>What each does well, and the one thing Reboot does that none of them do</li></ul><div style="overflow-x:auto; margin-top:14px;"><table style="border-collapse:collapse; width:100%; font-size:13px;"><tr><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Tool</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Used for</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Good at</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Missing</th></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">YouTube</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Discord</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Fandom wikis</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">TikTok</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Game8 / IGN</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr></table></div>
     </div>
   </section></div>
-
-  <!-- 8. storyboard -->
-  <div class="slide-shell"><section class="slide" data-title="Storyboard">
-    <div class="eyebrow">Ava's Story</div>
-    <div class="step-tracker">
-      <div class="step"><div class="num">01</div><p>Teacher says the class can use Minecraft for their design project.</p></div>
-      <div class="step"><div class="num">02</div><p>Screenshots pile up across PS5, phone, and&nbsp;computer.</p></div>
-      <div class="step"><div class="num">03</div><p>She opens Reboot, an inspiration app made for&nbsp;gamers.</p></div>
-      <div class="step"><div class="num">04</div><p>Organizes builds into boards: Buildings, Outfits, Maps.</p></div>
-      <div class="step"><div class="num">05</div><p>Finds new inspiration and shares her board with the group.</p></div>
-      <div class="step"><div class="num">06</div><p>The group builds together, referencing one shared board.</p></div>
-    </div>
-  </section></div>
-
-  <!-- 9. moodboard -->
-  <div class="slide-shell panel"><section class="slide panel" data-title="Moodboard">
-    <div class="eyebrow">Moodboard</div>
-    <h2 style="font-size:28px; margin-bottom:20px;">Neon arcade, cyberpunk edge</h2>
-    <div class="hud-frame" style="border-radius:8px; overflow:hidden;">
-      <div class="hud-corner-tl"></div><div class="hud-corner-br"></div>
-      <div class="hud-tag">REF_BOARD.EXE</div>
-      <img loading="lazy" decoding="async" src="img/reboot_moodboard.png" alt="Reboot moodboard: cyberpunk gaming references, character art, and typography" style="width:100%; height:auto; display:block;">
-    </div>
-    <div class="two-col" style="margin-top:26px;">
-      <div class="col"><div class="meta-label">Typography</div><div class="meta-value rb-fonts"><span style="--ff:'Audiowide',sans-serif;">Audiowide</span> &middot; <span style="--ff:Futura,'Trebuchet MS',sans-serif;">Futura</span> &middot; <span style="--ff:'Outfit',sans-serif;">Outfit</span></div></div>
-      <div class="col">
-        <div class="meta-label">Palette</div>
-        <div style="display:flex; gap:8px; margin-top:6px;">
-          <div class="rb-sw" data-tip="Cyan #2DE2FF" tabindex="0" style="--sw:#2DE2FF; width:30px;height:30px;border-radius:6px;background:var(--cyan);"></div>
-          <div class="rb-sw" data-tip="Purple #8B5CF6" tabindex="0" style="--sw:#8B5CF6; width:30px;height:30px;border-radius:6px;background:var(--purple);"></div>
-          <div class="rb-sw" data-tip="Pink #FF3D9A" tabindex="0" style="--sw:#FF3D9A; width:30px;height:30px;border-radius:6px;background:var(--pink);"></div>
-          <div class="rb-sw" data-tip="Panel #232128" tabindex="0" style="--sw:#8a86a0; width:30px;height:30px;border-radius:6px;background:#232128;"></div>
-          <div class="rb-sw" data-tip="Ink #F2F1F5" tabindex="0" style="--sw:#F2F1F5; width:30px;height:30px;border-radius:6px;background:#F2F1F5;"></div>
-        </div>
-      </div>
-    </div>
-  </section></div>
-
   <!-- 11. task flow -->
   <div class="slide-shell panel"><section class="slide panel" data-title="Task Flow">
     <div class="eyebrow">Task Flow</div>
@@ -1378,6 +1317,28 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </section></div>
 
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Final Screens">
+    <div class="eyebrow">Design · Final screens</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">The final screens, annotated.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Export 3–4 final screens from Figma and label what each part does and why, so the UI doesn't only live inside the prototype embeds.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Home / For You feed, with the "Not for me" control</li><li>Saving a build or guide to a board</li><li>A guide, step by step</li><li>Your profile and boards</li></ul>
+    </div>
+  </section></div>
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Research With Gamers">
+    <div class="eyebrow">Research · Primary</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Research with gamers I don't know.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Recruit about 5 gamers who aren't friends (Discord servers, Reddit, class) and test the main flows.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Screener: plays at least 5 hours a week, looks up guides or builds</li><li>Tasks: find a build for a game you play; save it; find it again later</li><li>2–3 findings, each with a before/after screen</li></ul><div style="overflow-x:auto; margin-top:14px;"><table style="border-collapse:collapse; width:100%; font-size:13px;"><tr><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Task</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Done without help</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Where they got stuck</th></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Find a build</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Save it</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Find it again</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">— of —</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr></table></div>
+    </div>
+  </section></div>
   <!-- 12. testing results -->
   <div class="slide-shell"><section class="slide" data-title="Testing and Results">
     <div class="eyebrow">Focus Group &amp; Results</div>
@@ -1499,26 +1460,17 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
     <div class="sv-panel" id="fb-again" role="tabpanel" aria-labelledby="fb-tab-again" hidden>
       <h2 class="chrome-text" style="font-size:30px; max-width:680px; font-weight:400;">Does it feel like yours now?</h2>
-          <p class="lead" style="max-width:640px; margin-top:10px;">I'm showing the new version to the same three people. I want to check that the changes worked and find any new problems.</p>
+          <p class="lead" style="max-width:640px; margin-top:10px;">Next, I'll show the coded version to about 5 gamers I don't know. I want to check that the changes work for people who aren't my friends, and find new problems.</p>
           <div class="two-col top" style="margin-top:26px; gap:40px;">
             <div class="col">
               <div class="meta-label" style="margin-bottom:12px;">What I'm asking</div>
               <ol class="ask-list">
                 <li><span>Scroll For You for a minute. Is there anything in it you'd never look at?</span></li>
                 <li><span>Hide a topic you don't care about. Was Not for me easy to find?</span></li>
-                <li><span>Does the feed feel more like a timeline or a pinboard now? Which do you want?</span></li>
+                <li><span>Save something, then find it again. Was it easy?</span></li>
                 <li><span>Would you follow people on Reboot, or only scroll For You?</span></li>
                 <li><span>Is there anything new that feels off?</span></li>
               </ol>
-            </div>
-            <div class="col">
-              <div class="rb-queue" role="status">
-                <div class="rb-q-top"><span>ROUND 02</span><span>PLAYTEST</span></div>
-                <div class="rb-q-title">WAITING FOR PLAYERS<span class="term-caret">_</span></div>
-                <div class="rb-q-bar"><i></i></div>
-                <p class="rb-q-note">Their answers load in here once they've played the new version. No results yet, so none are shown.</p>
-                <div class="rb-q-press">PRESS&nbsp;START</div>
-              </div>
             </div>
           </div>
     </div>
@@ -1541,7 +1493,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div class="meta-label">What I Learned</div>
       <p class="lead" style="margin:6px 0 20px;">Reboot had to show enough inspiration without making the app hard to use. I let tester feedback decide the bottom nav bar and the rounded corners.</p>
       <div class="meta-label">What's Next</div>
-      <p class="lead" style="margin:6px 0 0;">First, build the For You feed into the prototype: posts from other gamers, a first-open picker, and a Not for me button. Then in-app sharing, so groups can work on one board. Then community features, so gamers hang out in Reboot.</p>
+      <p class="lead" style="margin:6px 0 0;">First, interview about 5 gamers I don't know about where they keep game stuff today, and test saving, liking and following a guide in the coded app. Then "Save to Reboot" from other apps, and shared boards so friends can collect together.</p>
     </div>
   </section></div>
 
@@ -1549,30 +1501,15 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <div class="slide-shell panel"><section class="slide panel" data-title="Sources">
     <div class="eyebrow">Sources</div>
     <h2 style="font-family:'Outfit',sans-serif; font-weight:700; font-size:clamp(24px,3vw,34px); line-height:1.2; margin:6px 0 22px;">Sources.</h2>
-    <div class="sv-grid"><div class="sv-group"><div class="sv-label">Competitors</div><ul><li><span class="sv-dot"></span><span><a href="https://help.pinterest.com/en/article/create-a-board-section" target="_blank" rel="noopener">Pinterest Help, Create a board section</a></span></li><li><span class="sv-dot"></span><span><a href="https://github.com/framedsc/HallOfFramed" target="_blank" rel="noopener">HallOfFramed, community screenshot gallery (GitHub)</a></span></li><li><span class="sv-dot"></span><span><a href="https://support.reddithelp.com/hc/en-us/articles/360043043412-What-is-a-custom-feed-and-how-do-I-make-one" target="_blank" rel="noopener">Reddit Help, What is a custom feed?</a></span></li><li><span class="sv-dot"></span><span><a href="https://steamcommunity.com/guides/" target="_blank" rel="noopener">Steam Community Guides</a></span></li></ul></div><div class="sv-group"><div class="sv-label">Books</div><ul><li><span class="sv-dot"></span><span>Jenifer Tidwell et al., Designing Interfaces (O'Reilly)</span></li></ul></div><div class="sv-group"><div class="sv-label">My own research</div><ul><li><span class="sv-dot"></span><span>Focus group with 3 gamers, March 2026</span></li><li><span class="sv-dot"></span><span>Second round with the same 3 people, in progress</span></li><li><span class="sv-dot"></span><span>Published app reviews of the apps above</span></li></ul></div></div>
-  </section></div>
-
-  <!-- 16. thank you -->
-  <div class="slide-shell"><section class="slide" data-title="Thank You">
-    <div class="scan-sweep"></div>
-    <div class="blob" style="width:440px;height:440px; background:radial-gradient(circle, var(--purple), transparent 70%); top:-150px; left:-90px;"></div>
-    <div class="blob" style="width:320px;height:320px; background:radial-gradient(circle, var(--pink), transparent 70%); bottom:-120px; right:4%;"></div>
-    <div style="max-width:740px; position:relative; z-index:1;">
-      <div style="font-family:'Exo 2',sans-serif; font-size:12.5px; letter-spacing:.16em; color:var(--cyan); opacity:.85; margin-bottom:28px;">
-        &gt;&nbsp;session_complete<span class="term-caret">_</span>
-      </div>
-      <h2 class="chrome-text rb-glitch" style="font-size:clamp(36px,5.8vw,60px); letter-spacing:.02em; line-height:1.06;">THANKS FOR<br>PLAYING</h2>
-      <h2 style="font-family:'Audiowide',sans-serif; font-weight:400; font-size:clamp(17px,2.5vw,25px); letter-spacing:.05em; color:var(--pink); margin-top:22px;">Pinterest for gamers.</h2>
-      <div style="height:2px; background:var(--grad); max-width:300px; margin:40px 0 22px; border-radius:2px;"></div>
-      <div style="font-family:'Exo 2',sans-serif; font-size:13px; letter-spacing:.05em; opacity:.6;">
-        designed by <span style="font-weight:700; opacity:1; color:var(--ink);">Alisa Utesheva</span> &nbsp;&middot;&nbsp; Product Designer, UX/UI
-      </div>
-    </div>
+    <div class="sv-grid"><div class="sv-group"><div class="sv-label">Competitors</div><ul><li><span class="sv-dot"></span><span><a href="https://help.pinterest.com/en/article/create-a-board-section" target="_blank" rel="noopener">Pinterest Help, Create a board section</a></span></li><li><span class="sv-dot"></span><span><a href="https://github.com/framedsc/HallOfFramed" target="_blank" rel="noopener">HallOfFramed, community screenshot gallery (GitHub)</a></span></li><li><span class="sv-dot"></span><span><a href="https://support.reddithelp.com/hc/en-us/articles/360043043412-What-is-a-custom-feed-and-how-do-I-make-one" target="_blank" rel="noopener">Reddit Help, What is a custom feed?</a></span></li><li><span class="sv-dot"></span><span><a href="https://steamcommunity.com/guides/" target="_blank" rel="noopener">Steam Community Guides</a></span></li></ul></div><div class="sv-group"><div class="sv-label">Books</div><ul><li><span class="sv-dot"></span><span>Jenifer Tidwell et al., Designing Interfaces (O'Reilly)</span></li></ul></div><div class="sv-group"><div class="sv-label">My own research</div><ul><li><span class="sv-dot"></span><span>Focus group with 3 gamers, March 2026</span></li><li><span class="sv-dot"></span><span>Interviews with gamers I don't know: next</span></li></ul></div></div>
+      
       <nav class="cs-end" aria-label="Case study navigation">
       <a href="index.html#work"><span aria-hidden="true">&larr;</span> All Case Studies</a>
       <a class="next" href="flosser.html">Next &middot; Flosser <span aria-hidden="true">&rarr;</span></a>
     </nav>
   </section></div>
+
+
 
   </div>
 

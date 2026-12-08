@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Reboot · coded prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --void:#0B0B0D; --panel:#17161B; --panel-2:#211F27; --ink:#F2F1F5; --muted:#9C99A8; --line:#2C2A33;
+    --pink:#FF3D9A; --cyan:#2DE2FF; --purple:#8B5CF6; --grad:linear-gradient(90deg,#FF3D9A,#8B5CF6);
+    --sans:'Outfit', system-ui, -apple-system, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ font-family:var(--sans); background:radial-gradient(circle at 30% 20%,#2a3a5a,#121a2c 70%); color:var(--ink); display:flex; align-items:center; justify-content:center; gap:48px; padding:24px; }
+  .side{ max-width:300px; }
+  .side .tag{ font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--cyan); }
+  .side h1{ font-size:44px; margin:6px 0 4px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.02em; }
+  .side p{ font-size:14px; line-height:1.6; color:#c9c6d6; margin:0 0 10px; }
+  .side button{ font:inherit; font-size:13px; color:var(--ink); background:none; border:1px solid #4a4760; border-radius:100px; padding:7px 14px; cursor:pointer; }
+  .phone{ width:390px; height:min(820px, calc(100vh - 48px)); flex:none; background:var(--void); border-radius:48px; overflow:hidden; position:relative; box-shadow:0 0 0 10px #050506, 0 0 0 11px #3a3946, 0 30px 80px rgba(0,0,0,.6); display:flex; flex-direction:column; }
+  @media (max-width:760px){ body{ padding:0; background:var(--void); } .side{ display:none; } .phone{ width:100%; height:100%; border-radius:0; box-shadow:none; } }
+  .screen{ flex:1; overflow-y:auto; overflow-x:hidden; padding:52px 14px 18px; scrollbar-width:none; }
+  .screen::-webkit-scrollbar{ display:none; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .ib{ width:38px; height:38px; border-radius:50%; background:var(--panel); border:0; color:var(--pink); display:grid; place-items:center; cursor:pointer; font-size:17px; position:relative; }
+  .ib.cyan{ color:var(--cyan); }
+  .ib .badge{ position:absolute; top:6px; right:7px; width:8px; height:8px; border-radius:50%; background:var(--cyan); }
+  .tabs{ display:flex; gap:6px; }
+  .tab{ background:none; border:0; color:var(--cyan); font:inherit; font-size:16px; font-weight:600; padding:8px 16px; border-radius:100px; cursor:pointer; }
+  .tab.on{ background:var(--grad); color:#fff; }
+  .masonry{ columns:2; column-gap:10px; }
+  .pin{ break-inside:avoid; margin:0 0 10px; position:relative; border-radius:16px; overflow:hidden; cursor:pointer; display:block; width:100%; border:0; padding:0; background:var(--panel); color:inherit; text-align:left; font:inherit; }
+  .pin svg.art{ display:block; width:100%; height:auto; }
+  .pin .cap{ position:absolute; left:0; right:0; bottom:0; padding:22px 10px 9px; background:linear-gradient(transparent,rgba(0,0,0,.85)); font-size:12.5px; font-weight:600; line-height:1.25; }
+  .pin .cap small{ display:block; color:var(--cyan); font-weight:500; font-size:11px; margin-bottom:2px; }
+  .pin .kind{ position:absolute; top:8px; left:8px; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:rgba(11,11,13,.75); padding:4px 8px; border-radius:100px; color:var(--cyan); }
+  .pin .saved{ position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%; background:var(--pink); display:grid; place-items:center; font-size:12px; }
+  .nfm{ position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:rgba(11,11,13,.8); border:1px solid #3a3946; color:var(--ink); cursor:pointer; font-size:13px; display:grid; place-items:center; }
+  .why{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px; font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.5; }
+  .why b{ color:var(--ink); }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 0; }
+  .chip{ font:inherit; font-size:12px; padding:5px 10px; border-radius:100px; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; }
+  .chip.on{ border-color:var(--cyan); color:var(--cyan); }
+  .nav{ display:grid; grid-template-columns:repeat(5,1fr); align-items:center; padding:8px 6px calc(14px + env(safe-area-inset-bottom,0px)); background:var(--void); border-top:1px solid #1d1c22; flex:none; }
+  .nav[hidden]{ display:none; }
+  .nav button{ background:none; border:0; font:inherit; font-size:11.5px; color:var(--pink); opacity:.65; cursor:pointer; display:grid; justify-items:center; gap:3px; position:relative; }
+  .nav button.on{ opacity:1; }
+  .nav button svg{ width:22px; height:22px; }
+  .nav .plus{ width:52px; height:52px; border-radius:50%; background:var(--grad); color:#fff; font-size:28px; display:grid; place-items:center; margin-top:-24px; box-shadow:0 0 24px rgba(255,61,154,.45); opacity:1; }
+  .nav .dotb{ position:absolute; top:-2px; right:24%; width:8px; height:8px; border-radius:50%; background:var(--pink); }
+  .detail-art{ border-radius:18px; overflow:hidden; border:2px solid transparent; background:linear-gradient(var(--void),var(--void)) padding-box, linear-gradient(135deg,#FF3D9A,#2DE2FF) border-box; }
+  .detail-art svg{ display:block; width:100%; height:auto; }
+  .dtitle{ font-size:22px; font-weight:700; margin:14px 0 4px; color:var(--pink); line-height:1.2; }
+  .by{ color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .by b{ color:var(--cyan); font-weight:500; }
+  .actions{ display:flex; gap:12px; justify-content:center; margin:6px 0 16px; }
+  .act{ width:50px; height:50px; border-radius:50%; background:var(--panel); border:1px solid var(--line); color:var(--cyan); font-size:18px; cursor:pointer; display:grid; place-items:center; }
+  .qlike{ position:absolute; right:8px; bottom:8px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(11,11,13,.7); color:#bbb; font-size:13px; cursor:pointer; z-index:1; }
+  .qlike.on{ color:var(--pink); background:rgba(255,61,154,.18); }
+  .pin .cap{ padding-right:42px; }
+  .onb{ padding-top:20px; }
+  .onb-logo{ font-size:30px; font-weight:700; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:18px; }
+  .onb h2{ font-size:26px; margin:0 0 6px; }
+  .onb p{ color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 18px; }
+  .onb .lbl{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--cyan); margin:16px 0 4px; }
+  .chip.big{ font-size:14px; padding:9px 14px; }
+  .skip{ display:block; margin:12px auto 0; background:none; border:0; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; text-decoration:underline; }
+  .ptabs{ display:flex; gap:6px; justify-content:center; margin:14px 0 12px; }
+  .act.liked{ background:#2a1220; color:var(--pink); border-color:var(--pink); }
+  .likes{ text-align:center; color:var(--muted); font-size:12.5px; margin:-8px 0 14px; }
+  .tree{ display:grid; gap:10px; }
+  .tier{ display:flex; gap:8px; justify-content:center; position:relative; }
+  .tier + .tier::before{ content:""; position:absolute; top:-10px; left:50%; width:2px; height:10px; background:var(--purple); }
+  .node{ flex:1; max-width:150px; background:var(--panel-2); border:1.5px solid var(--line); border-radius:12px; padding:8px; color:var(--ink); font:inherit; cursor:pointer; text-align:center; }
+  .node b{ display:block; font-size:13px; color:var(--ink); margin:0; }
+  .node small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+  .node.on{ border-color:var(--cyan); box-shadow:0 0 14px rgba(45,226,255,.35); }
+  .node.on b{ color:var(--cyan); }
+  .node.locked{ opacity:.4; }
+  .act.pinned{ background:var(--pink); color:#fff; border-color:var(--pink); }
+  .stepbox{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:16px; }
+  .stepbox .k{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); margin-bottom:6px; }
+  .stepbox b{ color:var(--pink); font-size:16px; display:block; margin-bottom:4px; }
+  .stepbox p{ margin:0; color:#d4d1de; font-size:14px; line-height:1.5; }
+  .stepnav{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .stepnav button{ font:inherit; font-size:13px; font-weight:600; background:var(--panel-2); color:var(--ink); border:1px solid var(--line); border-radius:100px; padding:7px 14px; cursor:pointer; }
+  .stepnav button:disabled{ opacity:.35; cursor:default; }
+  .stepnav span{ font-size:12.5px; color:var(--muted); }
+  .h3{ font-size:19px; font-weight:700; color:var(--pink); margin:6px 0 10px; }
+  .back{ background:none; border:0; color:var(--pink); font:inherit; font-size:22px; cursor:pointer; padding:0; width:38px; height:38px; }
+  .ttl{ font-size:17px; font-weight:600; color:var(--pink); text-align:center; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prof{ text-align:center; padding-top:4px; }
+  .avatar{ width:84px; height:84px; border-radius:50%; margin:0 auto 8px; background:var(--grad); display:grid; place-items:center; font-size:30px; font-weight:700; box-shadow:0 0 0 3px var(--void), 0 0 0 5px var(--cyan); }
+  .prof h2{ margin:0; font-size:22px; }
+  .prof small{ color:var(--muted); }
+  .quick{ display:flex; justify-content:center; gap:18px; margin:16px 0 6px; }
+  .quick button{ background:none; border:0; font:inherit; font-size:12px; color:var(--cyan); display:grid; justify-items:center; gap:6px; cursor:pointer; }
+  .quick i{ width:52px; height:52px; border-radius:50%; background:var(--panel); display:grid; place-items:center; font-style:normal; font-size:20px; color:var(--pink); border:1px solid var(--line); }
+  .boards{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .board{ background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  .board .grid{ display:grid; grid-template-columns:1fr 1fr; gap:3px; border-radius:16px; overflow:hidden; border:2px solid var(--purple); aspect-ratio:1; }
+  .board .grid svg{ width:100%; height:100%; display:block; }
+  .board b{ display:block; color:var(--pink); margin-top:6px; font-size:14.5px; }
+  .board small{ color:var(--cyan); font-size:12px; }
+  .lockb{ font-size:11px; color:var(--muted); }
+  .sheet-bg{ position:absolute; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; z-index:5; }
+  .sheet-bg.show{ display:flex; }
+  .sheet{ width:100%; background:var(--panel); border-radius:24px 24px 0 0; padding:18px 16px 28px; border-top:1px solid #3a3946; max-height:80%; overflow-y:auto; }
+  .sheet h3{ margin:0 0 12px; color:var(--pink); font-size:18px; }
+  .brow{ display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:center; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:10px 2px; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+  .brow .thumb{ width:48px; height:48px; border-radius:12px; overflow:hidden; }
+  .brow .thumb svg{ width:100%; height:100%; display:block; }
+  .brow small{ color:var(--muted); display:block; font-size:12px; }
+  .brow .ok{ color:var(--cyan); font-size:18px; }
+  .field{ display:grid; gap:6px; margin-bottom:12px; font-size:13px; color:var(--muted); }
+  .field input,.field select,.field textarea{ font:inherit; font-size:15px; color:var(--ink); background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:11px 12px; }
+  .field textarea{ min-height:74px; resize:vertical; }
+  .btn{ width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-weight:700; font-size:15px; color:#fff; background:var(--grad); cursor:pointer; }
+  .btn.ghost{ background:var(--panel-2); border:1px solid var(--line); }
+  .toast{ position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); background:#fff; color:#111; padding:10px 16px; border-radius:100px; font-size:13.5px; font-weight:600; opacity:0; transition:.25s; pointer-events:none; white-space:nowrap; z-index:6; }
+  .toast.show{ opacity:1; transform:translateX(-50%); }
+  .msg{ display:grid; grid-template-columns:46px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--line); }
+  .msg .av{ width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:700; }
+  .msg b{ font-size:15px; }
+  .msg small{ display:block; color:var(--muted); font-size:13px; }
+  .msg time{ color:var(--muted); font-size:12px; }
+  .empty{ text-align:center; color:var(--muted); padding:30px 12px; font-size:14px; line-height:1.6; }
+  :focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="tag">Coded prototype</div>
+    <h1>Reboot</h1>
+    <p>The Figma design, working. Saving and liking are the core: like pins to shape For You, save them into boards, or save something from a YouTube, Reddit or TikTok link. Guides and skill trees are extra pin types.</p>
+    <p>In For You, tap ✕ on anything that isn't for you and the feed learns. The pins and players are made up, and the pictures are generated, not real game footage.</p>
+    <button type="button" id="reset">Reset the demo</button>
+  </div>
+
+  <div class="phone">
+    <div class="screen" id="screen"></div>
+    <nav class="nav" id="nav" aria-label="App sections">
+      <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M9 15q3 3 6 0"/></svg>Home</button>
+      <button data-go="boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Boards</button>
+      <button data-go="create" aria-label="Create a pin"><span class="plus">+</span></button>
+      <button data-go="messages"><span class="dotb"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Messages</button>
+      <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  </div>
+
+<script>
+(function(){
+  // ---- generated art: little pixel-ish scenes, seeded so each pin always looks the same ----
+  function rng(seed){ var s=seed*9301+49297; return function(){ s=(s*9301+49297)%233280; return s/233280; }; }
+  var PAL=[['#1b1446','#FF3D9A','#8B5CF6','#2DE2FF'],['#0d2a2b','#2DE2FF','#3ddc84','#f5c542'],['#2b1220','#ff7a59','#FF3D9A','#f5c542'],['#141a3a','#8B5CF6','#2DE2FF','#f2f1f5'],['#1f2a14','#7bd389','#f5c542','#2DE2FF'],['#2a1630','#f29bb2','#c8a2ff','#fff1f8']];
+  function art(seed,h,kind){
+    var r=rng(seed), p=PAL[seed%PAL.length], w=100; h=h||130;
+    var out='<svg class="art" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g'+seed+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[2]+'" stop-opacity=".55"/></linearGradient></defs><rect width="'+w+'" height="'+h+'" fill="url(#g'+seed+')"/>';
+    for(var i=0;i<14;i++) out+='<rect x="'+(r()*w).toFixed(1)+'" y="'+(r()*h*.5).toFixed(1)+'" width="1.4" height="1.4" fill="'+p[3]+'" opacity="'+(.4+r()*.6).toFixed(2)+'"/>';
+    if(kind==='build'){ // a blocky house
+      var bx=20+r()*20, by=h*.45; out+='<rect x="'+bx+'" y="'+by+'" width="46" height="34" fill="'+p[1]+'"/><path d="M'+(bx-4)+' '+by+' L'+(bx+23)+' '+(by-22)+' L'+(bx+50)+' '+by+'z" fill="'+p[2]+'"/>';
+      for(var k=0;k<3;k++) out+='<rect x="'+(bx+6+k*13)+'" y="'+(by+8)+'" width="8" height="8" fill="'+p[3]+'"/>';
+    } else if(kind==='theme'){ // a pastel handheld screen
+      out+='<rect x="14" y="'+(h*.22)+'" width="72" height="48" rx="5" fill="'+p[3]+'" opacity=".9"/><rect x="18" y="'+(h*.22+4)+'" width="64" height="40" rx="3" fill="'+p[1]+'" opacity=".55"/>';
+      for(var j=0;j<4;j++) out+='<rect x="'+(22+j*15)+'" y="'+(h*.22+52)+'" width="11" height="11" rx="2" fill="'+[p[1],p[2],p[3],'#f5c542'][j]+'"/>';
+    } else { // a landscape with a little hero
+      out+='<path d="M0 '+(h*.62)+' Q25 '+(h*.48)+' 50 '+(h*.6)+' T100 '+(h*.55)+' V'+h+' H0z" fill="'+p[2]+'" opacity=".8"/><path d="M0 '+(h*.75)+' Q30 '+(h*.66)+' 60 '+(h*.76)+' T100 '+(h*.72)+' V'+h+' H0z" fill="'+p[1]+'" opacity=".7"/>';
+      var hx=30+r()*40, hy=h*.66; out+='<rect x="'+hx+'" y="'+(hy-12)+'" width="6" height="8" fill="'+p[3]+'"/><rect x="'+(hx-1)+'" y="'+(hy-4)+'" width="8" height="6" fill="#3ddc84"/><circle cx="'+(70+r()*20)+'" cy="'+(h*.2)+'" r="'+(6+r()*6)+'" fill="'+p[3]+'" opacity=".85"/>';
+    }
+    return out+'</svg>';
+  }
+
+  // ---- data (made up) ----
+  var PINS=[
+    {id:1,t:'Bomber\'s Code walkthrough',by:'ZeldaLover42',game:'Adventure',kind:'guide',h:150,steps:[['Shoot the balloon','Hold B to zoom, then press L to shoot the balloon above East Clock Town.'],['Find the kids','Head to the northeast corner of North Clock Town. The first kid hides behind the tree.'],['Catch all five','Each kid runs when spotted. Corner them near walls to tag them faster.'],['Get the code','The leader tells you a 5-digit code. It changes every playthrough, so write it down.']]},
+    {id:2,t:'Plant house, step by step',by:'blockqueen',game:'Sandbox',kind:'build',h:120,steps:[['Lay the base','A 9×7 floor of spruce planks, raised one block for a porch.'],['Walls and windows','Stripped birch logs for corners, glass panes every 2 blocks.'],['The roof','Dark oak stairs, overhanging by one block. Add moss carpet on top.'],['Fill it with plants','Azaleas, hanging roots and flower pots. Lanterns for light.']]},
+    {id:3,t:'Best pastel handheld themes',by:'pixelpeach',game:'Handheld',kind:'theme',h:110},
+    {id:4,t:'Boss rush: no-hit route',by:'speedy_ash',game:'Action RPG',kind:'guide',h:140,steps:[['Bring the right build','Max dexterity and the quick-step charm. Skip heavy armour.'],['Phase one','Stay at mid range. Dodge toward the boss on the overhead swing.'],['Phase two','When the arena floods, stay on the left pillars. The shockwave misses them.']]},
+    {id:5,t:'Beautiful pink castle',by:'blockqueen',game:'Sandbox',kind:'build',h:160},
+    {id:6,t:'Cozy farm layout',by:'harvestmoony',game:'Farming',kind:'build',h:115},
+    {id:7,t:'Starter outfit ideas',by:'fitcheck.exe',game:'Life sim',kind:'theme',h:130},
+    {id:8,t:'Hidden heart pieces map',by:'ZeldaLover42',game:'Adventure',kind:'guide',h:125,steps:[['Clock tower roof','Climb on the final night. The piece sits behind the bell.'],['Swamp tour','Win the photo contest for the second piece.'],['Bank reward','Deposit 5,000 rupees in total.']]},
+    {id:9,t:'Speedrun route, any%',by:'speedy_ash',game:'Platformer',kind:'guide',h:145,steps:[['Skip the tutorial','Wall-jump from the spawn ledge to reach the second area early.'],['Clip the gate','Crouch-slide into the left corner of the gate on frame-perfect timing.']]},
+    {id:10,t:'Texture pack: soft fantasy',by:'pixelpeach',game:'Sandbox',kind:'theme',h:118},
+    {id:11,t:'Ranger skill tree: bow build',by:'speedy_ash',game:'Action RPG',kind:'tree',h:138,points:3,tree:[
+      {n:'Steady Aim',d:'+10% bow damage',tier:0},
+      {n:'Quick Draw',d:'Draw 20% faster',tier:1,req:0},{n:'Eagle Eye',d:'Zoom further while aiming',tier:1,req:0},
+      {n:'Piercing Shot',d:'Arrows go through shields',tier:2,req:1},{n:'Volley',d:'Fire three arrows at once',tier:2,req:2}]}
+  ];
+  var BOARDS0=[{id:'b1',name:'Texture packs',pins:[10,3],secret:false},{id:'b2',name:'Building inspo',pins:[2,5,6],secret:false},{id:'b3',name:'Secret board',pins:[],secret:true}];
+
+  var KEY='reboot-app:v1', S;
+  function fresh(){ return {view:'home', feed:'explore', onboarded:false, into:[], ptab:'saved', hidden:[], hiddenGames:[], liked:[], trees:{}, boards:JSON.parse(JSON.stringify(BOARDS0)), mine:[], open:null, step:0, board:null}; }
+  try{ S=JSON.parse(localStorage.getItem(KEY))||fresh(); }catch(e){ S=fresh(); }
+  S.liked=S.liked||[]; S.trees=S.trees||{}; S.into=S.into||[]; S.ptab=S.ptab||'saved';
+  if(!S.onboarded) S.view='onboard';
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var $=function(id){ return document.getElementById(id); };
+  function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(function(){ el.classList.remove('show'); },1900); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function all(){ return PINS.concat(S.mine); }
+  function pin(id){ return all().filter(function(p){ return p.id===id; })[0]; }
+  function likes(p){ return (p.mine?0:30+p.id*17)+(S.liked.indexOf(p.id)>=0?1:0); }
+  function isSaved(id){ return S.boards.some(function(b){ return b.pins.indexOf(id)>=0; }); }
+
+  function card(p, forYou){
+    return '<div class="pin" role="button" tabindex="0" data-open="'+p.id+'">'+art(p.id,p.h,p.kind)+
+      '<span class="kind">'+(p.kind==='guide'?'Guide · '+p.steps.length+' steps':p.kind==='tree'?'Skill tree':p.kind==='link'?'Saved from '+esc(p.src):p.kind==='build'?'Build':'Theme')+'</span>'+
+      (forYou?'<button class="nfm" data-nfm="'+p.id+'" aria-label="Not for me">✕</button>':(isSaved(p.id)?'<span class="saved" aria-label="Saved">📌</span>':''))+
+      '<div class="cap"><small>'+esc(p.by)+'</small>'+esc(p.t)+'</div><button class="qlike'+(S.liked.indexOf(p.id)>=0?' on':'')+'" data-like="'+p.id+'" aria-label="'+(S.liked.indexOf(p.id)>=0?'Unlike':'Like')+'">♥</button></div>';
+  }
+  function cols(list,fy){ return '<div class="masonry">'+list.map(function(p){ return card(p,fy); }).join('')+'</div>'; }
+
+  var V={};
+  V.home=function(){
+    var fy=S.feed==='foryou', list=all();
+    var likedGames=S.liked.map(function(id){ return (pin(id)||{}).game; }).concat(S.into.filter(function(x){ return x.indexOf('k:')!==0; }));
+    var intoKinds=S.into.filter(function(x){ return x.indexOf('k:')===0; }).map(function(x){ return x.slice(2); });
+    if(fy) list=list.filter(function(p){ return S.hidden.indexOf(p.id)<0 && S.hiddenGames.indexOf(p.game)<0; }).sort(function(a,b){ var sc=function(p){ return (likedGames.indexOf(p.game)>=0?2:0)+(intoKinds.indexOf(p.kind)>=0?1:0); }; return sc(b)-sc(a); });
+    return '<div class="topbar"><button class="ib" data-go="messages" aria-label="Notifications">🔔<span class="badge"></span></button><div class="tabs" role="tablist"><button class="tab'+(fy?'':' on')+'" data-feed="explore" role="tab" aria-selected="'+!fy+'">Explore</button><button class="tab'+(fy?' on':'')+'" data-feed="foryou" role="tab" aria-selected="'+fy+'">For you</button></div><button class="ib cyan" data-search aria-label="Search">⌕</button></div>'+
+      (fy? '<div class="why"><b>For you</b> is built from what you like and save'+(likedGames.length?' (more '+esc(likedGames.filter(function(g,i,a){ return g&&a.indexOf(g)===i; }).slice(0,2).join(' and '))+', because you liked it)':'')+'. Tap ✕ on a pin that isn\'t for you and Reboot shows less like it.'+(S.hiddenGames.length?'<div class="chips">'+S.hiddenGames.map(function(g){ return '<button class="chip on" data-unhide="'+esc(g)+'">Less '+esc(g)+' ✕</button>'; }).join('')+'</div>':'')+'</div>':'')+
+      (list.length? cols(list,fy) : '<div class="empty">You\'ve hidden everything! Tap a chip above to bring some back.</div>');
+  };
+  V.pin=function(){
+    var p=pin(S.open), saved=isSaved(p.id), similar=all().filter(function(x){ return x.id!==p.id && (x.kind===p.kind || x.game===p.game); }).slice(0,4);
+    var h='<div class="topbar"><button class="back" data-go="home" aria-label="Back">‹</button><span class="ttl">'+esc(p.game)+'</span><button class="ib cyan" data-share aria-label="Share">↗</button></div>'+
+      '<div class="detail-art">'+art(p.id,p.h,p.kind)+'</div><div class="dtitle">'+esc(p.t)+'</div><div class="by">by <b>'+esc(p.by)+'</b> · '+esc(p.game)+'</div>'+
+      '<div class="actions"><button class="act'+(S.liked.indexOf(p.id)>=0?' liked':'')+'" data-like="'+p.id+'" aria-label="Like">♥</button><button class="act'+(saved?' pinned':'')+'" data-save="'+p.id+'" aria-label="Save to a board">📌</button><button class="act" data-share aria-label="Share">↗</button><button class="act" data-more="'+p.id+'" aria-label="More">⋯</button></div>';
+    h+='<div class="likes">♥ '+likes(p)+' likes · saved to '+S.boards.filter(function(b){ return b.pins.indexOf(p.id)>=0; }).length+' of your boards</div>';
+    if(p.kind==='link') h+='<div class="stepbox"><div class="k">Saved from '+esc(p.src)+'</div><p>'+esc(p.url)+'</p><p style="margin-top:6px;color:var(--muted);font-size:12.5px">The pin always links back to the original, so the creator gets the credit and the views.</p></div>';
+    if(p.tree){ var picked=S.trees[p.id]||[], left=p.points-picked.length;
+      h+='<div class="stepbox"><div class="k">Skill tree · '+left+' of '+p.points+' points left</div><div class="tree">'+[0,1,2].map(function(tier){ return '<div class="tier">'+p.tree.map(function(n,i){ if(n.tier!==tier) return ''; var on=picked.indexOf(i)>=0, ok=n.req==null||picked.indexOf(n.req)>=0;
+        return '<button class="node'+(on?' on':'')+(!ok?' locked':'')+'" data-node="'+i+'" data-tree="'+p.id+'"><b>'+esc(n.n)+'</b><small>'+esc(n.d)+'</small></button>'; }).join('')+'</div>'; }).join('')+'</div><p style="margin-top:8px;color:var(--muted);font-size:12.5px">Tap to plan your build. Save the pin and your picks stay with it.</p></div>'; }
+    if(p.steps){ var s=Math.min(S.step,p.steps.length-1);
+      h+='<div class="stepbox"><div class="k">Step '+(s+1)+' of '+p.steps.length+'</div><b>'+esc(p.steps[s][0])+'</b><p>'+esc(p.steps[s][1])+'</p><div class="stepnav"><button data-step="-1"'+(s===0?' disabled':'')+'>← Back</button><span>'+p.steps.map(function(_,i){ return i===s?'●':'○'; }).join(' ')+'</span><button data-step="1"'+(s===p.steps.length-1?' disabled':'')+'>Next →</button></div></div>'; }
+    return h+'<div class="h3">Similar pins</div>'+cols(similar,false);
+  };
+  var INTO_K=[['build','Builds'],['theme','Outfits & themes'],['guide','Guides'],['tree','Skill trees']];
+  var INTO_G=['Sandbox','Action RPG','Adventure','Farming','Life sim','Platformer','Handheld'];
+  V.onboard=function(){
+    var chip=function(v,l){ return '<button class="chip big'+(S.into.indexOf(v)>=0?' on':'')+'" data-into="'+esc(v)+'">'+esc(l)+'</button>'; };
+    return '<div class="onb"><div class="onb-logo">Reboot</div><h2>What do you want to save?</h2><p>Pick a few. Your For You feed starts here, and every like and save after this tunes it.</p>'+
+      '<div class="lbl">Kinds of pins</div><div class="chips">'+INTO_K.map(function(k){ return chip('k:'+k[0],k[1]); }).join('')+'</div>'+
+      '<div class="lbl">Games</div><div class="chips">'+INTO_G.map(function(g){ return chip(g,g); }).join('')+'</div>'+
+      '<button class="btn" data-onbdone style="margin-top:22px">'+(S.into.length?'Start saving ('+S.into.length+' picked)':'Start saving')+'</button><button class="skip" data-onbdone>Skip for now</button></div>';
+  };
+  V.boards=function(){
+    return '<div class="topbar"><span style="width:38px"></span><span class="ttl">Your boards</span><button class="ib cyan" data-newboard aria-label="New board">+</button></div><div class="boards">'+
+      S.boards.map(function(b){ var ids=b.pins.slice(0,4); while(ids.length<4) ids.push(null);
+        return '<button class="board" data-board="'+b.id+'"><div class="grid">'+ids.map(function(id,i){ return id?art(id,100,(pin(id)||{}).kind):'<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#211F27"/></svg>'; }).join('')+'</div><b>'+esc(b.name)+'</b><small>'+b.pins.length+' pin'+(b.pins.length===1?'':'s')+'</small>'+(b.secret?' <span class="lockb">🔒 only you</span>':'')+'</button>'; }).join('')+'</div>';
+  };
+  V.board=function(){
+    var b=S.boards.filter(function(x){ return x.id===S.board; })[0], list=b.pins.map(pin).filter(Boolean);
+    return '<div class="topbar"><button class="back" data-go="boards" aria-label="Back">‹</button><span class="ttl">'+esc(b.name)+'</span><span style="width:38px"></span></div>'+
+      (list.length? cols(list,false) : '<div class="empty">Nothing here yet. Open any pin and tap 📌 to save it to this board.</div>');
+  };
+  V.profile=function(){
+    return '<div class="prof"><div class="avatar">A</div><h2>arcade.alisa</h2><small>'+S.boards.reduce(function(n,b){ return n+b.pins.length; },0)+' saved · '+S.liked.length+' liked · '+S.mine.length+' posted</small>'+
+      '<div class="quick"><button data-go="boards"><i>▦</i>Boards</button><button data-go="create"><i>＋</i>Post</button><button data-feed="foryou"><i>✦</i>For you</button></div></div>'+
+      '<div class="ptabs" role="tablist">'+[['saved','Saved'],['liked','Liked'],['posted','Posted']].map(function(t){ return '<button class="tab'+(S.ptab===t[0]?' on':'')+'" data-ptab="'+t[0]+'" role="tab" aria-selected="'+(S.ptab===t[0])+'">'+t[1]+'</button>'; }).join('')+'</div>'+
+      (function(){ var list= S.ptab==='liked' ? S.liked.map(pin).filter(Boolean) : S.ptab==='posted' ? S.mine : (function(){ var seen=[]; S.boards.forEach(function(b){ b.pins.forEach(function(id){ if(seen.indexOf(id)<0) seen.push(id); }); }); return seen.map(pin).filter(Boolean); })();
+        var empty={saved:'Nothing saved yet. Tap 📌 on any pin to save it to a board.',liked:'Nothing liked yet. Tap ♥ on pins you like and For You learns from it.',posted:'You haven\'t posted or saved a link yet. Use the + button.'}[S.ptab];
+        return list.length? cols(list,false) : '<div class="empty">'+empty+'</div>'; })();
+  };
+  V.create=function(){
+    return '<div class="topbar"><button class="back" data-go="home" aria-label="Back">‹</button><span class="ttl">Save or post</span><span style="width:38px"></span></div>'+
+      '<form id="createForm"><label class="field">Title<input id="ct" required maxlength="60" placeholder="e.g. Treehouse base, easy version"></label>'+
+      '<label class="field">Game<input id="cg" required maxlength="30" placeholder="e.g. Sandbox"></label>'+
+      '<label class="field">Type<select id="ck"><option value="build">Build</option><option value="theme">Theme or outfit</option><option value="guide">Step-by-step guide</option><option value="link">Save from a link (YouTube, Reddit, TikTok)</option></select></label>'+
+      '<label class="field" id="linkField" hidden>Link<input id="cl" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>'+
+      '<label class="field" id="stepsField" hidden>Steps (one per line)<textarea id="cs" placeholder="Lay the base&#10;Add the walls&#10;Finish the roof"></textarea></label>'+
+      '<button class="btn" type="submit">Post</button></form>';
+  };
+  V.messages=function(){
+    var M=[['ZL','ZeldaLover42','saved your board "Building inspo"','2m','#FF3D9A'],['BQ','blockqueen','"omg the plant house is so cute"','1h','#8B5CF6'],['SA','speedy_ash','posted a new guide: Speedrun route, any%','3h','#2DE2FF']];
+    return '<div class="topbar"><span style="width:38px"></span><span class="ttl">Messages</span><span style="width:38px"></span></div>'+
+      M.map(function(m){ return '<div class="msg"><span class="av" style="background:'+m[4]+'">'+m[0]+'</span><div><b>'+m[1]+'</b><small>'+m[2]+'</small></div><time>'+m[3]+'</time></div>'; }).join('');
+  };
+
+  function render(){
+    $('screen').innerHTML=V[S.view](); $('nav').hidden=S.view==='onboard';
+    var map={home:'home',pin:'home',boards:'boards',board:'boards',create:'create',messages:'messages',profile:'profile'};
+    [].forEach.call(document.querySelectorAll('#nav button'),function(b){ b.classList.toggle('on', b.dataset.go===map[S.view]); });
+    save();
+  }
+  function go(v){ S.view=v; render(); $('screen').scrollTop=0; }
+  function sheet(html){ $('sheet').innerHTML=html; $('sheetBg').classList.add('show'); }
+  function closeSheet(){ $('sheetBg').classList.remove('show'); }
+  function saveSheet(id){
+    sheet('<h3>Save to a board</h3>'+S.boards.map(function(b){ var on=b.pins.indexOf(id)>=0; return '<button class="brow" data-tob="'+b.id+'" data-pid="'+id+'"><span class="thumb">'+art(b.pins[0]||id,100,(pin(b.pins[0]||id)||{}).kind)+'</span><span><b>'+esc(b.name)+'</b><small>'+b.pins.length+' pins'+(b.secret?' · only you':'')+'</small></span><span class="ok">'+(on?'✓':'')+'</span></button>'; }).join('')+
+      '<button class="btn ghost" data-newboard data-pid="'+id+'" style="margin-top:14px">+ New board</button>');
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button,[data-open]'); if(!t) return; var d=t.dataset;
+    if(d.nfm){ e.stopPropagation(); var p=pin(+d.nfm); S.hidden.push(p.id);
+      sheet('<h3>Got it. Show less of…</h3><button class="brow" data-hidegame="'+esc(p.game)+'"><span class="thumb">'+art(p.id,100,p.kind)+'</span><span><b>'+esc(p.game)+'</b><small>All pins from this game</small></span><span class="ok">›</span></button><button class="brow" data-justthis><span class="thumb">'+art(p.id,100,p.kind)+'</span><span><b>Just this pin</b><small>Hide only "'+esc(p.t)+'"</small></span><span class="ok">›</span></button>');
+      render(); return; }
+    if(d.hidegame){ if(S.hiddenGames.indexOf(d.hidegame)<0) S.hiddenGames.push(d.hidegame); closeSheet(); render(); toast('You\'ll see less '+d.hidegame); return; }
+    if(d.justthis!=null){ closeSheet(); toast('Pin hidden'); return; }
+    if(d.unhide){ S.hiddenGames=S.hiddenGames.filter(function(g){ return g!==d.unhide; }); render(); toast(d.unhide+' is back'); return; }
+    if(d.open){ S.open=+d.open; S.step=0; go('pin'); return; }
+    if(d.go){ go(d.go); return; }
+    if(d.feed){ S.feed=d.feed; go('home'); return; }
+    if(d.into){ var ii=S.into.indexOf(d.into); ii>=0?S.into.splice(ii,1):S.into.push(d.into); render(); return; }
+    if(d.onbdone!=null){ S.onboarded=true; S.feed=S.into.length?'foryou':'explore'; go('home'); if(S.into.length) toast('For You is ready'); return; }
+    if(d.ptab){ S.ptab=d.ptab; render(); return; }
+    if(d.step){ S.step+=(+d.step); render(); return; }
+    if(d.like){ e.stopPropagation(); var lid=+d.like, li=S.liked.indexOf(lid); if(li>=0){ S.liked.splice(li,1); } else { S.liked.push(lid); toast('Liked. You\'ll see more '+pin(lid).game+' in For You'); } render(); return; }
+    if(d.node){ var tp=pin(+d.tree), ni=+d.node, pk=S.trees[tp.id]=(S.trees[tp.id]||[]), at=pk.indexOf(ni), nd=tp.tree[ni];
+      if(at>=0){ S.trees[tp.id]=pk.filter(function(x){ return x!==ni && tp.tree[x].req!==ni; }); render(); return; }
+      if(nd.req!=null && pk.indexOf(nd.req)<0){ toast('Pick '+tp.tree[nd.req].n+' first'); return; }
+      if(pk.length>=tp.points){ toast('No points left. Tap a skill to undo it.'); return; }
+      pk.push(ni); render(); return; }
+    if(d.save){ saveSheet(+d.save); return; }
+    if(d.tob){ var b=S.boards.filter(function(x){ return x.id===d.tob; })[0], id=+d.pid, i=b.pins.indexOf(id);
+      if(i>=0){ b.pins.splice(i,1); toast('Removed from '+b.name); } else { b.pins.unshift(id); toast('Saved to '+b.name); }
+      closeSheet(); render(); return; }
+    if(d.newboard!=null){ var pid=d.pid?+d.pid:null; sheet('<h3>New board</h3><form id="nbForm"><label class="field">Name<input id="nbName" required maxlength="30" placeholder="e.g. Boss guides"></label><label class="field" style="grid-template-columns:auto 1fr;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" id="nbSecret" style="width:18px;height:18px;accent-color:#FF3D9A">Secret (only you can see it)</label><input type="hidden" id="nbPid" value="'+(pid||'')+'"><button class="btn" type="submit">Create</button></form>'); setTimeout(function(){ $('nbName').focus(); },50); return; }
+    if(d.board){ S.board=d.board; go('board'); return; }
+    if(d.share!=null){ toast('Link copied (demo)'); return; }
+    if(d.more){ sheet('<h3>More</h3><button class="brow" data-justthis><span></span><span><b>Report this pin</b><small>Spam, stolen or unsafe</small></span><span class="ok">›</span></button><button class="brow" data-copycredit><span></span><span><b>Credit the creator</b><small>Every pin links back to who made it</small></span><span class="ok">›</span></button>'); return; }
+    if(d.copycredit!=null){ closeSheet(); toast('Credit link copied (demo)'); return; }
+    if(d.search!=null){ toast('Search is in the Figma prototype, not built here yet'); return; }
+  });
+  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target.matches('[data-open]')){ e.preventDefault(); e.target.click(); } if(e.key==='Escape') closeSheet(); });
+  document.addEventListener('change',function(e){ if(e.target.id==='ck'){ $('stepsField').hidden=e.target.value!=='guide'; $('linkField').hidden=e.target.value!=='link'; $('cl').required=e.target.value==='link'; } });
+  document.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(e.target.id==='createForm'){
+      var kind=$('ck').value, steps=kind==='guide'? $('cs').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean).map(function(s){ return [s,'Added by you.']; }) : null;
+      if(kind==='guide' && !steps.length){ $('cs').focus(); toast('Add at least one step'); return; }
+      var src=null, url=null; if(kind==='link'){ url=$('cl').value.trim(); try{ src=new URL(url).hostname.replace(/^www\./,''); }catch(err){ $('cl').focus(); toast('That link doesn\'t look right'); return; } }
+      var p={id:100+S.mine.length+Date.now()%1000, t:$('ct').value.trim(), by:kind==='link'?'saved by arcade.alisa':'arcade.alisa', game:$('cg').value.trim(), kind:kind, h:130, steps:steps, src:src, url:url, mine:true};
+      S.mine.unshift(p); S.open=p.id; S.step=0; go('pin'); toast('Posted!');
+    }
+    if(e.target.id==='nbForm'){
+      var nb={id:'b'+Date.now(), name:$('nbName').value.trim(), pins:[], secret:$('nbSecret').checked}, pid=$('nbPid').value;
+      if(pid) nb.pins.push(+pid); S.boards.push(nb); closeSheet(); render(); toast(pid?'Saved to '+nb.name:'Board created');
+    }
+  });
+  $('sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg') closeSheet(); });
+  $('reset').addEventListener('click',function(){ S=fresh(); S.view='onboard'; render(); toast('Demo reset'); });
+  render();
+})();
+</script>
+</body>
+</html>

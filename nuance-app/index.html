@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Nuance · coded prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap">
+<style>
+  :root{
+    --obsidian:#262624; --ink:#1d1c1a; --linen:#F1E5DA; --sand:#F2E4D2; --card:#FFFDF9;
+    --amber:#C9955E; --caramel:#9A6334; --muted:#8a7d70; --line:#E6D7C4; --warn:#B3462F; --ok:#4E7A4A;
+    --serif:'Playfair Display', Georgia, serif; --sans:'Lato', system-ui, -apple-system, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ font-family:var(--sans); background:#cfa48c; color:var(--ink); display:flex; align-items:center; justify-content:center; gap:48px; padding:24px; }
+  .side{ max-width:300px; color:#2b1d14; }
+  .side h1{ font-family:var(--serif); font-weight:400; font-size:38px; margin:0 0 8px; }
+  .side h1 em{ color:#6f3f1b; }
+  .side p{ font-size:14px; line-height:1.6; margin:0 0 10px; }
+  .side .tag{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#6f3f1b; }
+  .side button{ font:inherit; font-size:12px; background:none; border:1px solid #2b1d14; border-radius:100px; padding:7px 14px; cursor:pointer; margin-top:6px; }
+  .phone{ width:390px; height:min(820px, calc(100vh - 48px)); flex:none; background:var(--sand); border-radius:48px; overflow:hidden; position:relative; box-shadow:0 0 0 10px #161513, 0 30px 70px rgba(40,20,10,.45); display:flex; flex-direction:column; }
+  @media (max-width:760px){ body{ padding:0; background:var(--sand); } .side{ display:none; } .phone{ width:100%; height:100%; border-radius:0; box-shadow:none; } }
+  .screen{ flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:20px; scrollbar-width:none; }
+  .screen::-webkit-scrollbar{ display:none; }
+  .dark{ background:var(--obsidian); color:var(--linen); padding:54px 22px 26px; }
+  .top{ display:flex; align-items:center; justify-content:space-between; }
+  .logo{ font-family:var(--serif); font-size:22px; }
+  .icon-btn{ width:36px; height:36px; border-radius:10px; border:1px solid rgba(241,229,218,.25); background:transparent; color:inherit; display:grid; place-items:center; cursor:pointer; }
+  .light .icon-btn{ border-color:var(--line); }
+  .eyebrow{ font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--amber); font-weight:700; }
+  h2{ font-family:var(--serif); font-weight:400; margin:0; }
+  .hero h2{ font-size:34px; line-height:1.12; margin:8px 0 18px; }
+  .hero h2 em{ color:var(--amber); }
+  .search{ display:flex; align-items:center; gap:8px; background:#1a1918; border:1px solid rgba(241,229,218,.15); border-radius:14px; padding:6px 6px 6px 14px; }
+  .search input{ flex:1; background:none; border:0; color:var(--linen); font:inherit; font-size:14px; outline:none; min-width:0; }
+  .search input::placeholder{ color:rgba(241,229,218,.5); }
+  .go{ width:34px; height:34px; border-radius:10px; border:0; background:var(--amber); color:var(--obsidian); font-size:18px; cursor:pointer; }
+  .pad{ padding:18px 20px 0; }
+  .quiz-card{ background:var(--obsidian); color:var(--linen); border-radius:18px; padding:18px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; border:0; width:100%; text-align:left; font:inherit; }
+  .quiz-card h3{ font-family:var(--serif); font-weight:400; font-size:21px; margin:4px 0 2px; }
+  .quiz-card small{ opacity:.6; font-size:12px; }
+  .circle{ width:40px; height:40px; border-radius:50%; background:var(--amber); color:var(--obsidian); display:grid; place-items:center; font-size:18px; flex:none; }
+  .sec-title{ display:flex; justify-content:space-between; align-items:baseline; margin:22px 0 10px; }
+  .sec-title .eyebrow{ color:var(--caramel); }
+  .sec-title button{ background:none; border:0; font:inherit; font-size:12px; color:var(--caramel); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .hscroll{ display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; }
+  .mini{ flex:none; width:118px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .mini .eyebrow{ font-size:9px; color:var(--caramel); }
+  .mini b{ display:block; font-family:var(--serif); font-weight:400; font-size:15px; margin:6px 0 4px; line-height:1.2; }
+  .mini span{ font-size:12px; color:var(--muted); }
+  .cats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .cat{ background:none; border:0; font:inherit; font-size:11.5px; color:inherit; cursor:pointer; display:grid; gap:6px; justify-items:center; }
+  .cat i{ width:58px; height:58px; border-radius:16px; display:grid; place-items:center; font-style:normal; font-size:22px; border:1px solid var(--line); background:var(--card); }
+  .nav{ display:grid; grid-template-columns:repeat(5,1fr); align-items:center; background:#F7EDE1; border-top:1px solid var(--line); padding:8px 6px calc(14px + env(safe-area-inset-bottom,0px)); flex:none; }
+  .nav button{ background:none; border:0; font:inherit; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); cursor:pointer; display:grid; justify-items:center; gap:3px; padding:4px 0; }
+  .nav button.on{ color:var(--caramel); font-weight:700; }
+  .nav button svg{ width:20px; height:20px; }
+  .nav .plus{ width:46px; height:46px; border-radius:50%; background:var(--obsidian); color:var(--linen); display:grid; place-items:center; font-size:22px; margin:-22px auto 0; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  .light{ padding:52px 20px 0; }
+  .bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+  .bar h2{ font-size:22px; text-align:center; flex:1; }
+  .pills{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .pill{ border:1px solid var(--amber); background:var(--card); color:var(--caramel); border-radius:100px; padding:6px 13px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .pill.on{ background:var(--obsidian); color:var(--linen); border-color:var(--obsidian); }
+  .pcard{ display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; cursor:pointer; text-align:left; width:100%; font:inherit; color:inherit; }
+  .bottle{ width:72px; height:84px; border-radius:10px; background:linear-gradient(180deg,#efe3d4,#e2d0bb); display:grid; place-items:center; }
+  .bottle span{ width:22px; height:46px; border-radius:6px 6px 8px 8px; background:var(--tone,#d5a77f); box-shadow:inset 0 -14px 0 rgba(0,0,0,.08), 0 -10px 0 -4px #1d1c1a; }
+  .pcard b{ font-family:var(--serif); font-weight:400; font-size:16px; display:block; }
+  .pcard small{ color:var(--muted); font-size:12px; }
+  .stars{ color:var(--amber); font-size:12px; letter-spacing:1px; }
+  .price{ font-weight:700; font-size:15px; }
+  .match{ display:inline-block; margin-top:5px; font-size:11px; padding:3px 8px; border-radius:100px; background:#efe0cc; color:var(--caramel); }
+  .match.none{ background:#f3e3df; color:var(--warn); }
+  .heart{ background:none; border:0; font-size:18px; color:var(--caramel); cursor:pointer; align-self:start; }
+  .btn{ border:0; border-radius:14px; padding:14px 18px; font:inherit; font-weight:700; font-size:13px; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; background:var(--obsidian); color:var(--linen); width:100%; }
+  .btn.amber{ background:var(--amber); color:var(--obsidian); }
+  .btn.ghost{ background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled{ opacity:.4; cursor:default; }
+  .quiz-step{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .q{ font-family:var(--serif); font-size:24px; margin:0 0 6px; }
+  .qhelp{ font-size:13px; color:var(--muted); margin:0 0 16px; line-height:1.5; }
+  .opts{ display:grid; gap:10px; margin-bottom:18px; }
+  .opt{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; font:inherit; text-align:left; cursor:pointer; color:inherit; }
+  .opt.on{ border-color:var(--obsidian); box-shadow:0 0 0 1px var(--obsidian); }
+  .opt small{ display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .radio{ width:18px; height:18px; border-radius:50%; border:1.5px solid var(--muted); flex:none; }
+  .opt.on .radio{ border:5px solid var(--obsidian); }
+  .swatches{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .sw{ aspect-ratio:1; border-radius:50%; border:2px solid transparent; cursor:pointer; position:relative; }
+  .sw.on{ border-color:var(--obsidian); box-shadow:0 0 0 3px var(--sand) inset; }
+  .sw-label{ text-align:center; font-size:11px; color:var(--muted); margin-top:-6px; }
+  .progress{ height:3px; background:var(--line); border-radius:2px; margin-bottom:18px; }
+  .progress i{ display:block; height:100%; background:var(--caramel); border-radius:2px; transition:width .3s; }
+  .profile-card{ background:var(--obsidian); color:var(--linen); border-radius:18px; padding:18px; margin-bottom:14px; }
+  .profile-card h3{ font-family:var(--serif); font-weight:400; font-size:22px; margin:6px 0 10px; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{ font-size:11.5px; padding:4px 10px; border-radius:100px; border:1px solid rgba(241,229,218,.3); }
+  .detail-hero{ background:linear-gradient(180deg,#efe3d4,#e6d4bf); border-radius:20px; height:200px; display:grid; place-items:center; margin-bottom:16px; position:relative; }
+  .detail-hero span{ width:54px; height:110px; border-radius:12px 12px 16px 16px; background:var(--tone); box-shadow:inset 0 -30px 0 rgba(0,0,0,.08), 0 -24px 0 -8px #1d1c1a; }
+  .brand{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--caramel); }
+  .detail h2{ font-size:26px; margin:4px 0 6px; }
+  .row{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .shade-grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin:10px 0 6px; }
+  .shade{ aspect-ratio:1; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+  .shade.on{ border-color:var(--obsidian); }
+  .shade.mine{ outline:2px dashed var(--caramel); outline-offset:2px; }
+  .note{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin:14px 0; }
+  .box h4{ margin:0 0 8px; font-family:var(--serif); font-weight:400; font-size:17px; }
+  .ing{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+  .ing:first-of-type{ border-top:0; }
+  .ing small{ color:var(--muted); text-align:right; }
+  .review{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:10px; }
+  .review .who{ display:flex; gap:10px; align-items:center; }
+  .avatar{ width:34px; height:34px; border-radius:50%; background:#efe0cc; color:var(--caramel); display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  .review b{ font-size:14px; }
+  .review p{ font-size:13.5px; line-height:1.55; margin:8px 0 6px; }
+  .tags{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tg{ font-size:10.5px; padding:3px 8px; border-radius:100px; background:#f4ebdf; color:#6b5847; }
+  .tg.ver{ background:#e5efe2; color:var(--ok); font-weight:700; }
+  .tg.flag{ background:#f6e3dd; color:var(--warn); font-weight:700; }
+  .hidden-note{ font-size:12px; color:var(--muted); background:#f4ebdf; border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+  .toggle{ display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; }
+  .toggle input{ accent-color:var(--caramel); width:16px; height:16px; }
+  .step{ display:grid; grid-template-columns:28px 1fr auto auto; gap:10px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:8px; }
+  .step.conflict{ background:#fbefeb; border-color:#efc9bd; }
+  .num{ width:28px; height:28px; border-radius:8px; background:#f4ebdf; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .step b{ font-size:14px; display:block; }
+  .step small{ font-size:12px; color:var(--muted); }
+  .step.conflict small{ color:var(--warn); }
+  .x{ background:none; border:1px solid var(--line); border-radius:8px; width:26px; height:26px; cursor:pointer; color:var(--muted); }
+  .brandtag{ font-size:11px; padding:3px 8px; border-radius:6px; background:#f4ebdf; }
+  .empty{ text-align:center; color:var(--muted); font-size:13.5px; padding:30px 10px; line-height:1.6; }
+  .toast{ position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); background:var(--obsidian); color:var(--linen); padding:11px 16px; border-radius:12px; font-size:13px; opacity:0; transition:.25s; pointer-events:none; white-space:nowrap; z-index:5; }
+  .toast.show{ opacity:1; transform:translateX(-50%); }
+  .sheet-bg{ position:absolute; inset:0; background:rgba(20,18,16,.45); display:none; align-items:flex-end; z-index:4; }
+  .sheet-bg.show{ display:flex; }
+  .sheet{ background:var(--sand); width:100%; border-radius:22px 22px 0 0; padding:20px 20px 30px; }
+  .sheet h3{ font-family:var(--serif); font-weight:400; font-size:21px; margin:0 0 6px; }
+  .sheet p{ font-size:13.5px; line-height:1.6; color:#5a4d42; margin:0 0 14px; }
+  :focus-visible{ outline:2px solid var(--caramel); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="tag">Coded prototype</div>
+    <h1>Nuance <em>Beauty</em></h1>
+    <p>The Figma design, built so you can actually use it. Take the shade quiz, open a product to see your match and verified reviews from people with skin like yours, and build a routine that warns you about clashes.</p>
+    <p>The products and reviews are made up.</p>
+    <button type="button" id="reset">Reset the demo</button>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="screen" id="screen"></div>
+    <nav class="nav" id="nav" aria-label="App sections">
+      <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+      <button data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Shop</button>
+      <button data-go="quiz" aria-label="Shade quiz"><span class="plus">+</span></button>
+      <button data-go="routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Routine</button>
+      <button data-go="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  </div>
+
+<script>
+(function(){
+  // ---- data (made up) ----
+  var SHADES=['#F4D9C3','#EDC9A8','#E3B68F','#D5A27A','#C08A62','#A26E4A','#7E5236','#5A3822'];
+  var SHADE_NAMES=['Porcelain','Ivory','Sand','Honey','Caramel','Chestnut','Mocha','Espresso'];
+  var PRODUCTS=[
+    {id:'p1',name:'Forever Skin Concealer',brand:'Dior',cat:'Concealer',price:52,rating:4.7,count:284,shades:[0,1,2,3,4,5,6,7],vegan:false,cf:true,
+     ings:[['Glycerin','Keeps skin hydrated'],['Hyaluronic acid','Plumps fine lines'],['Titanium dioxide','Coverage and colour'],['Dimethicone','Smooth, blurred finish']],role:'concealer'},
+    {id:'p2',name:'Velvet Blush',brand:'Rare Beauty',cat:'Blush',price:34,rating:4.8,count:512,shades:[1,2,3,4,5,6],vegan:true,cf:true,
+     ings:[['Squalane','Soft, dewy feel'],['Mica','Natural glow'],['Vitamin E','Antioxidant']],role:'blush'},
+    {id:'p3',name:'Second Skin Foundation',brand:'Fenty Beauty',cat:'Foundation',price:40,rating:4.5,count:1190,shades:[0,1,2,3,4,5,6,7],vegan:true,cf:true,
+     ings:[['Niacinamide','Evens tone'],['Glycerin','Hydration'],['Iron oxides','Shade colour']],role:'foundation'},
+    {id:'p4',name:'Glow Serum',brand:'The Ordinary',cat:'Skin prep',price:18,rating:4.4,count:860,shades:[],vegan:true,cf:true,
+     ings:[['Glycolic acid (AHA)','Exfoliates; can irritate with retinol'],['Aloe','Calms skin']],role:'aha'},
+    {id:'p5',name:'Night Retinol Cream',brand:'Paula\'s Choice',cat:'Skin prep',price:58,rating:4.6,count:430,shades:[],vegan:false,cf:true,
+     ings:[['Retinol','Smooths texture; don\'t layer with acids'],['Ceramides','Repair barrier']],role:'retinol'},
+    {id:'p6',name:'Dewy Skin Mist',brand:'Tatcha',cat:'Skin prep',price:50,rating:4.3,count:210,shades:[],vegan:true,cf:true,
+     ings:[['Japanese green tea','Antioxidant'],['Squalane','Moisture']],role:'mist'},
+    {id:'p7',name:'Lip Liner Set',brand:'MAC',cat:'Lipstick',price:22,rating:4.2,count:150,shades:[2,3,4,5,6,7],vegan:false,cf:false,
+     ings:[['Jojoba oil','Moisture'],['Carnauba wax','Long wear']],role:'lip'},
+    {id:'p8',name:'Soft Matte Concealer',brand:'NARS',cat:'Concealer',price:32,rating:4.4,count:640,shades:[0,1,2,3,4],vegan:false,cf:true,
+     ings:[['Vitamin C','Brightens'],['Magnolia extract','Soothes']],role:'concealer'}
+  ];
+  var REVIEWS={
+    p1:[{n:'Emily J.',tone:'warm',depth:3,type:'Combination',v:true,stars:5,t:'Full coverage without feeling heavy. Shade Honey matched me exactly.',d:'March 2026'},
+        {n:'Priya S.',tone:'olive',depth:4,type:'Oily',v:true,stars:4,t:'Lasts all day. Went one shade lighter for under my eyes.',d:'Feb 2026'},
+        {n:'Glowwithkay',tone:'cool',depth:1,type:'Dry',v:false,sponsored:true,stars:5,t:'OBSESSED!! Use my code KAY20 for 20% off 💄',d:'Feb 2026'},
+        {n:'Mara L.',tone:'cool',depth:1,type:'Dry',v:true,stars:3,t:'Nice colour, but it creased on my dry skin by lunch.',d:'Jan 2026'},
+        {n:'Ade O.',tone:'warm',depth:6,type:'Normal',v:true,stars:5,t:'Finally a concealer with a real Mocha that isn\'t ashy.',d:'Jan 2026'}],
+    p3:[{n:'Sofia R.',tone:'neutral',depth:2,type:'Combination',v:true,stars:5,t:'Sand is perfect. Looks like skin, not makeup.',d:'March 2026'},
+        {n:'Beautybymel',tone:'warm',depth:3,v:false,gifted:true,stars:5,t:'Gifted by the brand, but honestly love it!',d:'March 2026'},
+        {n:'Jordan K.',tone:'warm',depth:5,type:'Oily',v:true,stars:4,t:'Good match for Chestnut. Needs powder on my T-zone.',d:'Feb 2026'}]
+  };
+  var TONES=[['cool','Cool','Pink or blue undertones; silver jewellery suits you'],['neutral','Neutral','A mix; both gold and silver work'],['warm','Warm','Yellow or golden undertones; gold suits you'],['olive','Olive','Green-grey undertones; often hard to match']];
+  var TYPES=[['Dry','Feels tight; flakes sometimes'],['Oily','Shiny by midday'],['Combination','Oily T-zone, dry cheeks'],['Normal','Comfortable most days']];
+  var VALUES=['Vegan','Cruelty-free','Fragrance-free'];
+
+  // ---- state ----
+  var KEY='nuance-app:v1', S;
+  function fresh(){ return {profile:null, saved:[], routine:['p6','p4'], quiz:{step:0,tone:null,depth:null,type:null,values:[]}, view:'home', product:null, filter:'All', onlyVegan:false, likeMe:true}; }
+  try{ S=JSON.parse(localStorage.getItem(KEY))||fresh(); }catch(e){ S=fresh(); }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var $=function(id){ return document.getElementById(id); };
+  var screen=$('screen');
+  function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(function(){ el.classList.remove('show'); },1900); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function P(id){ return PRODUCTS.filter(function(p){ return p.id===id; })[0]; }
+  function stars(r){ var f=Math.round(r); return '★★★★★'.slice(0,f)+'☆☆☆☆☆'.slice(0,5-f); }
+  function tone(p){ var d=S.profile?S.profile.depth:3; return p.shades.length? SHADES[p.shades.indexOf(d)>=0?d:p.shades[0]] : '#e9dccb'; }
+  function matchLabel(p){
+    if(!p.shades.length) return '<span class="match">No shade needed</span>';
+    if(!S.profile) return '<span class="match">Take the quiz to see your shade</span>';
+    return p.shades.indexOf(S.profile.depth)>=0 ? '<span class="match">Your match: '+SHADE_NAMES[S.profile.depth]+'</span>' : '<span class="match none">Not made in your shade</span>';
+  }
+  function pcard(p){
+    var on=S.saved.indexOf(p.id)>=0;
+    return '<div class="pcard" role="button" tabindex="0" data-open="'+p.id+'"><div class="bottle" style="--tone:'+tone(p)+'"><span></span></div>'+
+      '<div><small class="brand">'+esc(p.brand)+'</small><b>'+esc(p.name)+'</b><div class="stars">'+stars(p.rating)+' <span style="color:var(--muted)">'+p.count+'</span></div>'+
+      '<div class="price">$'+p.price+'</div>'+matchLabel(p)+'</div>'+
+      '<button class="heart" data-heart="'+p.id+'" aria-label="'+(on?'Remove from saved':'Save')+'">'+(on?'♥':'♡')+'</button></div>';
+  }
+
+  // ---- views ----
+  var V={};
+  V.home=function(){
+    var trending=[['New','p2'],['Popular','p4'],['Sale','p7']];
+    return '<div class="dark hero"><div class="top"><span class="logo">Nuance</span><span style="display:flex;gap:8px"><button class="icon-btn" data-go="saved" aria-label="Saved">♡</button><button class="icon-btn" data-go="profile" aria-label="Your shade profile">◯</button></span></div>'+
+      '<div class="eyebrow" style="margin-top:22px">Spring collection</div><h2>Your Beauty,<br><em>Elevated.</em></h2>'+
+      '<form class="search" id="searchForm"><span aria-hidden="true">⌕</span><input id="q" placeholder="Search concealer, vegan, Dior…" aria-label="Search products"><button class="go" aria-label="Search">→</button></form></div>'+
+      '<div class="pad">'+
+      (S.profile? '<button class="quiz-card" data-go="profile"><div><div class="eyebrow">Your shade</div><h3>'+SHADE_NAMES[S.profile.depth]+' · '+S.profile.toneName+'</h3><small>Every product is matched to this</small></div><span class="circle" style="background:'+SHADES[S.profile.depth]+'"></span></button>'
+                 : '<button class="quiz-card" data-go="quiz"><div><div class="eyebrow">Personalize</div><h3>Take the Quiz</h3><small>Find your shade in 4 questions</small></div><span class="circle">→</span></button>')+
+      '<div class="sec-title"><span class="eyebrow">Trending now</span><button data-go="shop">See all</button></div><div class="hscroll">'+
+      trending.map(function(t){ var p=P(t[1]); return '<button class="mini" data-open="'+p.id+'"><span class="eyebrow">'+t[0]+'</span><b>'+esc(p.name)+'</b><span>$'+p.price+'</span></button>'; }).join('')+'</div>'+
+      '<div class="sec-title"><span class="eyebrow">Shop by category</span></div><div class="cats">'+
+      [['Foundation','◐'],['Concealer','◑'],['Blush','❀'],['Lipstick','❘']].map(function(c){ return '<button class="cat" data-cat="'+c[0]+'"><i aria-hidden="true">'+c[1]+'</i>'+c[0]+'</button>'; }).join('')+'</div>'+
+      '<div class="box" style="margin-top:20px"><h4>Reviews you can trust</h4><p class="note" style="margin:0">Only verified buyers count toward ratings. Sponsored posts, discount codes and gifted reviews are flagged and left out. Nuance doesn\'t use affiliate links.</p></div></div>';
+  };
+  V.shop=function(){
+    var cats=['All','Foundation','Concealer','Blush','Lipstick','Skin prep'], q=(S.q||'').toLowerCase();
+    var list=PRODUCTS.filter(function(p){
+      if(S.filter!=='All' && p.cat!==S.filter) return false;
+      if(S.onlyVegan && !p.vegan) return false;
+      if(q && (p.name+' '+p.brand+' '+p.cat+(p.vegan?' vegan':'')).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    return '<div class="light"><div class="bar"><button class="icon-btn" data-go="home" aria-label="Back">←</button><h2>Shop</h2><button class="icon-btn" data-go="saved" aria-label="Saved">♡</button></div>'+
+      (q? '<p class="note">Results for "'+esc(S.q)+'" · <button class="sec-title" style="all:unset;cursor:pointer;color:var(--caramel);text-decoration:underline" data-clearq>clear</button></p>':'')+
+      '<div class="pills">'+cats.map(function(c){ return '<button class="pill'+(S.filter===c?' on':'')+'" data-filter="'+c+'">'+c+'</button>'; }).join('')+'</div>'+
+      '<label class="toggle" style="margin-bottom:14px"><input type="checkbox" id="vegan"'+(S.onlyVegan?' checked':'')+'> Vegan only</label>'+
+      (list.length? list.map(pcard).join('') : '<div class="empty">Nothing matches that. Try another category or clear the search.</div>')+'</div>';
+  };
+  V.product=function(){
+    var p=P(S.product), sel=S.pickShade!=null?S.pickShade:(S.profile && p.shades.indexOf(S.profile.depth)>=0?S.profile.depth:p.shades[0]);
+    var rv=(REVIEWS[p.id]||[]), counted=rv.filter(function(r){ return r.v && !r.sponsored && !r.gifted; }), flagged=rv.filter(function(r){ return r.sponsored||r.gifted; });
+    var shown=rv.filter(function(r){ return !(r.sponsored||r.gifted); });
+    if(S.likeMe && S.profile) shown=shown.filter(function(r){ return Math.abs(r.depth-S.profile.depth)<=1; });
+    var inRoutine=S.routine.indexOf(p.id)>=0, saved=S.saved.indexOf(p.id)>=0;
+    return '<div class="light detail"><div class="bar"><button class="icon-btn" data-back aria-label="Back">←</button><h2 style="font-size:18px">'+esc(p.cat)+'</h2><button class="icon-btn" data-heart="'+p.id+'" aria-label="Save">'+(saved?'♥':'♡')+'</button></div>'+
+      '<div class="detail-hero"><span style="--tone:'+(p.shades.length?SHADES[sel]:'#e9dccb')+'"></span></div>'+
+      '<div class="brand">'+esc(p.brand)+'</div><h2>'+esc(p.name)+'</h2>'+
+      '<div class="row"><span class="stars">'+stars(p.rating)+' <span style="color:var(--muted)">'+p.rating+' · '+p.count+' verified reviews</span></span><span class="price" style="font-size:20px">$'+p.price+'</span></div>'+
+      (p.shades.length? '<div class="box"><div class="row"><h4 style="margin:0">Shade: '+SHADE_NAMES[sel]+'</h4>'+(S.profile?(sel===S.profile.depth?'<span class="match">Your match</span>':''):'<button class="pill" data-go="quiz">Find my shade</button>')+'</div>'+
+        '<div class="shade-grid">'+SHADES.map(function(c,i){ var has=p.shades.indexOf(i)>=0; return has? '<button class="shade'+(i===sel?' on':'')+(S.profile&&i===S.profile.depth?' mine':'')+'" style="background:'+c+'" data-shade="'+i+'" aria-label="'+SHADE_NAMES[i]+'"></button>' : '<span style="aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#e6d7c4 0 3px,transparent 3px 6px)" title="Not made in '+SHADE_NAMES[i]+'"></span>'; }).join('')+'</div>'+
+        '<p class="note" style="margin:0">'+(S.profile? 'Dashed ring = your shade from the quiz ('+S.profile.toneName.toLowerCase()+' undertone).' : 'Take the 4-question quiz and your shade gets marked here.')+'</p></div>' : '')+
+      '<div class="box"><h4>Ingredients & what they do</h4>'+p.ings.map(function(i){ return '<div class="ing"><span>'+esc(i[0])+'</span><small>'+esc(i[1])+'</small></div>'; }).join('')+
+        '<div class="tags" style="margin-top:8px">'+(p.vegan?'<span class="tg">Vegan</span>':'')+(p.cf?'<span class="tg">Cruelty-free</span>':'')+'</div></div>'+
+      '<div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:6px 0 18px"><button class="btn" data-routine="'+p.id+'">'+(inRoutine?'In routine ✓':'+ Add to routine')+'</button><button class="btn ghost" data-buy="'+p.id+'">Buy at store</button></div>'+
+      '<div class="row" style="margin-bottom:10px"><h4 style="font-family:var(--serif);font-weight:400;font-size:19px;margin:0">Reviews</h4>'+(S.profile?'<label class="toggle"><input type="checkbox" id="likeMe"'+(S.likeMe?' checked':'')+'> People like me</label>':'')+'</div>'+
+      (rv.length? '<p class="note" style="margin:-4px 0 10px">Rating is from '+counted.length+' verified buyer'+(counted.length===1?'':'s')+' here.</p>'+
+        (shown.length? shown.map(function(r){ return '<div class="review"><div class="who"><span class="avatar">'+r.n.split(' ').map(function(x){return x[0];}).join('').slice(0,2)+'</span><div style="flex:1"><b>'+esc(r.n)+'</b><div class="note">'+r.d+'</div></div><span class="stars">'+stars(r.stars)+'</span></div><p>'+esc(r.t)+'</p><div class="tags">'+(r.v?'<span class="tg ver">✓ Verified purchase</span>':'')+'<span class="tg">'+SHADE_NAMES[r.depth]+' · '+r.tone+'</span>'+(r.type?'<span class="tg">'+r.type+' skin</span>':'')+'</div></div>'; }).join('') : '<div class="hidden-note">No reviews from people close to your shade yet. Turn off "People like me" to see all.</div>')+
+        (flagged.length? '<div class="hidden-note">'+flagged.length+' review'+(flagged.length>1?'s':'')+' hidden and left out of the rating: '+flagged.map(function(r){ return r.sponsored?'discount code':'gifted by the brand'; }).join(', ')+'. <button style="all:unset;cursor:pointer;text-decoration:underline" data-why>Why?</button></div>':'')
+       : '<div class="empty" style="padding:14px">No reviews from verified buyers yet.</div>')+'</div>';
+  };
+  V.quiz=function(){
+    var q=S.quiz, n=4, h='<div class="light"><div class="bar"><button class="icon-btn" data-quizback aria-label="Back">←</button><h2 style="font-size:18px">Shade quiz</h2><span style="width:36px"></span></div>'+
+      '<div class="progress"><i style="width:'+((q.step+1)/n*100)+'%"></i></div><div class="quiz-step">Question '+(q.step+1)+' of '+n+'</div>';
+    if(q.step===0) h+='<h3 class="q">What\'s your undertone?</h3><p class="qhelp">Look at the veins on your wrist in daylight: blue means cool, green means warm, both means neutral.</p><div class="opts">'+TONES.map(function(t){ return '<button class="opt'+(q.tone===t[0]?' on':'')+'" data-tone="'+t[0]+'"><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><span class="radio"></span></button>'; }).join('')+'</div><button class="btn" data-next'+(q.tone?'':' disabled')+'>Continue →</button>';
+    if(q.step===1) h+='<h3 class="q">Which is closest to your skin?</h3><p class="qhelp">Pick the one that looks most like your jawline. You can change it later.</p><div class="swatches">'+SHADES.map(function(c,i){ return '<div><button class="sw'+(q.depth===i?' on':'')+'" style="background:'+c+'" data-depth="'+i+'" aria-label="'+SHADE_NAMES[i]+'"></button><div class="sw-label">'+SHADE_NAMES[i]+'</div></div>'; }).join('')+'</div><button class="btn" data-next'+(q.depth!=null?'':' disabled')+'>Continue →</button>';
+    if(q.step===2) h+='<h3 class="q">How does your skin usually feel?</h3><p class="qhelp">This decides which reviews count as "people like me".</p><div class="opts">'+TYPES.map(function(t){ return '<button class="opt'+(q.type===t[0]?' on':'')+'" data-type="'+t[0]+'"><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span class="radio"></span></button>'; }).join('')+'</div><button class="btn" data-next'+(q.type?'':' disabled')+'>Continue →</button>';
+    if(q.step===3) h+='<h3 class="q">Anything you care about?</h3><p class="qhelp">Optional. Pick any.</p><div class="pills" style="margin-bottom:22px">'+VALUES.map(function(v){ return '<button class="pill'+(q.values.indexOf(v)>=0?' on':'')+'" data-value="'+v+'">'+v+'</button>'; }).join('')+'</div><button class="btn amber" data-finish>See my shade →</button>';
+    return h+'</div>';
+  };
+  V.profile=function(){
+    if(!S.profile) return '<div class="light"><div class="bar"><button class="icon-btn" data-go="home" aria-label="Back">←</button><h2 style="font-size:18px">Your shade</h2><span style="width:36px"></span></div><div class="empty">You haven\'t taken the quiz yet.<br><br><button class="btn" data-go="quiz">Take the quiz</button></div></div>';
+    var pr=S.profile, matches=PRODUCTS.filter(function(p){ return p.shades.indexOf(pr.depth)>=0 && (!pr.values.length || pr.values.indexOf('Vegan')<0 || p.vegan); });
+    return '<div class="light"><div class="bar"><button class="icon-btn" data-go="home" aria-label="Back">←</button><h2 style="font-size:18px">Your shade</h2><span style="width:36px"></span></div>'+
+      '<div class="profile-card"><div class="eyebrow">Shade profile</div><h3>'+SHADE_NAMES[pr.depth]+', '+pr.toneName.toLowerCase()+' undertone</h3><div class="chips"><span class="chip">'+pr.type+' skin</span>'+pr.values.map(function(v){ return '<span class="chip">'+v+'</span>'; }).join('')+'</div></div>'+
+      '<div class="sec-title"><span class="eyebrow">Made in your shade ('+matches.length+')</span><button data-go="quiz">Retake quiz</button></div>'+matches.map(pcard).join('')+'</div>';
+  };
+  V.routine=function(){
+    var items=S.routine.map(P), roles=items.map(function(p){ return p.role; });
+    var clash=roles.indexOf('aha')>=0 && roles.indexOf('retinol')>=0;
+    return '<div class="light"><div class="bar"><button class="icon-btn" data-go="home" aria-label="Back">←</button><h2 style="font-size:18px">My routine</h2><button class="icon-btn" data-go="shop" aria-label="Add products">+</button></div>'+
+      (clash? '<div class="hidden-note" style="background:#fbefeb;color:var(--warn)">⚠ Glycolic acid and retinol can irritate skin when used together. Use them on different nights.</div>':'')+
+      (items.length? items.map(function(p,i){ var bad=clash&&(p.role==='aha'||p.role==='retinol'); return '<div class="step'+(bad?' conflict':'')+'"><span class="num">'+(i+1)+'</span><div><b>'+esc(p.cat==='Skin prep'?p.name:p.cat)+'</b><small>'+(bad?'⚠ Not compatible with '+(p.role==='aha'?'retinol':'glycolic acid'):esc(p.brand+' '+p.name))+'</small></div><span class="brandtag">'+esc(p.brand)+'</span><button class="x" data-unroutine="'+p.id+'" aria-label="Remove '+esc(p.name)+'">×</button></div>'; }).join('')
+        : '<div class="empty">Your routine is empty. Add products from Shop and Nuance checks they work together.</div>')+
+      '<p class="note" style="margin-top:12px">Try it: add the Night Retinol Cream from Shop and watch the conflict warning appear.</p></div>';
+  };
+  V.saved=function(){
+    var items=S.saved.map(P);
+    return '<div class="light"><div class="bar"><button class="icon-btn" data-go="home" aria-label="Back">←</button><h2 style="font-size:18px">Saved</h2><span style="width:36px"></span></div>'+
+      (items.length? items.map(pcard).join('') : '<div class="empty">Nothing saved yet. Tap ♡ on any product to keep it here.</div>')+'</div>';
+  };
+
+  var history=[];
+  function go(view,keep){ if(!keep && S.view!==view) history.push({view:S.view,product:S.product}); S.view=view; render(); screen.scrollTop=0; }
+  function render(){
+    screen.innerHTML=V[S.view]();
+    var navMap={home:'home',shop:'shop',product:'shop',quiz:'quiz',routine:'routine',saved:'saved',profile:'home'};
+    [].forEach.call(document.querySelectorAll('#nav button'),function(b){ b.classList.toggle('on', b.dataset.go===navMap[S.view]); });
+    save();
+  }
+  function sheet(html){ $('sheet').innerHTML=html+'<button class="btn" data-close style="margin-top:4px">Got it</button>'; $('sheetBg').classList.add('show'); $('sheet').querySelector('[data-close]').focus(); }
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button,[data-open]'); if(!t) return;
+    var d=t.dataset;
+    if(d.heart){ e.stopPropagation(); var i=S.saved.indexOf(d.heart); if(i>=0){ S.saved.splice(i,1); toast('Removed from saved'); } else { S.saved.push(d.heart); toast('Saved'); } render(); return; }
+    if(d.go){ if(d.go==='quiz'){ S.quiz={step:0,tone:S.profile?S.profile.tone:null,depth:S.profile?S.profile.depth:null,type:S.profile?S.profile.type:null,values:S.profile?S.profile.values.slice():[]}; } if(d.go==='shop') S.q=''; go(d.go); return; }
+    if(d.open){ S.product=d.open; S.pickShade=null; go('product'); return; }
+    if(d.cat){ S.filter=d.cat; S.q=''; go('shop'); return; }
+    if(d.filter){ S.filter=d.filter; render(); return; }
+    if(d.clearq!=null){ S.q=''; render(); return; }
+    if(d.back!=null){ var h=history.pop()||{view:'shop'}; S.product=h.product; go(h.view,true); return; }
+    if(d.shade){ S.pickShade=+d.shade; render(); return; }
+    if(d.routine){ var r=S.routine.indexOf(d.routine); if(r<0){ S.routine.push(d.routine); toast('Added to your routine'); } else { toast('Already in your routine'); } render(); return; }
+    if(d.unroutine){ S.routine.splice(S.routine.indexOf(d.unroutine),1); toast('Removed'); render(); return; }
+    if(d.buy){ var p=P(d.buy); sheet('<h3>Buy at '+esc(p.brand)+'</h3><p>This would open '+esc(p.brand)+'\'s own store, with your shade selected. The link is plain: no affiliate code, so Nuance earns nothing from the sale and has no reason to push one product over another.</p>'); return; }
+    if(d.why!=null){ sheet('<h3>Why some reviews are hidden</h3><p>Reviews with discount codes or affiliate links, and products the brand sent for free, are kept out of the rating. You can still trust the number you see: it only counts people who bought the product themselves.</p>'); return; }
+    if(d.close!=null){ $('sheetBg').classList.remove('show'); return; }
+    if(d.quizback!=null){ if(S.quiz.step>0){ S.quiz.step--; render(); } else { var hb=history.pop()||{view:'home'}; S.product=hb.product; go(hb.view,true); } return; }
+    if(d.tone){ S.quiz.tone=d.tone; render(); return; }
+    if(d.depth){ S.quiz.depth=+d.depth; render(); return; }
+    if(d.type){ S.quiz.type=d.type; render(); return; }
+    if(d.value){ var v=S.quiz.values, k=v.indexOf(d.value); k>=0?v.splice(k,1):v.push(d.value); render(); return; }
+    if(d.next!=null){ S.quiz.step++; render(); return; }
+    if(d.finish!=null){ var q=S.quiz; S.profile={tone:q.tone,toneName:TONES.filter(function(t){return t[0]===q.tone;})[0][1],depth:q.depth,type:q.type,values:q.values.slice()}; toast('Shade saved: '+SHADE_NAMES[q.depth]); go('profile'); return; }
+  });
+  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target.matches('[data-open]') && e.target.tagName!=='BUTTON'){ e.preventDefault(); e.target.click(); } if(e.key==='Escape') $('sheetBg').classList.remove('show'); });
+  document.addEventListener('change',function(e){ if(e.target.id==='vegan'){ S.onlyVegan=e.target.checked; render(); } if(e.target.id==='likeMe'){ S.likeMe=e.target.checked; render(); } });
+  document.addEventListener('submit',function(e){ if(e.target.id==='searchForm'){ e.preventDefault(); S.q=$('q').value.trim(); S.filter='All'; go('shop'); } });
+  $('sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg') $('sheetBg').classList.remove('show'); });
+  $('reset').addEventListener('click',function(){ S=fresh(); history=[]; render(); toast('Demo reset'); });
+  render();
+})();
+</script>
+</body>
+</html>

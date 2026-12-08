@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Flosser · coded prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  :root{
+    --cream:#FBF7EF; --paper:#FFFFFF; --ink:#1C2A20; --muted:#6E7A70; --line:#E7E2D6;
+    --coral:#F26B4F; --coral-d:#D9573D; --green:#2F9A73; --green-l:#D6EDE2; --mint:#E8F3EC; --grime:#8C8A4E;
+    --sans:'Manrope', system-ui, -apple-system, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ font-family:var(--sans); background:#DCEBDF; color:var(--ink); display:flex; align-items:center; justify-content:center; gap:48px; padding:24px; }
+  .side{ max-width:300px; }
+  .side h1{ font-size:40px; color:var(--coral); margin:0 0 8px; letter-spacing:-.02em; }
+  .side p{ font-size:14px; line-height:1.6; margin:0 0 10px; color:#33463a; }
+  .side .tag{ font:500 11px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--green); }
+  .demo{ display:grid; gap:8px; margin-top:14px; }
+  .demo button{ font:inherit; font-size:13px; font-weight:700; background:var(--paper); border:1px solid #b9cdbf; border-radius:12px; padding:9px 12px; cursor:pointer; text-align:left; color:var(--ink); }
+  .demo button:hover{ border-color:var(--green); }
+  .phone{ width:390px; height:min(820px, calc(100vh - 48px)); flex:none; background:var(--cream); border-radius:48px; overflow:hidden; position:relative; box-shadow:0 0 0 10px #1C2A20, 0 30px 70px rgba(28,42,32,.35); display:flex; flex-direction:column; }
+  @media (max-width:760px){ body{ padding:0; background:var(--cream); } .side{ display:none; } .phone{ width:100%; height:100%; border-radius:0; box-shadow:none; } .mobile-demo{ display:flex !important; } }
+  .screen{ flex:1; overflow-y:auto; padding:56px 22px 20px; scrollbar-width:none; }
+  .screen::-webkit-scrollbar{ display:none; }
+  .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .logo{ font-weight:800; font-size:24px; color:var(--coral); letter-spacing:-.02em; }
+  .top-r{ display:flex; gap:8px; align-items:center; }
+  .streak{ background:var(--ink); color:#fff; border-radius:100px; padding:7px 13px; font:500 13px var(--mono); display:flex; gap:6px; align-items:center; }
+  .gear{ width:40px; height:40px; border-radius:50%; background:var(--mint); border:0; display:grid; place-items:center; cursor:pointer; font-size:18px; color:var(--ink); }
+  .chip-wrap{ display:grid; place-items:center; margin:6px 0 4px; position:relative; }
+  .chip-wrap svg{ width:190px; height:auto; overflow:visible; }
+  .bubble{ position:relative; background:var(--paper); border:2.5px solid var(--ink); border-radius:20px; padding:14px 18px; text-align:center; font-size:15px; line-height:1.4; margin:10px 8px 18px; }
+  .bubble::after{ content:""; position:absolute; left:50%; top:-12px; width:18px; height:18px; background:var(--paper); border-left:2.5px solid var(--ink); border-top:2.5px solid var(--ink); transform:translateX(-50%) rotate(45deg); }
+  .week{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:18px; }
+  .day{ display:grid; justify-items:center; gap:5px; font:500 11px var(--mono); color:var(--muted); }
+  .dot{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px; background:var(--green-l); color:#7a9686; }
+  .dot.done{ background:var(--green); color:#fff; }
+  .dot.miss{ background:#EFE6D3; color:var(--grime); }
+  .dot.today{ border:3px solid var(--coral); background:#fff; color:var(--ink); }
+  .dot.today.done{ background:var(--green); color:#fff; }
+  .cta{ width:100%; border:0; border-radius:20px; background:var(--coral); color:#fff; font:inherit; font-weight:800; font-size:20px; padding:18px; cursor:pointer; }
+  .cta:hover{ background:var(--coral-d); }
+  .cta.green{ background:var(--green); }
+  .link{ display:block; margin:14px auto 0; background:none; border:0; font:inherit; color:var(--muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-size:14px; }
+  .nav{ display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); padding:10px 8px calc(16px + env(safe-area-inset-bottom,0px)); background:var(--cream); flex:none; }
+  .nav button{ background:none; border:0; font:inherit; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer; display:grid; justify-items:center; gap:4px; }
+  .nav button svg{ width:24px; height:24px; }
+  .nav button.on{ color:var(--coral); }
+  h2{ font-size:24px; margin:0 0 6px; letter-spacing:-.01em; }
+  .sub{ color:var(--muted); font-size:14px; margin:0 0 18px; line-height:1.5; }
+  .ring{ width:230px; height:230px; margin:6px auto 14px; position:relative; display:grid; place-items:center; }
+  .ring svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+  .time{ font:500 48px var(--mono); }
+  .controls{ display:flex; justify-content:center; gap:16px; margin-bottom:14px; }
+  .round{ width:58px; height:58px; border-radius:50%; border:0; cursor:pointer; font-size:20px; display:grid; place-items:center; }
+  .round.play{ background:var(--coral); color:#fff; }
+  .round.alt{ background:var(--mint); color:var(--ink); }
+  .guide-card{ background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .guide-card .k{ font:500 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--green); }
+  .guide-card b{ display:block; font-size:17px; margin:6px 0 4px; }
+  .guide-card p{ margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .steps-dots{ display:flex; gap:6px; margin-top:12px; }
+  .steps-dots i{ flex:1; height:4px; border-radius:2px; background:var(--line); }
+  .steps-dots i.on{ background:var(--green); }
+  .glist{ display:grid; gap:10px; }
+  .gitem{ display:grid; grid-template-columns:44px 1fr; gap:12px; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .gnum{ width:44px; height:44px; border-radius:12px; background:var(--mint); display:grid; place-items:center; font-weight:800; color:var(--green); }
+  .gitem b{ font-size:15px; }
+  .gitem p{ margin:3px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .closet{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .item{ background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:12px 8px; display:grid; justify-items:center; gap:6px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--ink); }
+  .item.on{ border-color:var(--green); background:var(--mint); }
+  .item.locked{ opacity:.55; cursor:default; }
+  .item svg{ width:54px; height:44px; }
+  .item small{ font-weight:500; color:var(--muted); font-size:11px; }
+  .friend{ display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; }
+  .fav{ width:44px; height:44px; border-radius:50%; background:var(--mint); display:grid; place-items:center; font-weight:800; color:var(--green); }
+  .friend b{ font-size:15px; }
+  .friend small{ display:block; color:var(--muted); font-size:12.5px; }
+  .nudge{ border:1.5px solid var(--green); color:var(--green); background:none; border-radius:100px; padding:7px 12px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+  .nudge:disabled{ opacity:.45; cursor:default; }
+  .invite{ width:100%; border:0; border-radius:14px; background:var(--green-l); color:var(--green); font:inherit; font-weight:800; padding:14px; cursor:pointer; }
+  .field{ display:flex; justify-content:space-between; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:10px; font-size:15px; font-weight:700; }
+  .field input[type=time]{ font:500 15px var(--mono); border:1px solid var(--line); border-radius:10px; padding:6px 8px; background:var(--cream); color:var(--ink); }
+  .field input[type=checkbox]{ width:20px; height:20px; accent-color:var(--green); }
+  .back{ background:none; border:0; font:inherit; font-weight:800; color:var(--ink); cursor:pointer; padding:0; margin-bottom:14px; font-size:15px; }
+  /* reminder notification */
+  .notif{ position:absolute; left:12px; right:12px; top:14px; background:rgba(255,255,255,.96); backdrop-filter:blur(12px); border-radius:22px; padding:12px 14px; box-shadow:0 12px 30px rgba(0,0,0,.18); display:grid; grid-template-columns:40px 1fr; gap:10px; transform:translateY(-140%); transition:transform .45s cubic-bezier(.2,.8,.25,1); z-index:6; cursor:pointer; border:0; text-align:left; font:inherit; color:var(--ink); }
+  .notif.show{ transform:none; }
+  .notif .app{ width:40px; height:40px; border-radius:11px; background:var(--coral); display:grid; place-items:center; color:#fff; font-weight:800; }
+  .notif b{ font-size:14px; display:flex; justify-content:space-between; }
+  .notif b small{ font-weight:500; color:var(--muted); font-size:12px; }
+  .notif span{ font-size:14px; color:#33463a; line-height:1.4; }
+  .lock{ position:absolute; inset:0; background:linear-gradient(160deg,#20372b,#0f1b14); color:#fff; display:none; flex-direction:column; align-items:center; padding-top:80px; z-index:5; }
+  .lock.show{ display:flex; }
+  .lock .clock{ font-size:72px; font-weight:700; letter-spacing:-.02em; }
+  .lock .date{ font-size:16px; opacity:.8; margin-bottom:30px; }
+  .lock .notif{ position:relative; left:auto; right:auto; top:auto; width:calc(100% - 24px); transform:none; }
+  .lock .hint{ margin-top:auto; margin-bottom:40px; font-size:13px; opacity:.7; }
+  .toast{ position:absolute; left:50%; bottom:100px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:11px 16px; border-radius:14px; font-size:13.5px; font-weight:700; opacity:0; transition:.25s; pointer-events:none; white-space:nowrap; z-index:7; }
+  .toast.show{ opacity:1; transform:translateX(-50%); }
+  .mobile-demo{ display:none; gap:6px; flex-wrap:wrap; margin-top:18px; }
+  .mobile-demo button{ font:inherit; font-size:12px; font-weight:700; background:var(--mint); border:0; border-radius:100px; padding:7px 11px; cursor:pointer; }
+  :focus-visible{ outline:2.5px solid var(--green); outline-offset:2px; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  .chip-wrap svg.happy{ animation:bob 2.6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="tag">Coded prototype</div>
+    <h1>flosser.</h1>
+    <p>The Figma design, working. Floss with the two-minute timer and the guide, keep your streak, dress Chip up in the closet, and nudge friends.</p>
+    <p>Try the screens the case study only describes:</p>
+    <div class="demo">
+      <button type="button" data-demo="reminder">🔔 Show tonight's reminder</button>
+      <button type="button" data-demo="skip">🦠 Skip a day (let Snaggle in)</button>
+      <button type="button" data-demo="week">✨ Fill the week</button>
+      <button type="button" data-demo="reset">↺ Reset the demo</button>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="screen" id="screen"></div>
+    <nav class="nav" id="nav" aria-label="App sections">
+      <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</button>
+      <button data-go="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Guide</button>
+      <button data-go="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2M12 7v2L3 16h18l-9-7"/></svg>Closet</button>
+      <button data-go="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/></svg>Friends</button>
+    </nav>
+    <button class="notif" id="notif" type="button"><span class="app">f.</span><div><b>flosser <small>now</small></b><span id="notifText"></span></div></button>
+    <div class="lock" id="lock"><div class="clock" id="lockClock">9:30</div><div class="date" id="lockDate"></div><button class="notif" type="button" id="lockNotif"><span class="app">f.</span><div><b>flosser <small>now</small></b><span id="lockText"></span></div></button><div class="hint">Tap the notification to open Flosser</div></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+<script>
+(function(){
+  var KEY='flosser-app:v1', S;
+  var DAYS=['S','M','T','W','T','F','S'];
+  function fresh(){ return {week:['done','done',null,null,null,null,null], today:2, missed:0, view:'home', wear:'none', reminder:'21:30', remindOn:true, friends:{}, guideSeen:false}; }
+  try{ S=JSON.parse(localStorage.getItem(KEY))||fresh(); }catch(e){ S=fresh(); }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var $=function(id){ return document.getElementById(id); };
+  function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(function(){ el.classList.remove('show'); },2000); }
+
+  // streak = consecutive done days ending today (or yesterday if today not done yet)
+  function streak(){ var n=0, i=S.today; if(S.week[i]!=='done') i--; for(; i>=0 && S.week[i]==='done'; i--) n++; return n; }
+  function total(){ return S.week.filter(function(x){ return x==='done'; }).length; }
+  function grime(){ return Math.min(S.missed,3); } // 0 clean … 3 grimy
+
+  var LINES={
+    0:['"Ready when you are, two minutes and we\'re clear for the day."','"Nice and shiny. Want to keep it that way?"'],
+    1:['"Feeling a little dull today. One ordinary session and I start clearing."'],
+    2:['"A few days behind, Snaggle\'s creeping in. Two minutes sends him packing."'],
+    3:['"Snaggle\'s made himself at home. One session and I start clearing."'],
+    done:['"Shiny! See you tomorrow."','"That\'s today done. Snaggle doesn\'t stand a chance."']
+  };
+  function line(){ if(S.week[S.today]==='done') return LINES.done[S.today%2]; var g=grime(); return LINES[g][g===0?S.today%2:0]; }
+
+  function hat(w){
+    if(w==='cap') return '<path d="M52 38c4-20 52-20 56 0z" fill="#F26B4F" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/><path d="M104 36h22" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>';
+    if(w==='crown') return '<path d="M56 36 62 12l14 14 4-18 4 18 14-14 6 24z" fill="#F5C542" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/>';
+    if(w==='bow') return '<path d="M80 30 60 18v26zM80 30l20-12v26z" fill="#F29BB2" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="30" r="6" fill="#F29BB2" stroke="#1C2A20" stroke-width="5"/>';
+    if(w==='shades') return '<g transform="translate(0,58)"><rect x="48" y="0" width="26" height="16" rx="6" fill="#1C2A20"/><rect x="86" y="0" width="26" height="16" rx="6" fill="#1C2A20"/><path d="M74 6h12" stroke="#1C2A20" stroke-width="4"/></g>';
+    return '';
+  }
+  function chip(){
+    var g=grime(), happy=S.week[S.today]==='done' || g===0;
+    var spots=[[58,92,7],[104,118,9],[70,140,6],[96,80,5],[52,128,8],[110,96,6]].slice(0,g*2);
+    var mouth= g>=2 ? '<path d="M64 112q16-10 32 0" fill="none" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>' : '<path d="M62 106q18 16 36 0" fill="none" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>';
+    var body=['#FFFFFF','#F3F0E2','#E6E1C6','#D8D2A8'][g];
+    var shine= g===0 ? '<path d="M48 54q4-14 18-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><path d="M128 40l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#F5C542"/>' : '';
+    return '<svg viewBox="20 0 120 200" class="'+(happy?'happy':'')+'" role="img" aria-label="Chip the tooth, '+['clean and shiny','a little dull','getting grimy','grimy'][g]+'">'+
+      '<path d="M80 24c-30 0-48 18-46 46 2 24 10 50 14 80 2 16 6 30 14 30 9 0 10-14 12-30 1-9 3-14 6-14s5 5 6 14c2 16 3 30 12 30 8 0 12-14 14-30 4-30 12-56 14-80 2-28-16-46-46-46z" fill="'+body+'" stroke="#1C2A20" stroke-width="6" stroke-linejoin="round"/>'+
+      spots.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#8C8A4E" opacity=".75"/>'; }).join('')+
+      '<circle cx="64" cy="82" r="7" fill="#1C2A20"/><circle cx="96" cy="82" r="7" fill="#1C2A20"/>'+
+      '<circle cx="50" cy="96" r="9" fill="#F8C4BA" opacity=".9"/><circle cx="110" cy="96" r="9" fill="#F8C4BA" opacity=".9"/>'+mouth+shine+hat(S.wear)+'</svg>';
+  }
+
+  var GUIDE=[
+    ['Break off about 45 cm','Wind most of it around your middle fingers, leaving a few centimetres to work with.'],
+    ['Slide it between two teeth','Hold it tight between thumbs and forefingers and ease it down gently. No snapping.'],
+    ['Curve it into a C','Wrap it around the side of one tooth and slide it up and down, just under the gumline.'],
+    ['Do the tooth next to it','Same gap, other side. Then move to a clean bit of floss for the next gap.'],
+    ['Don\'t forget the back','The back teeth are where most people skip. Chip notices.']
+  ];
+  var CLOSET=[['none','Just Chip',0],['cap','Cap',1],['bow','Bow',3],['shades','Shades',5],['crown','Crown',7]];
+  var FRIENDS=[['MJ','Mike Johnson',7,true],['SS','Sarah Smith',4,false],['DL','David Lee',1,false]];
+
+  var V={};
+  V.home=function(){
+    var st=streak(), done=S.week[S.today]==='done';
+    return '<div class="top"><span class="logo">flosser.</span><div class="top-r"><span class="streak" aria-label="'+st+' day streak">🔥 '+st+' day'+(st===1?'':'s')+'</span><button class="gear" data-go="settings" aria-label="Reminder settings">⚙</button></div></div>'+
+      '<div class="chip-wrap">'+chip()+'</div><div class="bubble">'+line()+'</div>'+
+      '<div class="week">'+S.week.map(function(d,i){ var cls='dot'+(d==='done'?' done':'')+(d==='miss'?' miss':'')+(i===S.today?' today':''); return '<div class="day"><span class="'+cls+'">'+(d==='done'?'✓':d==='miss'?'·':(i+1))+'</span>'+DAYS[i]+'</div>'; }).join('')+'</div>'+
+      (done? '<button class="cta green" data-go="closet">Done for today ✓ · Visit the closet</button>' : '<button class="cta" data-go="timer">Start Flossing</button><button class="link" data-markdone>Already flossed? Mark today done</button>')+
+      '<div class="mobile-demo"><button data-demo="reminder">🔔 Reminder</button><button data-demo="skip">🦠 Skip a day</button><button data-demo="reset">↺ Reset</button></div>';
+  };
+  var T={left:120,run:false,h:null,step:0};
+  V.timer=function(){
+    var C=2*Math.PI*104, frac=T.left/120, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2), step=Math.min(GUIDE.length-1, Math.floor((120-T.left)/24));
+    return '<button class="back" data-go="home">← Back</button><h2>Two minutes, no rushing.</h2><p class="sub">The guide moves along with the timer, so you know what to do the whole time.</p>'+
+      '<div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="104" fill="none" stroke="#D6EDE2" stroke-width="12"/><circle id="arc" cx="115" cy="115" r="104" fill="none" stroke="#2F9A73" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-frac))+'"/></svg><span class="time" id="time" aria-live="off">'+m+':'+s+'</span></div>'+
+      '<div class="controls"><button class="round play" data-play aria-label="'+(T.run?'Pause':'Start')+'">'+(T.run?'❚❚':'▶')+'</button><button class="round alt" data-restart aria-label="Restart">↺</button></div>'+
+      '<div class="guide-card" id="gcard"><div class="k">Guide · step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p><div class="steps-dots">'+GUIDE.map(function(_,i){ return '<i class="'+(i<=step?'on':'')+'"></i>'; }).join('')+'</div></div>'+
+      '<button class="link" data-finishnow>Finish early</button>';
+  };
+  V.guide=function(){
+    return '<h2>How to floss</h2><p class="sub">Five steps. The same guide shows up inside the timer.</p><div class="glist">'+GUIDE.map(function(g,i){ return '<div class="gitem"><span class="gnum">'+(i+1)+'</span><div><b>'+g[0]+'</b><p>'+g[1]+'</p></div></div>'; }).join('')+'</div>'+
+      '<button class="cta" data-go="timer" style="margin-top:18px">Start with the timer</button>';
+  };
+  V.closet=function(){
+    var t=total();
+    return '<h2>Chip\'s closet</h2><p class="sub">Every night you floss unlocks something. You\'ve flossed '+t+' night'+(t===1?'':'s')+' this week.</p>'+
+      '<div class="chip-wrap" style="margin-bottom:12px">'+chip()+'</div><div class="closet">'+CLOSET.map(function(c){ var locked=t<c[2], on=S.wear===c[0];
+        return '<button class="item'+(on?' on':'')+(locked?' locked':'')+'" data-wear="'+c[0]+'"'+(locked?' aria-disabled="true"':'')+'><svg viewBox="40 0 80 70">'+(c[0]==='none'?'<circle cx="80" cy="36" r="18" fill="none" stroke="#6E7A70" stroke-width="4" stroke-dasharray="6 6"/>':hat(c[0]))+'</svg>'+c[1]+'<small>'+(locked?'🔒 '+c[2]+' nights':on?'Wearing':'Tap to wear')+'</small></button>'; }).join('')+'</div>';
+  };
+  V.friends=function(){
+    return '<h2>Friends activity</h2><p class="sub">You see each other\'s streaks. A nudge is a friendly "your turn", never a scolding.</p>'+
+      '<div class="week" style="margin-bottom:16px">'+S.week.map(function(d,i){ return '<div class="day"><span class="dot'+(d==='done'?' done':'')+(i===S.today?' today':'')+'" style="width:30px;height:30px;font-size:12px">'+(d==='done'?'✓':i+1)+'</span></div>'; }).join('')+'</div>'+
+      FRIENDS.map(function(f){ var nudged=S.friends[f[0]]; return '<div class="friend"><span class="fav">'+f[0]+'</span><div><b>'+f[1]+'</b><small>'+f[2]+' day streak'+(f[3]?' · flossed today':' · not yet today')+'</small></div>'+(f[3]?'<span aria-label="Trophy">🏆</span>':'<button class="nudge" data-nudge="'+f[0]+'"'+(nudged?' disabled':'')+'>'+(nudged?'Nudged':'Nudge')+'</button>')+'</div>'; }).join('')+
+      '<button class="invite" data-invite>+ Invite a friend</button>';
+  };
+  V.settings=function(){
+    return '<button class="back" data-go="home">← Back</button><h2>Reminders</h2><p class="sub">One reminder a night, worded kindly. Pick a time right after you brush.</p>'+
+      '<label class="field">Nightly reminder <input type="checkbox" id="remindOn"'+(S.remindOn?' checked':'')+'></label>'+
+      '<label class="field">Time <input type="time" id="remindAt" value="'+S.reminder+'"></label>'+
+      '<button class="cta" data-demo="reminder" style="margin-top:8px">Preview tonight\'s reminder</button>';
+  };
+
+  function render(){
+    if(S.view!=='timer') stopTimer();
+    $('screen').innerHTML=V[S.view]();
+    [].forEach.call(document.querySelectorAll('#nav button'),function(b){ b.classList.toggle('on', b.dataset.go===S.view || (S.view==='timer'&&b.dataset.go==='home') || (S.view==='settings'&&b.dataset.go==='home')); });
+    save();
+  }
+  function go(v){ S.view=v; render(); $('screen').scrollTop=0; }
+  function tick(){
+    T.left--; if(T.left<=0){ T.left=0; stopTimer(); complete('Two minutes done. Chip is shining!'); return; }
+    var C=2*Math.PI*104, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2), step=Math.min(GUIDE.length-1, Math.floor((120-T.left)/24));
+    $('time').textContent=m+':'+s; $('arc').setAttribute('stroke-dashoffset', C*(1-T.left/120));
+    if(step!==T.step){ T.step=step; $('gcard').outerHTML='<div class="guide-card" id="gcard"><div class="k">Guide · step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p><div class="steps-dots">'+GUIDE.map(function(_,i){ return '<i class="'+(i<=step?'on':'')+'"></i>'; }).join('')+'</div></div>'; }
+  }
+  function stopTimer(){ clearInterval(T.h); T.run=false; }
+  function complete(msg){ S.week[S.today]='done'; S.missed=0; T.left=120; T.step=0; go('home'); toast(msg); }
+  function nextDay(){ if(S.today>=6){ S.week=[null,null,null,null,null,null,null]; S.today=0; } else S.today++; }
+  function showNotif(){
+    var txt= grime()>=2 ? 'Snaggle\'s been busy. Two minutes and Chip starts clearing.' : 'Chip\'s ready when you are. Two minutes and you\'re clear for the day.';
+    $('lockText').textContent=txt; var d=new Date(); $('lockDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    var hm=S.reminder.split(':'); $('lockClock').textContent=((+hm[0]%12)||12)+':'+hm[1]; $('lock').classList.add('show');
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; var d=b.dataset;
+    if(d.go){ go(d.go); return; }
+    if(d.markdone!=null){ complete('Marked done. Nice!'); return; }
+    if(d.play!=null){ if(T.run){ stopTimer(); } else { T.run=true; T.h=setInterval(tick,1000); } b.textContent=T.run?'❚❚':'▶'; b.setAttribute('aria-label',T.run?'Pause':'Start'); return; }
+    if(d.restart!=null){ stopTimer(); T.left=120; T.step=0; render(); return; }
+    if(d.finishnow!=null){ stopTimer(); complete('Session logged. Chip is shining!'); return; }
+    if(d.wear){ var c=CLOSET.filter(function(x){ return x[0]===d.wear; })[0]; if(total()<c[2]){ toast('Floss '+(c[2]-total())+' more night'+(c[2]-total()===1?'':'s')+' to unlock'); return; } S.wear=d.wear; render(); toast(c[0]==='none'?'Back to plain Chip':'Chip is wearing the '+c[1].toLowerCase()); return; }
+    if(d.nudge){ S.friends[d.nudge]=true; render(); toast('Nudge sent: "your turn!"'); return; }
+    if(d.invite!=null){ toast('Invite link copied (demo)'); return; }
+    if(d.demo==='reminder'){ showNotif(); return; }
+    if(d.demo==='skip'){ if(S.week[S.today]!=='done') S.week[S.today]='miss'; S.missed++; nextDay(); go('home'); toast(grime()>=2?'Snaggle moved in. Look at Chip.':'A day skipped. Chip looks a bit dull.'); return; }
+    if(d.demo==='week'){ for(var i=0;i<=S.today;i++) S.week[i]='done'; S.missed=0; render(); toast('Week filled. Check the closet!'); return; }
+    if(d.demo==='reset'){ stopTimer(); S=fresh(); T.left=120; render(); toast('Demo reset'); return; }
+  });
+  $('lockNotif').addEventListener('click',function(){ $('lock').classList.remove('show'); go('timer'); });
+  document.addEventListener('change',function(e){ if(e.target.id==='remindOn'){ S.remindOn=e.target.checked; save(); toast(S.remindOn?'Reminder on':'Reminder off'); } if(e.target.id==='remindAt'){ S.reminder=e.target.value||'21:30'; save(); toast('Reminder set for '+S.reminder); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') $('lock').classList.remove('show'); });
+  render();
+})();
+</script>
+</body>
+</html>

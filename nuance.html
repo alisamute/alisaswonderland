@@ -1053,6 +1053,11 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .proto-btn{ display:inline-block; background:var(--amber); color:#262624; font-family:'Lato',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:13px 20px; border-radius:100px; text-decoration:none; transition:transform .15s, filter .15s; }
   .proto-btn:hover{ transform:translateY(-2px); filter:brightness(1.06); }
   .proto-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .code-cta{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+  .code-cta span{ font-size:11.5px; opacity:.6; letter-spacing:.04em; }
+  .code-btn{ display:inline-block; background:var(--linen); color:#262624; font-family:'Lato',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:14px 22px; border-radius:100px; text-decoration:none; transition:transform .15s, box-shadow .15s; }
+  .code-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 20px rgba(201,149,94,.35); }
+  .code-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -1076,10 +1081,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <a href="#" data-slide="1">Prototype</a>
   <a href="#" data-slide="2">Problem</a>
   <a href="#" data-slide="3">Research</a>
-  <a href="#" data-slide="6">The idea</a>
-  <a href="#" data-slide="8">Testing</a>
-  <a href="#" data-slide="11">Design</a>
-  <a href="#" data-slide="12">Next</a>
+  <a href="#" data-slide="7">The idea</a>
+  <a href="#" data-slide="9">Testing</a>
+  <a href="#" data-slide="12">Design</a>
+  <a href="#" data-slide="14">Next</a>
 </nav>
 
 
@@ -1124,7 +1129,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <div class="slide-shell"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
     <div class="proto-head">
-      <h2 style="font-size:clamp(28px,3.4vw,40px); margin:0;">The final design, <em>before the story behind it.</em></h2>
+      <h2 style="font-size:clamp(28px,3.4vw,40px); margin:0;">The final design, <em>coded and in Figma.</em></h2>
+      <div class="code-cta"><a class="code-btn" href="nuance-app/" target="_blank" rel="noopener">Try the coded app &rarr;</a><span>Figma prototype on each tab below</span></div>
     </div>
 
     <div class="sv-tabs" role="tablist" aria-label="Prototype">
@@ -1276,6 +1282,17 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
   </section></div>
 
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Who I Talked To">
+    <div class="eyebrow">Research · Method</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Who I talked to, and how.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Say exactly how the research was done, so the numbers mean something.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Interviews: how many, one-on-one or group, in person or remote, how long</li><li>Survey: 14 people, mostly 18–34. How you found them (friends, class, Reddit?)</li><li>Testing: round 1 (Ashley, Bethany, Lida &amp; Naka) and round 2 (Fred, Beth, Ashe). Who they were</li></ul><div style="overflow-x:auto; margin-top:14px;"><table style="border-collapse:collapse; width:100%; font-size:13px;"><tr><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Method</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">How many</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">Who</th><th style="text-align:left; padding:6px 8px; border-bottom:1px solid currentColor;">How</th></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Interviews</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Survey</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">14</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Mostly 18–34</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr><tr><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">Usability tests</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">4 + 3</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td><td style="padding:6px 8px; border-bottom:1px dashed currentColor; opacity:.7;">—</td></tr></table></div>
+    </div>
+  </section></div>
   <!-- 5. by the numbers -->
   <div class="slide-shell dark2"><section class="slide dark2" data-title="The Headline Numbers">
     <div class="eyebrow">Research Findings &middot; The Headline Numbers</div>
@@ -1557,6 +1574,17 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         <div style="margin-top:34px;">
               <img loading="lazy" decoding="async" width="1619" height="675" src="img/nuance_buttonsui.png" alt="Nuance UI kit: buttons, pills and tags, cards, and navigation and input components" style="height:auto; display:block;">
             </div>
+    </div>
+  </section></div>
+
+  <!-- PLACEHOLDER: fill in, then remove the dashed box -->
+  <div class="slide-shell"><section class="slide" data-title="Accessibility">
+    <div class="eyebrow">Design · Accessibility</div>
+    <h2 style="font-size:clamp(24px,3vw,32px); max-width:720px; margin-bottom:10px;">Built so everyone can read it.</h2>
+    <div class="ph-box" style="border:2px dashed currentColor; border-radius:10px; padding:20px 22px; max-width:760px; opacity:.85;">
+      <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Placeholder · to fill in</div>
+      <p style="margin:0 0 10px; font-size:14px; line-height:1.6;">Show how the design works for people with different eyes and skin tones, not just how it looks.</p>
+      <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Text contrast on the dark and beige backgrounds (check each with a contrast checker, aim for AA 4.5:1)</li><li>Shade swatches always have a name and number, not colour alone</li><li>Tap targets at least 44 px; text that scales with the phone setting</li><li>One before/after where accessibility changed a screen</li></ul>
     </div>
   </section></div>
   <!-- 14. what's next -->
