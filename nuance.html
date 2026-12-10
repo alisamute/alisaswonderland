@@ -933,6 +933,26 @@
   .honest-foot { margin-top: 16px; font-size: 12.5px; opacity: .6; }
   .test-plan { margin-top: 30px; max-width: 760px; border-top: 1px solid var(--line); padding-top: 22px; }
   .test-plan ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; }
+
+  /* business model: free vs Nuance Plus */
+  .bm-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 16px; max-width: 1060px; margin-top: 18px; }
+  .bm-card { border: 1px solid rgba(241,229,218,.18); border-radius: 8px; padding: 16px 20px 14px; background: rgba(241,229,218,.04); }
+  .bm-card.plus { border-color: rgba(201,149,106,.7); background: rgba(201,149,106,.08); }
+  .bm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(241,229,218,.14); }
+  .bm-name { font-family: 'Playfair Display', serif; font-size: 26px; line-height: 1.1; }
+  .bm-card.plus .bm-name em { color: var(--amber); font-style: italic; }
+  .bm-price { font-size: 13px; opacity: .75; white-space: nowrap; }
+  .bm-job { margin: 12px 0 4px; font-size: 15px; line-height: 1.45; }
+  .bm-card.plus .bm-job { color: var(--amber); }
+  .bm-card ul { margin: 10px 0 0; padding: 0; list-style: none; }
+  .bm-card li { position: relative; padding-left: 20px; font-size: 13.5px; line-height: 1.45; margin-top: 6px; opacity: .88; }
+  .bm-card li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--amber); font-size: 12px; }
+  .bm-card li b { font-weight: 700; opacity: 1; }
+  .bm-card.free li.less::before { content: "\2013"; opacity: .6; color: inherit; }
+  .bm-why { max-width: 1060px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(201,149,94,.55); display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; }
+  .bm-why div { font-size: 13px; line-height: 1.55; opacity: .85; }
+  .bm-why b { display: block; font-family: 'Lato', sans-serif; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; opacity: 1; }
+  @media (max-width: 860px) { .bm-grid, .bm-why { grid-template-columns: 1fr; } }
 </style>
 <style id="unified-nav-font">
   @font-face{font-family:'Fraunces';src:url('fonts/fraunces-soft.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap;}
@@ -1216,7 +1236,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <a href="#" data-slide="9">Testing</a>
   <a href="#" data-slide="12">Design</a>
   <a href="#" data-slide="14">Wrap Up</a>
-  <a href="#" data-slide="15">Sources</a>
+  <a href="#" data-slide="16">Sources</a>
 </nav>
 
 
@@ -1467,7 +1487,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div class="honest-card"><div class="honest-k">1 &middot; Verified buyers</div><p>A review counts only if the reviewer connected the order or uploaded a receipt. Unverified reviews can still be read, but they sit below, clearly marked.</p></div>
       <div class="honest-card"><div class="honest-k">2 &middot; Shade context on every review</div><p>Each review shows the reviewer's undertone, depth and skin type, so "it matched perfectly" means something for <em>your</em> skin. You can filter to people like you.</p></div>
       <div class="honest-card"><div class="honest-k">3 &middot; Sponsors and bots stay out</div><p>Reviews with discount codes, affiliate links or "gifted by the brand" are flagged and left out of ratings. Bursts of near-identical reviews, or accounts with no purchase history, are held for a check. Brands can't pay to remove, hide or reorder reviews.</p></div>
-      <div class="honest-card"><div class="honest-k">4 &middot; How it pays for itself</div><p>Nuance Plus, a small subscription for unlimited shade matches and routine checks. Brands can pay to have their full shade range mapped so matches are accurate, but never for ratings or placement.</p></div>
+      <div class="honest-card"><div class="honest-k">4 &middot; How it pays for itself</div><p>Nuance Plus, a small subscription that matches products that work together and adds deeper filters and insights. Brands can pay to have their full shade range mapped so matches are accurate, but never for ratings or placement.</p></div>
     </div>
     <figure class="honest-decision">
       <figcaption>A decision that cost money</figcaption>
@@ -1657,6 +1677,41 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <ul style="margin:0; padding-left:20px; font-size:14px; line-height:1.8;"><li>Text contrast on the dark and beige backgrounds (check each with a contrast checker, aim for AA 4.5:1)</li><li>Shade swatches always have a name and number, not colour alone</li><li>Tap targets at least 44 px; text that scales with the phone setting</li><li>One before/after where accessibility changed a screen</li></ul>
     </div>
   </section></div>
+  <!-- business model -->
+  <div class="slide-shell"><section class="slide" data-title="Business Model">
+    <div class="eyebrow">Wrap up · How Nuance makes money</div>
+    <h2 style="font-size:clamp(26px,3.2vw,38px); max-width:none; margin-bottom:8px;">Free helps you find a product.<br><em>Nuance Plus helps the products work together.</em></h2>
+    <p style="font-size:14px; opacity:.72; max-width:760px; line-height:1.6; margin:0;">The free app already solves the main problem: finding your shade and reviews you can trust. The subscription solves the next, harder one: which products look good together on you.</p>
+    <div class="bm-grid">
+      <div class="bm-card free">
+        <div class="bm-top"><div class="bm-name">Free</div><div class="bm-price">$0</div></div>
+        <p class="bm-job">Finds the right product for you.</p>
+        <ul>
+          <li>Shade matching across brands</li>
+          <li>Honest reviews, with no sponsored posts or bots</li>
+          <li>Save products and build routines</li>
+          <li class="less">Basic filters: shade, price, brand, skin type</li>
+        </ul>
+      </div>
+      <div class="bm-card plus">
+        <div class="bm-top"><div class="bm-name">Nuance <em>Plus</em></div><div class="bm-price">A small monthly fee</div></div>
+        <p class="bm-job">Finds the products that work together.</p>
+        <ul>
+          <li><b>Matched looks:</b> foundation, concealer, blush and lip picked to suit your undertone and each other</li>
+          <li><b>In-depth filters:</b> undertone, finish, coverage, skin concerns, ingredients to avoid</li>
+          <li><b>In-depth insights:</b> why a product suits you, and what each ingredient does</li>
+          <li><b>Specialized products</b> for specific needs, like sensitive or acne-prone skin</li>
+          <li>Everything in Free</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bm-why">
+      <div><b>Why free stays useful</b>People only pay once they trust the app. If the free version didn't really solve shade matching, no one would stay long enough to upgrade.</div>
+      <div><b>Why this is worth paying for</b>One product is easy to search for. A whole look that works together is the hard part, and it saves people from buying things that don't match.</div>
+      <div><b>What stays off-limits</b>Brands can't pay for ratings or placement, in either version. Honest reviews are the reason people trust the app, so they're never for sale.</div>
+    </div>
+  </section></div>
+
   <!-- 14. what's next -->
   <div class="slide-shell"><section class="slide" data-title="What's Next">
     <div class="eyebrow">What's next</div>
