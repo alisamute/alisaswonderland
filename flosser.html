@@ -1074,6 +1074,37 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .live-copy b{ color:var(--pink); }
   /* every slide keeps clear of the logo in the top-left corner (desktop) */
   @media (min-width:761px){ section.slide:not([data-title="Cover"]){ padding-top:clamp(96px,13vh,124px) !important; } }
+  .fig-btn{ display:inline-block; font-family:'Manrope',sans-serif; font-size:13px; font-weight:800; color:var(--purple-deep); text-decoration:none; border:1.5px solid var(--purple); border-radius:100px; padding:10px 20px; transition:background .2s, color .2s; }
+  .fig-btn:hover{ background:var(--purple); color:#fff; }
+  .fig-btn:focus-visible{ outline:2px solid var(--purple); outline-offset:3px; }
+  /* the three phones scale with the screen height too, so the tab fits one screen */
+  #ex-screens div[style*="width:min(180px,27vw)"]{ width:min(170px,27vw,21vh) !important; }
+  #ex-screens > h2{ margin-bottom:20px !important; }
+  #ex-screens > p{ margin-top:16px !important; }
+  /* interviews tab */
+  .iv-lead{ font-size:13.5px; color:var(--muted); max-width:640px; margin:0 0 16px; line-height:1.6; }
+  .iv-names{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:18px; }
+  .iv-names span{ font-size:13px; font-weight:700; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:100px; padding:5px 12px; }
+  .iv-names .iv-k{ background:none; border:0; padding:0 4px 0 0; }
+  .iv-k{ display:block; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--purple-deep); }
+  .iv-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.1fr); grid-auto-rows:auto; gap:14px; max-width:1100px; }
+  .iv-q{ margin:0; background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 18px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+  .iv-q blockquote{ margin:0; font-size:16px; line-height:1.45; font-weight:600; color:var(--ink); }
+  .iv-q figcaption{ font-size:12px; font-weight:700; color:var(--muted); }
+  .iv-q figcaption::before{ content:"\2014\00a0"; }
+  .iv-q.hl{ border-color:var(--purple); box-shadow:inset 0 0 0 1px var(--purple); }
+  .iv-grid > .iv-q:nth-child(1){ grid-column:1; grid-row:1; } .iv-grid > .iv-q:nth-child(2){ grid-column:2; grid-row:1; }
+  .iv-grid > .iv-q:nth-child(3){ grid-column:1; grid-row:2; } .iv-grid > .iv-q:nth-child(4){ grid-column:2; grid-row:2; }
+  .iv-side{ grid-column:3; grid-row:1 / span 2; display:grid; gap:14px; align-content:stretch; }
+  .iv-card{ border-radius:16px; padding:16px 18px; background:var(--panel, #F1F4EA); border:1px solid var(--line); }
+  .iv-card p{ margin:8px 0 0; font-size:13.5px; line-height:1.55; color:var(--ink); }
+  .iv-card small{ display:block; margin-top:8px; font-size:11px; color:var(--muted); }
+  .iv-card.insight{ background:#2F4A28; border-color:#2F4A28; }
+  .iv-card.insight .iv-k{ color:#BFE3B4; } .iv-card.insight p{ color:#F4F7EF; }
+  @media (max-width:900px){ .iv-grid{ grid-template-columns:1fr 1fr; } .iv-side{ grid-column:1 / -1; grid-row:auto; } }
+  @media (max-width:560px){ .iv-grid{ grid-template-columns:1fr; } .iv-grid > .iv-q{ grid-column:auto !important; grid-row:auto !important; } }
+  /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
+  section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
 </style>
 </head>
 <body>
@@ -1185,6 +1216,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
     </div>
     <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
+      <p class="try-row" style="margin-top:18px;"><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="fig-btn" target="_blank" rel="noopener">View the Figma prototype &#8599;</a></p>
     </div>
     <div class="sv-panel" id="ex-app" role="tabpanel" aria-labelledby="ex-tab-app" hidden>
     <div class="live-app" style="margin-top:0; text-align:left;">
@@ -1197,7 +1229,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           <li>Open the <b>closet</b> and dress Chip up</li>
           <li><b>Nudge</b> a friend who hasn't flossed yet</li>
         </ul>
-        <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="link" target="_blank" rel="noopener">View the Figma prototype &rarr;</a></p>
+        <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a></p>
       </div>
       <div class="live-phone"><iframe src="flosser-app/" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
     </div>
@@ -1394,30 +1426,19 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     </div>
 
     <div class="sv-panel" id="si-inter" role="tabpanel" aria-labelledby="si-tab-inter" hidden>
-      <h2 style="font-size:clamp(24px,3vw,34px); max-width:680px; margin-bottom:10px; color:#2F4A28;">Then I interviewed five people.</h2>
-          <p style="font-size:12.5px; color:var(--muted); max-width:640px; margin-bottom:18px;">I wanted to know why people struggle to floss. Is it forgetting, low motivation, not knowing how, or not seeing the point?</p>
-          <div class="two-col top">
-            <div class="col" style="flex:0 0 150px;">
-              <div class="meta-label">Interviewed</div>
-              <div class="meta-value" style="line-height:1.9; font-size:13px;">Jessica<br>Gabe<br>Kathy<br>Rachel<br>Mike</div>
-            </div>
-            <div class="col">
-              <ul class="tight">
-                <li>"I need annoying reminders or I won't floss at all." <span style="opacity:.5;">&middot; Jessica</span></li>
-                <li>"I only floss at night, I just need a notification to make sure I don't forget." <span style="opacity:.5;">&middot; Gabe</span></li>
-                <li>"I will only use the app if it comes with the product." <span style="opacity:.5;">&middot; Kathy</span></li>
-                <li>"Dentists need to convince me to use the app." <span style="opacity:.5;">&middot; Rachel</span></li>
-              </ul>
-            </div>
-            <div class="card" style="margin-top:16px; max-width:700px; border-left:3px solid #4C7A3F;">
-              <b>What these two quotes point to</b>
-              <p style="margin:6px 0 0; font-size:13.5px; line-height:1.6;">People trust a flossing habit more when it comes with the floss or from their dentist. So the strongest version of Flosser isn't a standalone app: it's a companion that comes with a floss brand, or that a dental office gives patients. I kept the app design, and this is the direction I'd pitch next.</p>
-            </div>
-          </div>
-          <div class="card" style="margin-top:20px; max-width:700px; border-color:var(--purple);">
-            <p style="font-size:12.5px; line-height:1.6; color:var(--ink); margin:0;">A 2025 study of university students found the same pattern: limited knowledge, fatigue, busy schedules, and cost were the main reasons people struggled with good oral health habits.<sup class="src-n">9</sup></p>
-            <p style="font-size:10.5px; color:var(--muted); margin-top:8px;">Azam et al., BMC Public Health, 2025</p>
-          </div>
+      <h2 style="font-size:clamp(24px,3vw,34px); max-width:680px; margin-bottom:8px; color:#2F4A28;">Then I interviewed five people.</h2>
+      <p class="iv-lead">I wanted to know why people struggle to floss. Is it forgetting, low motivation, not knowing how, or not seeing the point?</p>
+      <div class="iv-names"><span class="iv-k">Interviewed</span><span>Jessica</span><span>Gabe</span><span>Kathy</span><span>Rachel</span><span>Mike</span></div>
+      <div class="iv-grid">
+        <figure class="iv-q"><blockquote>"I need annoying reminders or I won't floss at all."</blockquote><figcaption>Jessica</figcaption></figure>
+        <figure class="iv-q"><blockquote>"I only floss at night, I just need a notification to make sure I don't forget."</blockquote><figcaption>Gabe</figcaption></figure>
+        <figure class="iv-q hl"><blockquote>"I will only use the app if it comes with the product."</blockquote><figcaption>Kathy</figcaption></figure>
+        <figure class="iv-q hl"><blockquote>"Dentists need to convince me to use the app."</blockquote><figcaption>Rachel</figcaption></figure>
+        <div class="iv-side">
+          <div class="iv-card insight"><span class="iv-k">What Kathy and Rachel point to</span><p>People trust a flossing habit more when it comes with the floss or from their dentist. So the strongest version of Flosser is a companion that comes with a floss brand, or that a dental office gives patients.</p></div>
+          <div class="iv-card"><span class="iv-k">Backed by research</span><p>A 2025 study of university students found the same pattern: limited knowledge, fatigue, busy schedules and cost.<sup class="src-n">9</sup></p><small>Azam et al., BMC Public Health, 2025</small></div>
+        </div>
+      </div>
     </div>
 
     <div class="sv-panel" data-tone="dark" data-skin="green" id="si-design" role="tabpanel" aria-labelledby="si-tab-design" hidden>

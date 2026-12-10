@@ -977,6 +977,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   }
   /* every slide keeps clear of the logo in the top-left corner (desktop) */
   @media (min-width:761px){ section.slide:not([data-title="Cover"]){ padding-top:clamp(96px,13vh,124px) !important; } }
+  /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
+  section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
 </style>
 </head>
 <body>
