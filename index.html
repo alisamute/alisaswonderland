@@ -214,12 +214,6 @@
   }
   .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #5f8a3c; box-shadow: 0 0 0 0 rgba(95,138,60,.5); animation: ping 2.4s ease-out infinite; }
   @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(95,138,60,.5); } 70%, 100% { box-shadow: 0 0 0 9px rgba(95,138,60,0); } }
-  .hero-gd { display: inline-block; margin-top: 10px; font-style: italic; font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--accent);
-    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(153,61,42,.4);
-    animation: rise 1s .3s cubic-bezier(.2,.7,.2,1) both; transition: text-decoration-color .2s; }
-  .hero-gd i { font-style: normal; display: inline-block; transition: transform .25s; }
-  .hero-gd:hover { text-decoration-color: currentColor; }
-  .hero-gd:hover i { transform: translateX(4px); }
   .hero-sub { margin-top: 14px; font-size: clamp(1.02rem, 1.5vw, 1.2rem); color: var(--ink-soft); animation: rise 1s .22s cubic-bezier(.2,.7,.2,1) both; }
 
 
@@ -717,50 +711,11 @@
   @media (prefers-reduced-motion: reduce) { .hero .status { transition: none; } }
   /* contact Barsik: a little shake on hover or tap */
 
-  /* ---------- graphic design grid + gallery ---------- */
-  .gd-intro { margin-top: 12px; color: var(--ink-soft); font-size: 1.05rem; max-width: 36em; text-wrap: pretty; }
-  .gd-grid { margin-top: clamp(24px, 4vh, 40px); display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(18px, 2.4vw, 32px) clamp(16px, 2vw, 28px); }
-  .gd-tile { grid-column: span 2; display: block; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
-  .gd-tile.big { grid-column: span 3; }
-  .gd-tile figure { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: rgba(58,42,30,.08);
-    box-shadow: 0 1px 0 rgba(58,42,30,.08), 0 10px 26px -14px rgba(58,42,30,.45); }
-  .gd-tile.big figure { aspect-ratio: 16 / 10; }
-  .gd-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
-  .gd-tile:hover img, .gd-tile:focus-visible img { transform: scale(1.04); }
-  .gd-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
-  .gd-tile h3 { margin-top: 14px; font-weight: 400; font-style: italic; font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.1; transition: color .25s;
-    font-variation-settings: "SOFT" 100, "opsz" 60; }
-  .gd-tile.big h3 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
-  .gd-tile:hover h3 { color: var(--accent); }
-  .gd-tile p { margin-top: 5px; font-size: .8rem; letter-spacing: .03em; color: var(--ink-soft); }
-  .gd-tile .n { font-variant-numeric: tabular-nums; }
-  @media (max-width: 860px) { .gd-grid { grid-template-columns: 1fr 1fr; } .gd-tile, .gd-tile.big { grid-column: span 1; } .gd-tile.big { grid-column: span 2; } }
-  @media (max-width: 560px) { .gd-grid { grid-template-columns: 1fr; } .gd-tile, .gd-tile.big { grid-column: span 1; } }
-
-  .gd-modal { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
-    background: var(--paper) url('img/paper.jpg'); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
-  .gd-modal::backdrop { background: rgba(30,22,16,.6); }
-  .gd-modal[open] { animation: gdIn .35s cubic-bezier(.2,.7,.2,1); }
-  @keyframes gdIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .gd-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding: 14px var(--gutter); background: rgba(233,211,174,.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
-  .gd-bar .gd-count { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
-  .gd-nav { display: flex; gap: 8px; }
-  .gd-btn { font: inherit; font-size: .9rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 7px 16px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
-  .gd-btn:hover, .gd-btn:focus-visible { background: var(--ink); color: var(--paper); border-color: var(--ink); outline: none; }
-  .gd-body { max-width: 1120px; margin: 0 auto; padding: clamp(32px, 6vh, 64px) var(--gutter) 96px; }
-  .gd-body h2 { font-weight: 350; font-style: italic; font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 1.05; font-variation-settings: "SOFT" 100, "opsz" 96; }
-  .gd-meta { margin-top: 10px; font-size: .82rem; letter-spacing: .04em; color: var(--ink-soft); }
-  .gd-desc { margin-top: 16px; font-size: 1.12rem; line-height: 1.55; max-width: 38em; text-wrap: pretty; }
-  .gd-shots { margin-top: clamp(28px, 5vh, 48px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 28px); }
-  .gd-shot { grid-column: span 2; }
-  .gd-shot.half { grid-column: span 1; }
-  .gd-shot img, .gd-shot video { width: 100%; height: auto; display: block; border-radius: 4px; background: rgba(58,42,30,.06);
-    box-shadow: 0 1px 0 rgba(58,42,30,.08), 0 14px 30px -18px rgba(58,42,30,.5); }
-  .gd-shot.tall img { max-height: 88vh; width: auto; max-width: 100%; margin: 0 auto; }
-  .gd-shot figcaption { margin-top: 9px; font-size: .86rem; color: var(--ink-soft); text-wrap: pretty; }
-  @media (max-width: 640px) { .gd-shots { grid-template-columns: 1fr; } .gd-shot, .gd-shot.half { grid-column: span 1; } .gd-btn.prev, .gd-btn.next { display: none; } }
-  body.gd-lock { overflow: hidden; }
+  .ab-gd { display: inline-block; margin-top: 22px; font-style: italic; font-size: 1rem; color: var(--band-soft, #cbb596);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(203,181,150,.45); transition: color .25s, text-decoration-color .25s; }
+  .ab-gd i { font-style: normal; display: inline-block; transition: transform .25s; }
+  .ab-gd:hover, .ab-gd:focus-visible { color: var(--band-accent, #eb9d7b); text-decoration-color: currentColor; outline: none; }
+  .ab-gd:hover i { transform: translateX(4px); }
 </style>
 </head>
 <body>
@@ -772,7 +727,6 @@
     <nav id="primary-nav" aria-label="Primary">
       <ul>
         <li><a href="#work">Work</a></li>
-        <li><a href="#graphic">Graphic</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="img/AlisaUteshevaResume.pdf" target="_blank" rel="noopener">Resume</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -797,7 +751,6 @@
 
     <h1 class="statement">I'm <span class="nm">Alisa</span>, a product designer <br>in the Bay Area.</h1>
     <p class="hero-sub">I do UI/UX, interaction and graphic design.</p>
-    <a class="hero-gd" href="#graphic">Here are some of my graphic designs <i aria-hidden="true">&rarr;</i></a>
 
     <a class="status" href="#contact">Open to work &middot; Bay Area, California</a>
 
@@ -844,61 +797,6 @@
   </section>
 
 
-  <section class="section" id="graphic">
-    <div class="work-head"><h2 class="has-scribble">Graphic design<svg class="scribble" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path filter="url(#ink)" d="M2 8.6 C 30 5.6, 70 6.4, 112 5.4 S 190 4.6, 232 5.6 S 282 4.4, 298 3.6 C 299 5.2, 296 6.4, 290 7 C 262 8.4, 228 8.6, 196 9.2 S 120 10.6, 80 11.2 S 26 12.4, 6 11.8 C 2 11.4, 1 9.8, 2 8.6 Z" fill="currentColor"/></svg></h2></div>
-    <p class="gd-intro">Branding, print, type, illustration and motion from my time at the Academy of Art University. Click any project to see the full set.</p>
-    <div class="gd-grid">
-      <button class="gd-tile big" type="button" data-gd="roam" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/roam-1.jpg" alt="The Roam wordmark, with a wavy path running through the letters"></figure>
-        <h3>Roam</h3><p>Brand identity · logo, guide, ads</p>
-      </button>
-      <button class="gd-tile big" type="button" data-gd="delpopolo" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/dp-1.jpg" alt="Del Popolo oven logo between photos of the restaurant and a pizza"></figure>
-        <h3>Del Popolo</h3><p>Restaurant rebrand · menus, kiosk, merch</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="mindscoop" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/mind-1.jpg" alt="MindScoop title slide in purple and yellow"></figure>
-        <h3>MindScoop</h3><p>Pitch deck for CBS Bay Area · team of 3</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="type" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/bask-1.jpg" style="object-position:50% 0" alt="Cover of a book about John Baskerville"></figure>
-        <h3>Typography</h3><p>Book, type specimens, type art</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="illustration" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/skyline.jpg" alt="Vector New York skyline against a red and gold sunset"></figure>
-        <h3>Illustration</h3><p>Vector illustration in Illustrator</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="editorial" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/thistlefoot.jpg" style="object-position:100% 50%" alt="Wraparound book cover for Thistlefoot"></figure>
-        <h3>Editorial &amp; covers</h3><p>Magazine spread and book covers</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="motion" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/alice-poster.jpg" alt="Checkerboard tunnel title card with Alice"></figure>
-        <h3>Motion</h3><p>Title sequence and book trailer</p>
-      </button>
-      <button class="gd-tile" type="button" data-gd="photo" aria-haspopup="dialog">
-        <figure><img decoding="async" loading="lazy" src="img/gd/photo-6.jpg" alt="Blue budgie photographed against a dark background"></figure>
-        <h3>Photography</h3><p>DSLR portraits</p>
-      </button>
-    </div>
-  </section>
-
-  <dialog class="gd-modal" id="gd-modal" aria-labelledby="gd-title">
-    <div class="gd-bar">
-      <span class="gd-count" id="gd-count"></span>
-      <div class="gd-nav">
-        <button class="gd-btn prev" type="button" data-step="-1">&larr; Previous</button>
-        <button class="gd-btn next" type="button" data-step="1">Next &rarr;</button>
-        <button class="gd-btn close" type="button" aria-label="Close">Close &times;</button>
-      </div>
-    </div>
-    <div class="gd-body">
-      <h2 id="gd-title"></h2>
-      <p class="gd-meta" id="gd-meta"></p>
-      <p class="gd-desc" id="gd-desc"></p>
-      <div class="gd-shots" id="gd-shots"></div>
-    </div>
-  </dialog>
 
   <div class="band">
   <section class="section" id="about">
@@ -908,6 +806,7 @@
         <h2 class="ab-title">I test my designs with real people before I call them done.</h2>
         <p>I'm a product designer in the Bay Area. I graduated in May 2026 with a BFA in Interaction and UX/UI Design from the Academy of Art University in San Francisco.</p>
         <p>Every project here was tested with real people, and each case study shows what changed because of&nbsp;it.</p>
+        <a class="ab-gd" href="graphic.html">Also: some of my graphic design <i aria-hidden="true">&rarr;</i></a>
       </div>
       <div class="ab2-side">
         <figure class="ab2-me"><img decoding="async" src="img/about-photo.webp" alt="Alisa Utesheva" loading="lazy"></figure>
@@ -1088,101 +987,6 @@
       var r = sec.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
       if (vis / r.height >= 0.35) { seen = true; ct.classList.add('hop'); }
     });
-  });
-})();
-</script>
-<script>
-(function () {
-  var D = 'img/gd/';
-  var P = {
-    roam: { t: 'Roam', m: 'Brand identity · Visual Design · school project',
-      d: 'A brand to get busy people walking more. I started with research and a list of words, sketched logos by hand, and ended with a wavy path that turns into the “oa” in Roam. From there I made a brand guide, Instagram and billboard ads, and a website.',
-      s: [['roam-1','The final wordmark'],['roam-9','Hand sketches: mountains, footprints, a winding path','half'],['roam-10','Turning the path into the logo','half'],
-          ['roam-7','Moodboard, type and color'],['roam-19','Final logo','half'],['roam-22','Logo on dark and light','half'],['roam-23','Color guide','half'],['roam-24','Type guide','half'],
-          ['roam-insta','Instagram ad','half'],['roam-billboard','Billboard','half'],['roam-15','Instagram ad set'],['roam-16','Billboard set'],['roam-26','Website home page']] },
-    delpopolo: { t: 'Del Popolo', m: 'Restaurant rebrand · Visual Design · student concept',
-      d: 'A student rebrand of Del Popolo, a wood-fired pizza restaurant in San Francisco. I drew a new oven mark and carried it through a brand board, street banners, a printed menu, an ordering kiosk, staff shirts and a business card.',
-      s: [['dp-1','The new oven mark'],['dp-2','Brand board: logo, colors, Baskerville'],['dp-4','Banner'],['dp-banners','Street banner options'],
-          ['dp-6','Menu cover','half tall'],['dp-7','Menu inside','half tall'],['dp-11','Kiosk: start screen','half'],['dp-12','Kiosk: pick a category','half'],
-          ['dp-15','Kiosk: cart','half'],['dp-16','Kiosk: tip','half'],['dp-19','Staff shirt'],['dp-20','Business card']] },
-    mindscoop: { t: 'MindScoop', m: 'Pitch deck · team project with Jamie Baden and Shuang Zhang · CBS Bay Area × Academy of Art',
-      d: 'A media-literacy show for Gen Alpha, pitched to CBS Bay Area (KPIX). The deck covers the show’s look, its segments, a quiz in the CBS News app, a pop-up trailer and a TikTok pilot.',
-      s: [['mind-1','Title slide'],['mind-2','Who it’s for','half'],['mind-4','The set','half'],['mind-6','Segment: Debunk Den','half'],['mind-10','Segment: Debate Duel','half'],
-          ['mind-12','Live quiz on screen'],['mind-13','Quiz in the CBS News app','half'],['mind-14','Pop-up trailer','half'],['mind-20','TikTok pilot']] },
-    type: { t: 'Typography', m: 'Typography · InDesign &amp; Illustrator · school projects',
-      d: 'A short book about the type designer John Baskerville, type specimen posters, and type used as illustration.',
-      s: [['bask-1','Book cover: John Baskerville','half tall'],['cent-1','Specimen: Centaur','half tall'],['bask-2','Book spread: his life and his letters'],['bask-3','Book spread: the typeface'],
-          ['cent-2','Specimen: Futura','half tall'],['cent-3','Specimen: Baskerville','half tall'],['chair','Van Gogh’s chair, drawn with words about the painting','half'],['typogram','Name typogram','half']] },
-    illustration: { t: 'Illustration', m: 'Vector illustration · Adobe Illustrator · school projects',
-      d: 'Flat and realistic vector work: a city skyline, a pattern-filled character, a metal watch, a 3D robot and one landscape through four seasons.',
-      s: [['skyline','New York skyline'],['clown','Pierrot, filled with patterns','half tall'],['robot','3D robot','half tall'],['watch','Watch, all vector','half tall'],['seasons','One view, four seasons','half']] },
-    editorial: { t: 'Editorial &amp; covers', m: 'Layout · InDesign &amp; Photoshop · school projects',
-      d: 'A magazine feature spread and book covers, with type set in InDesign.',
-      s: [['thistlefoot','Wraparound cover redesign: Thistlefoot by Gennarose Nethercott'],['safari','Magazine spread: “Shapin’ Safari”','tall'],['dickinson-front','Cover: Emily Dickinson’s Poems','half tall'],['dickinson-back','Back cover','half tall']] },
-    motion: { t: 'Motion', m: 'Motion graphics · After Effects · school projects',
-      d: 'A title sequence for Alice in Wonderland, an animated trailer for The Marvelous Land of Oz, and a kinetic type study, built in Illustrator and After Effects.',
-      s: [[{v:'alice'},'Title sequence study: Alice in Wonderland (30 sec)'],[{v:'oz'},'Book trailer: The Marvelous Land of Oz (90 sec)'],
-          ['oz-5','Oz characters, drawn in Illustrator','half'],['oz-storyboard','Storyboard','half'],[{v:'powerful'},'Kinetic type: “Powerful”']] },
-    photo: { t: 'Photography', m: 'Photography · DSLR · school project',
-      d: 'Animal portraits. Shallow depth of field, eye-level framing and soft indoor light.',
-      s: [['photo-6','','half'],['photo-7','','half'],['photo-2','','half'],['photo-3','','half'],['photo-4','','half'],['photo-5','','half'],['photo-1','','half'],['photo-8','','half']] }
-  };
-  var order = ['roam','delpopolo','mindscoop','type','illustration','editorial','motion','photo'];
-  var dlg = document.getElementById('gd-modal'); if (!dlg) return;
-  var shots = document.getElementById('gd-shots'), cur = 0, opener = null;
-
-  function render(i) {
-    cur = (i + order.length) % order.length;
-    var p = P[order[cur]];
-    document.getElementById('gd-title').innerHTML = p.t;
-    document.getElementById('gd-meta').innerHTML = p.m;
-    document.getElementById('gd-desc').textContent = p.d;
-    document.getElementById('gd-count').textContent = (cur + 1) + ' / ' + order.length;
-    shots.innerHTML = '';
-    p.s.forEach(function (x) {
-      var f = document.createElement('figure');
-      f.className = 'gd-shot' + (x[2] ? ' ' + x[2] : '');
-      if (typeof x[0] === 'object') {
-        var v = document.createElement('video');
-        v.src = D + x[0].v + '.mp4'; v.poster = D + x[0].v + '-poster.jpg';
-        v.controls = true; v.preload = 'none'; v.playsInline = true;
-        f.appendChild(v);
-      } else {
-        var im = document.createElement('img');
-        im.src = D + x[0] + '.jpg'; im.alt = x[1] || p.t; im.loading = 'lazy'; im.decoding = 'async';
-        f.appendChild(im);
-      }
-      if (x[1]) { var c = document.createElement('figcaption'); c.textContent = x[1]; f.appendChild(c); }
-      shots.appendChild(f);
-    });
-    dlg.scrollTop = 0;
-  }
-  function open(k, btn) {
-    opener = btn; render(order.indexOf(k));
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-    document.body.classList.add('gd-lock');
-    dlg.querySelector('.close').focus({ preventScroll: true });
-  }
-  function close() {
-    shots.querySelectorAll('video').forEach(function (v) { v.pause(); });
-    if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
-  }
-  dlg.addEventListener('close', function () {
-    document.body.classList.remove('gd-lock');
-    shots.querySelectorAll('video').forEach(function (v) { v.pause(); });
-    if (opener) opener.focus({ preventScroll: true });
-  });
-  document.querySelectorAll('.gd-tile').forEach(function (b) {
-    b.addEventListener('click', function () { open(b.getAttribute('data-gd'), b); });
-  });
-  dlg.querySelector('.close').addEventListener('click', close);
-  dlg.querySelectorAll('[data-step]').forEach(function (b) {
-    b.addEventListener('click', function () { render(cur + (+b.getAttribute('data-step'))); });
-  });
-  dlg.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'VIDEO') return;
-    if (e.key === 'ArrowRight') render(cur + 1);
-    if (e.key === 'ArrowLeft') render(cur - 1);
   });
 })();
 </script>
