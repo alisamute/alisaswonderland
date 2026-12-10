@@ -103,17 +103,26 @@
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyD' || /^[dDÎ∂]$/.test(e.key))) { e.preventDefault(); setOpen(!open); if (!open) launcher.focus(); }
   }, true);
-  window.addEventListener('message', (e) => { if (e.source === window && e.data && e.data.source === 'docket-page' && e.data.type === 'open') setOpen(true); });
+  window.addEventListener('message', async (e) => {
+    if (e.source !== window || !e.data || e.data.source !== 'docket-page') return;
+    if (e.data.type === 'open') setOpen(true);
+    // the page is about to switch person (test mode): send anything still held back first
+    if (e.data.type === 'commit') { await commitAll(); window.postMessage({ source: 'docket-ext', type: 'committed' }, location.origin); }
+  });
   chrome.runtime.onMessage.addListener((m) => {
     if (m.type === 'docket:toggle') setOpen(!open, !m.quiet);   // quiet: opened by the page itself, so don't move focus
     if (m.type === 'docket:changed') { load(); window.postMessage({ source: 'docket-ext', type: 'changed' }, location.origin); }
   });
 
   // ---------- data ----------
+  let loadSeq = 0;
   async function load() {
+    const n = ++loadSeq;
     try {
       const prev = s && s.me && s.me.id;
-      s = await ask({ type: 'docket:summary' });
+      const next = await ask({ type: 'docket:summary' });
+      if (n !== loadSeq) return;   // an older answer arriving late never overwrites a newer one
+      s = next;
       if (prev && s.me && s.me.id !== prev) revealed = {};   // a new person doesn't see the last person's reveal
       if (!isDemoAts && s.atsUrl) ATS_URL = s.atsUrl; scan(); badge(); if (open) draw();
     }
@@ -243,7 +252,7 @@
   function wire() {
     win.querySelector('.close').addEventListener('click', () => { setOpen(false); launcher.focus(); });
     const who = win.querySelector('#who');
-    if (who) who.addEventListener('change', () => ask({ type: 'docket:set-user', userId: who.value }).catch((e) => say(e.message)));
+    if (who) who.addEventListener('change', () => { commitAll(); ask({ type: 'docket:set-user', userId: who.value }).catch((e) => say(e.message)); });
     const intro = win.querySelector('[data-intro]');
     if (intro) intro.addEventListener('click', async () => { await ask({ type: 'docket:set-flag', key: 'seenIntro', value: true }).catch(() => {}); s.flags.seenIntro = true; draw(); });
 
@@ -339,6 +348,8 @@
   function stage(appId, name, done, msg, undo) {
     commitAll();   // only the latest decision is held back; anything before it goes through now
     delete saved[appId];
+    const as = s && s.me ? s.me.id : undefined;   // saved as you, even if test mode switches person before it goes through
+    msg = { ...msg, as }; undo = undo && { ...undo, as };
     staged[appId] = { appId, name, done, msg, undo, at: Date.now() };
     badge(); draw();
     say(`${name.split(' ')[0]} ${done.charAt(0).toLowerCase() + done.slice(1)}.`, { label: 'Revert', run: () => revert(appId), sticky: true });
@@ -356,7 +367,7 @@
     try { await ask(x.msg); saved[appId] = x; await load(); }
     catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save ${x.name.split(' ')[0]}: ${e.message}`); }
   }
-  function commitAll() { Object.keys(staged).map(Number).forEach(commit); }
+  function commitAll() { return Promise.all(Object.keys(staged).map(Number).map((id) => commit(id))); }
   setInterval(() => { Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) { commit(x.appId); unstick(); } }); }, 5000);
   window.addEventListener('pagehide', commitAll);   // leaving the page counts as closing Docket
 

@@ -180,6 +180,9 @@
     .list { border-right: 0; max-height: 260px; }
     .chat { grid-template-columns: 1fr; } .chat nav { display: flex; flex-wrap: wrap; } .cal-main { min-width: 0; overflow-x: auto; } .week { min-width: 620px; }
   }
+  .guests { border: 0; padding: 0; margin: 4px 0 0; display: grid; gap: 4px; max-height: 150px; overflow: auto; }
+  .guests legend { font-size: 12px; color: var(--soft); margin-bottom: 4px; }
+  .guests .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; flex-direction: row; }
 </style>
 </head>
 <body>
@@ -237,18 +240,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.6.9"></script>
+<script src="shim.js?v=0.7.3"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.6.9"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.6.9"></script>
-<script src="../extension/mock/harvest-client.js?v=0.6.9"></script>
-<script src="../extension/background.js?v=0.6.9"></script>
+<script src="../extension/mock/data.js?v=0.7.3"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.7.3"></script>
+<script src="../extension/mock/harvest-client.js?v=0.7.3"></script>
+<script src="../extension/background.js?v=0.7.3"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.6.9"></script>
+<script src="../extension/content.js?v=0.7.3"></script>
 
 <script>
 (() => {
@@ -279,7 +282,7 @@
 
   let S = null, me = null, people = [];
   const person = (email) => people.find((p) => p.email === String(email).trim().toLowerCase());
-  const nameOf = (email) => (person(email) || { name: email }).name;
+  const nameOf = (email) => (email === 'docket@app' ? 'Docket' : (person(email) || { name: email }).name);
 
   /* ---------- seed: everyone's mail and chat, once ---------- */
   const MAIL = 'docket-try:mail', CAL = 'docket-try:cal', CHAT = 'docket-try:chat', CALLS = 'docket-try:calls';
@@ -310,8 +313,12 @@
   }
 
   /* ---------- who you are ---------- */
+  let refreshSeq = 0;
   async function refresh() {
-    S = await ask({ type: 'docket:summary' });
+    const n = ++refreshSeq;
+    const next = await ask({ type: 'docket:summary' });
+    if (n !== refreshSeq) return;   // a newer refresh started (e.g. you switched person); don't let this older one win
+    S = next;
     // a new person always lands on their own inbox
     if (me && S.me && me.id !== S.me.id) { folder = 'inbox'; mailSel = null; calSel = null; compose.hidden = true; }
     me = S.me; people = S.people;
@@ -320,7 +327,13 @@
     $('#people-emails').innerHTML = people.map((p) => `<option value="${esc(p.email)}">${esc(p.name)}</option>`).join('');
     renderMail(); renderCal(); renderChat();
   }
-  $('#me').addEventListener('change', async (e) => { await ask({ type: 'docket:set-user', userId: Number(e.target.value) }); mailSel = null; await refresh(); flash(`You're now ${me.name}.`); });
+  // before switching person, let Docket send any decision it's still holding (so it lands as the right person)
+  const flush = () => new Promise((res) => {
+    const done = (e) => { if (e.data && e.data.source === 'docket-ext' && e.data.type === 'committed') { window.removeEventListener('message', done); res(); } };
+    window.addEventListener('message', done); window.postMessage({ source: 'docket-page', type: 'commit' }, location.origin);
+    setTimeout(() => { window.removeEventListener('message', done); res(); }, 2000);
+  });
+  $('#me').addEventListener('change', async (e) => { const to = Number(e.target.value); await flush(); await ask({ type: 'docket:set-user', userId: to }); mailSel = null; await refresh(); flash(`You're now ${me.name}.`); });
   chrome.runtime.onMessage.addListener((m) => { if (m.type === 'docket:changed') { if (m.event) logEvent(m.event); refresh(); } });   // a save in Docket, or Docket's own switcher
 
   /* ---------- tabs ---------- */
@@ -418,9 +431,9 @@
   let weekOff = 0, calSel = null;
   const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + weekOff * 7); return d; };
   const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-  const custom = () => load(CAL, []).filter((e) => e.owner === me.email);
+  const custom = () => load(CAL, []).filter((e) => e.owner === me.email || (e.guests || []).includes(me.email));
   function events() {
-    return [...(S ? S.calendar : []).map((e) => ({ ...e, kind: 'iv' })), ...custom().map((e) => ({ ...e, kind: 'mine' }))];
+    return [...(S ? S.calendar : []).map((e) => ({ ...e, kind: 'iv' })), ...custom().map((e) => ({ ...e, kind: e.owner === me.email ? 'mine' : 'invite' }))];
   }
   function slotOf(e) {   // place an event in the visible week: day 0–4, hour 8–17
     const d = new Date(e.start), m = monday(); const day = Math.floor((new Date(d).setHours(0, 0, 0, 0) - m) / DAY);
@@ -438,7 +451,7 @@
       for (let d = 0; d < 5; d++) {
         const evs = placed[`${d}-${hr}`] || [];
         h += `<button type="button" class="cell" data-slot="${d}-${hr}" aria-label="Add an event ${days[d].toLocaleDateString(undefined, { weekday: 'long' })} at ${hr}:00">${evs.slice(0, 1).map((e) => `
-          <span role="button" tabindex="0" class="ev ${e.kind === 'mine' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"
+          <span role="button" tabindex="0" class="ev ${e.kind === 'mine' || e.kind === 'invite' ? 'mine' : e.status === 'complete' ? 'done' : e.status === 'awaiting_feedback' ? 'due' : ''} ${calSel === e.id ? 'sel' : ''}" data-ev="${esc(e.id)}"
             aria-roledescription="draggable event" aria-label="${esc(e.title)}. Drag to move${e.kind === 'iv' ? ' (reschedules it in the ATS)' : ''}, or use arrow keys: up and down by 15 minutes, left and right by a day."><b>${e.kind === 'iv' && (load(CALLS, {})[e.interviewId] || []).length ? '<span class="live" aria-label="Someone is in the call room"></span>' : ''}${esc(e.title)}</b>${evs.length > 1 ? `+${evs.length - 1} more` : esc(new Date(e.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</span>`).join('')}</button>`;
       }
     });
@@ -478,8 +491,10 @@
           : e.status === 'awaiting_feedback' ? `<p class="meta"><b>Scorecard</b> · not submitted yet.</p>` : ''}
         <div class="row"><a class="btn" href="../demo-ats/#app/${e.appId}" target="_blank" rel="noopener">Open in ATS</a><button class="btn" type="button" id="ask-docket">Ask Docket</button></div>
         <p class="meta">Drag it to reschedule. That updates the interview in the ATS, so everyone's calendar moves with it.</p>`
-      : `<p class="meta">${esc(e.note || 'Your event')}</p><p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
+      : e.kind === 'invite' ? `<p class="meta">${esc(e.note || '')}</p><p class="meta">Invited by <b>${esc(nameOf(e.owner))}</b>.${(e.guests || []).length > 1 ? ` Also invited: ${esc(e.guests.filter((g) => g !== me.email).map(nameOf).join(', '))}.` : ''}</p>`
+      : `<p class="meta">${esc(e.note || 'Your event')}</p>${(e.guests || []).length ? `<p class="meta">Invited: ${esc(e.guests.map(nameOf).join(', '))}. It's on their calendars too.</p>` : ''}<p class="meta">Drag it to another time, or select it and use the arrow keys.</p><div class="row"><button class="btn" type="button" id="del">Delete event</button></div>`}`;
     const del = $('#del'); if (del) del.addEventListener('click', () => { save(CAL, load(CAL, []).filter((x) => x.id !== e.id)); calSel = null; flash('Event deleted.');
+      if ((e.guests || []).length) deliver(e.guests, `Canceled: ${e.title}`, `${me.name} canceled "${e.title}" (was ${when(new Date(e.start))}). It's off your calendar.`, me.email);
       logEvent({ log: 'calendar', text: `${me.first} deleted "${e.title}" (was ${when(new Date(e.start))}).` }); renderCal(); });
     const join = $('#join'); if (join) join.addEventListener('click', () => {
       const calls = load(CALLS, {}), inRoom = (calls[e.interviewId] || []).includes(me.email);
@@ -498,14 +513,18 @@
         <label>Title<input id="ev-title" required placeholder="e.g. Decide on Priya"></label>
         <label>Starts<input id="ev-time" type="time" value="${String(hour).padStart(2, '0')}:00" step="900"></label>
         <label>Length<select id="ev-len"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hour</option></select></label>
+        <fieldset class="guests"><legend>Invite (optional)</legend>${people.filter((p) => p.email !== me.email).map((p) => `<label class="chk"><input type="checkbox" value="${esc(p.email)}"> ${esc(p.name)}</label>`).join('')}</fieldset>
         <div class="row"><button class="btn dark" type="submit">Save</button><button class="btn" type="button" id="ev-cancel">Cancel</button></div></form>`;
     $('#ev-title').focus();
     $('#ev-cancel').addEventListener('click', () => { delete $('#side').dataset.form; renderCal(); });
     $('#new-ev').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const [hh, mm] = $('#ev-time').value.split(':').map(Number); const st = new Date(d); st.setHours(hh, mm, 0, 0);
-      const item = { id: `my-${Date.now()}`, owner: me.email, title: $('#ev-title').value.trim(), start: st.toISOString(), end: new Date(st.getTime() + Number($('#ev-len').value) * 60000).toISOString() };
-      save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id; flash('Event saved.');
+      const guests = [...document.querySelectorAll('#new-ev .guests input:checked')].map((x) => x.value);
+      const item = { id: `my-${Date.now()}`, owner: me.email, guests, title: $('#ev-title').value.trim(), start: st.toISOString(), end: new Date(st.getTime() + Number($('#ev-len').value) * 60000).toISOString() };
+      save(CAL, [...load(CAL, []), item]); delete $('#side').dataset.form; calSel = item.id;
+      if (guests.length) deliver(guests, `Invitation: ${item.title}`, `${me.name} invited you to "${item.title}" on ${when(st)}. It's on your calendar.`, me.email);
+      flash(guests.length ? `Event saved and sent to ${guests.map((g) => person(g).first).join(', ')}. Switch to them to see it on their calendar.` : 'Event saved.');
       logEvent({ log: 'calendar', text: `${me.first} added "${item.title}" on ${when(st)}.` }); renderCal();
     });
   }
@@ -528,9 +547,11 @@
     const e = events().find((x) => x.id === id); if (!e) return;
     const len = new Date(e.end || new Date(e.start).getTime() + 3600000) - new Date(e.start), from = new Date(e.start), st = clamp(start);
     if (st.getTime() === from.getTime()) return;
+    if (e.kind === 'invite') { flash(`Only ${nameOf(e.owner)} can move this. It's their event.`); renderCal(); return; }
     if (e.kind === 'mine') {
       const all = load(CAL, []), m = all.find((x) => x.id === id);
       m.start = st.toISOString(); m.end = new Date(st.getTime() + len).toISOString(); save(CAL, all);
+      if ((m.guests || []).length && !quiet) deliver(m.guests, `Updated: ${m.title}`, `${me.name} moved "${m.title}" to ${when(st)}. Your calendar is updated.`, me.email);
       logEvent({ log: 'calendar', text: `${me.first} moved "${m.title}" to ${when(st)}.` });
       follow(id, st, keepFocus);
       if (!quiet) flash(`Moved to ${when(st)}.`, { label: 'Undo', run: () => setTime(id, from, false, true) });
@@ -593,9 +614,14 @@
   const appKey = (email) => `app:docket:${email}`;
   const DOCKET = 'docket@app';
   function post(key, msg) { const chat = load(CHAT, {}); (chat[key] = chat[key] || []).push({ at: Date.now(), ...msg }); save(CHAT, chat); }
+  function deliver(to, subject, body, from = DOCKET) {   // drop a message in each person's inbox
+    const all = mails(); all.push({ id: Date.now() + Math.random(), from, to, subject, body, at: Date.now(), readBy: [], starredBy: [], trashedBy: [] });
+    save(MAIL, all); renderMail();
+  }
   function logEvent(ev) {
     if (!ev || !ev.text) return;
     checkTask(ev);
+    if (ev.mail && ev.mail.to && ev.mail.to.length) deliver(ev.mail.to, ev.mail.subject, ev.mail.body);
     post(ev.log === 'calendar' ? '#calendar-log' : '#hiring-log', { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId });
     (ev.notify || []).forEach((email) => post(appKey(email), { from: DOCKET, text: ev.text, details: ev.details || null, appId: ev.appId }));
     renderChat();
