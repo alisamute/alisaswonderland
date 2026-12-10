@@ -1041,6 +1041,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   @media (min-width:761px){ section.slide:not([data-title="Cover"]){ padding-top:clamp(96px,13vh,124px) !important; } }
   /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
   section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
+  /* the embedded app is a real phone: 390 x 844 screen scaled to fit, never squashed */
+  .live-phone{ position:relative !important; width:auto !important; height:min(680px, calc(100vh - 280px)) !important; aspect-ratio:406 / 860; padding:8px !important; flex:none; }
+  .live-phone iframe{ position:absolute; top:8px; left:8px; width:390px !important; height:844px !important; transform-origin:0 0; }
+  @media (max-width:760px){ .live-phone{ height:auto !important; width:min(100%, 340px) !important; margin:0 auto; } }
+  /* no single word left alone on the last line */
+  p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
+  h1, h2, h3{ text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -1153,7 +1160,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         </ul>
         <div class="code-cta" style="margin-top:16px;"><a class="code-btn" href="reboot-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a><span>The Figma prototype is on the other tabs</span></div>
       </div>
-      <div class="live-phone"><iframe src="reboot-app/" title="Reboot coded app, interactive" loading="lazy"></iframe></div>
+      <div class="live-phone"><iframe src="reboot-app/?v=3" title="Reboot coded app, interactive" loading="lazy"></iframe></div>
     </div>
     </div>
 
@@ -2030,6 +2037,15 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   });
   var rsz; addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(size, 150); });
 });
+</script>
+<script>
+/* scale the 390 x 844 app screen to whatever size the phone frame is */
+(function(){
+  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var k=(p.clientWidth-16)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(30/k)+'px'; } }
+  var phones=[].slice.call(document.querySelectorAll('.live-phone'));
+  if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ fit(e.target); }); }); phones.forEach(function(p){ ro.observe(p); }); }
+  phones.forEach(fit); addEventListener('resize', function(){ phones.forEach(fit); });
+})();
 </script>
 </body>
 </html>

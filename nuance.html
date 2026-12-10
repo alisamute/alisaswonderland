@@ -1081,12 +1081,12 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .design-copy b{ color:var(--amber); }
   .design-shot img{ flex:1 1 380px; min-width:0; max-width:620px; max-height:58vh; object-fit:contain; border-radius:14px; }
   /* prototype slide: heading + tabs, then one composed panel per tab */
-  section.slide[data-title="Prototype"] .pt-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px 28px; margin:2px 0 26px; }
-  section.slide[data-title="Prototype"] .pt-head h2{ font-size:clamp(28px,3.4vw,40px); line-height:1.12; margin:0; max-width:560px; }
+  section.slide[data-title="Prototype"] .pt-head{ display:flex; flex-direction:column; align-items:flex-start; gap:16px; margin:2px 0 26px; }
+  section.slide[data-title="Prototype"] .pt-head h2{ font-size:clamp(28px,3.4vw,40px); line-height:1.12; margin:0; max-width:none; }
   section.slide[data-title="Prototype"] .pt-head h2 em{ color:var(--amber); }
   section.slide[data-title="Prototype"] .pt-head .sv-tabs{ margin:0; }
   .pt-grid{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:28px 48px; align-items:center; }
-  .pt-grid.coded{ grid-template-columns:minmax(0,440px) auto; justify-content:center; column-gap:clamp(40px,6vw,88px); }
+  .pt-grid.coded{ grid-template-columns:minmax(0,460px) auto; justify-content:start; column-gap:clamp(48px,7vw,110px); }
   .pt-shot{ margin:0; border-radius:18px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.4); border:1px solid rgba(241,229,218,.12); }
   .pt-shot img{ display:block; width:100%; height:auto; max-height:56vh; object-fit:cover; }
   .pt-list{ list-style:none; margin:0; padding:0; display:grid; gap:16px; }
@@ -1139,6 +1139,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   @media (max-width:820px){ .honest-decision{ grid-template-columns:1fr; } .honest-decision p{ grid-column:1; grid-row:auto; margin-top:10px; } }
   /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
   section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
+  /* the embedded app is a real phone: 390 x 844 screen scaled to fit, never squashed */
+  .live-phone{ position:relative !important; width:auto !important; height:min(680px, calc(100vh - 280px)) !important; aspect-ratio:406 / 860; padding:8px !important; flex:none; }
+  .live-phone iframe{ position:absolute; top:8px; left:8px; width:390px !important; height:844px !important; transform-origin:0 0; }
+  @media (max-width:760px){ .live-phone{ height:auto !important; width:min(100%, 340px) !important; margin:0 auto; } }
+  /* no single word left alone on the last line */
+  p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
+  h1, h2, h3{ text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -1243,7 +1250,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           </ol>
           <a class="code-btn" href="nuance-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a>
         </div>
-        <div class="live-phone"><iframe src="nuance-app/?v=2" title="Nuance coded app, interactive" loading="lazy"></iframe></div>
+        <div class="live-phone"><iframe src="nuance-app/?v=3" title="Nuance coded app, interactive" loading="lazy"></iframe></div>
       </div>
     </div>
   </section></div>
@@ -2253,11 +2260,20 @@ window.lxSetup = function(){
   var tab=document.getElementById('pt-tab-coded'); if(!tab) return;
   [].forEach.call(document.querySelectorAll('.pt-links [data-screen]'), function(b){
     b.addEventListener('click', function(){
-      var f=document.querySelector('#pt-coded iframe'), url='nuance-app/?v=2#'+b.getAttribute('data-screen');
+      var f=document.querySelector('#pt-coded iframe'), url='nuance-app/?v=3#'+b.getAttribute('data-screen');
       if(f.hasAttribute('data-src')) f.setAttribute('data-src', url); else f.setAttribute('src', url);
       tab.click(); tab.focus();
     });
   });
+})();
+</script>
+<script>
+/* scale the 390 x 844 app screen to whatever size the phone frame is */
+(function(){
+  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var k=(p.clientWidth-16)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(30/k)+'px'; } }
+  var phones=[].slice.call(document.querySelectorAll('.live-phone'));
+  if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ fit(e.target); }); }); phones.forEach(function(p){ ro.observe(p); }); }
+  phones.forEach(fit); addEventListener('resize', function(){ phones.forEach(fit); });
 })();
 </script>
 </body>

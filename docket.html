@@ -979,6 +979,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   @media (min-width:761px){ section.slide:not([data-title="Cover"]){ padding-top:clamp(96px,13vh,124px) !important; } }
   /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
   section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
+  /* key screens: notes in two columns beside the screen, so the list is half as long */
+  @media (min-width:1001px){
+    #ks-plug .ks{ grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) !important; gap:32px !important; }
+    #ks-plug .ks-notes{ display:grid; grid-template-columns:1fr 1fr; column-gap:22px; }
+    #ks-plug .ks-notes li{ align-content:start; }
+  }
+  #ks-plug .ks-notes b{ display:block; font-weight:600; margin-bottom:2px; }
+  /* no single word left alone on the last line */
+  p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
+  h1, h2, h3{ text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -1081,7 +1091,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <h2 style="font-size:clamp(26px,3.2vw,34px); margin-bottom:22px;">Docket comes to you.</h2>
           <div class="ks">
             <div class="ks-frame" aria-hidden="true"><iframe src="docket-extension/try/?embed&amp;open" tabindex="-1" loading="lazy" title=""></iframe></div>
-            <div><ol class="ks-notes"><li><span>Hiring managers rarely open the ATS, but they read their mail all day. So Docket is a small launcher in the corner of the mail, calendar and chat they already use, with a count of decisions waiting on them.</span></li><li><span>"On this page" lists the candidates mentioned in the email, invite or channel that is open. It matches names on the device and sends nothing anywhere.</span></li><li><span>Each decision shows the stage, how long it has waited against the team's 2-day goal, the votes, and one strength and one concern in an interviewer's own words.</span></li><li><span>"Holding things up" names who owes feedback. Remind opens a ready-to-send email draft. Docket never sends anything by itself.</span></li><li><span>Moving or rejecting a candidate saves straight to the ATS through Greenhouse's API, so nothing lives in two places.</span></li><li><span>Interviewers get their scorecard right in Docket. Other people's scorecards stay hidden until they submit their own ("rate before you read"), and it says exactly who it goes to.</span></li><li><span>Open in ATS goes to the full view: the three screens in the next tabs, which I designed and tested first as a web app.</span></li></ol><a class="ks-open" href="docket-extension/try/" target="_blank" rel="noopener">Try the plugin &rarr;</a></div>
+            <div><ol class="ks-notes"><li><span><b>Where they already work</b>A small launcher in the mail, calendar and chat hiring managers use all day.</span></li><li><span><b>On this page</b>Lists the candidates in the open email, invite or channel. Matched on the device.</span></li><li><span><b>Every decision, at a glance</b>Stage, days waiting against the 2-day goal, the votes, one strength and one concern.</span></li><li><span><b>Holding things up</b>Names who owes feedback. Remind drafts the email; Docket never sends on its own.</span></li><li><span><b>Saves to the ATS</b>Moving or rejecting writes straight to Greenhouse, so nothing lives in two places.</span></li><li><span><b>Rate before you read</b>Interviewers score first. Other scorecards stay hidden until they submit.</span></li></ol><a class="ks-open" href="docket-extension/try/" target="_blank" rel="noopener">Try the plugin &rarr;</a></div>
           </div>
     </div>
 
@@ -1123,7 +1133,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <a class="try-main" href="docket-extension/try/" target="_blank" rel="noopener">Try the working plugin &rarr;</a>
       <div class="try-alt"><a href="https://www.figma.com/proto/qJU9Q3aXhqH1N3NSiAkZaW/Docket?node-id=27-1311&amp;p=f&amp;t=vNnb1InqCniyRpNH-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=27%3A1311&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the Figma prototype</a><a href="https://www.figma.com/design/qJU9Q3aXhqH1N3NSiAkZaW/Docket" target="_blank" rel="noopener">View the Figma file</a><a href="docket-prototype.html" target="_blank" rel="noopener">First web version (tested)</a></div>
     </div>
-    <div class="try-why"><div><b>Built in code</b><span>The plugin runs on a copy of Greenhouse's real API, with made-up candidates.</span></div><div><b>Designed in Figma</b><span>The screens, the flows and the design system it&rsquo;s built from.</span></div></div>
+    <div class="try-why"><div><b>Built in code</b><span>The plugin runs on a copy of Greenhouse's real API, with made-up candidates.</span></div><div><b>Designed in Figma</b><span>The screens, the flows and the design system it&rsquo;s built&nbsp;from.</span></div></div>
     <div class="proto-meta"><span>Chrome plugin</span><span>Greenhouse Harvest v3 API</span><span><b>16</b> sample candidates</span><span>Figma prototype, 4 flows</span><span>Web version tested with 6 people, 7 sessions</span></div>
   </section></div>
 

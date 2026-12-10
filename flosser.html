@@ -915,7 +915,7 @@
   .wr-learned h3 { font-family:'Manrope',sans-serif; font-weight:800; font-size:15px; line-height:1.3; color:var(--ink); margin:0 0 3px; }
   .wr-learned p { font-size:12.5px; line-height:1.55; color:var(--muted); margin:0; }
   .wr-next { margin-top:26px; max-width:1000px; background:#212B18; color:#F4ECE0; border-radius:18px 18px 18px 6px; padding:18px 24px; display:flex; gap:22px; align-items:baseline; }
-  .wr-next-label { flex:none; font-family:'Manrope',sans-serif; font-weight:800; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#E8683B; }
+  .wr-next-label { flex:none; font-family:'Manrope',sans-serif; font-weight:800; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#BFE3B4; }
   .wr-next p { margin:0; font-size:13.5px; line-height:1.6; color:rgba(244,236,224,.88); }
   @media (max-width:860px){
     .wr-grid { grid-template-columns:1fr; gap:18px; }
@@ -1078,9 +1078,11 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .fig-btn:hover{ background:var(--purple); color:#fff; }
   .fig-btn:focus-visible{ outline:2px solid var(--purple); outline-offset:3px; }
   /* the three phones scale with the screen height too, so the tab fits one screen */
-  #ex-screens div[style*="width:min(180px,27vw)"]{ width:min(170px,27vw,21vh) !important; }
+  #ex-screens div[style*="width:min(180px,27vw)"]{ width:min(160px,24vw,19vh) !important; }
   #ex-screens > h2{ margin-bottom:20px !important; }
-  #ex-screens > p{ margin-top:16px !important; }
+  #ex-screens > p{ margin-top:12px !important; }
+  #ex-screens > p.try-row{ margin-top:12px !important; }
+  #ex-screens > div[style*="gap:36px"]{ gap:28px !important; }
   /* interviews tab */
   .iv-lead{ font-size:13.5px; color:var(--muted); max-width:640px; margin:0 0 16px; line-height:1.6; }
   .iv-names{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:18px; }
@@ -1105,6 +1107,19 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   @media (max-width:560px){ .iv-grid{ grid-template-columns:1fr; } .iv-grid > .iv-q{ grid-column:auto !important; grid-row:auto !important; } }
   /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
   section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
+  /* the embedded app is a real phone: 390 x 844 screen scaled to fit, never squashed */
+  .live-phone{ position:relative !important; width:auto !important; height:min(680px, calc(100vh - 280px)) !important; aspect-ratio:406 / 860; padding:8px !important; flex:none; }
+  .live-phone iframe{ position:absolute; top:8px; left:8px; width:390px !important; height:844px !important; transform-origin:0 0; }
+  @media (max-width:760px){ .live-phone{ height:auto !important; width:min(100%, 340px) !important; margin:0 auto; } }
+  .iv-name{ cursor:default; transition:background .2s, color .2s, border-color .2s; }
+  .iv-name:hover, .iv-name:focus-visible{ background:#2F4A28 !important; color:#fff !important; border-color:#2F4A28 !important; outline:none; }
+  .iv-q{ transition:opacity .2s, transform .2s, border-color .2s, box-shadow .2s; }
+  .iv-grid.lit .iv-q{ opacity:.35; }
+  .iv-grid.lit .iv-q.on{ opacity:1; transform:translateY(-3px); border-color:#2F4A28; box-shadow:0 10px 24px rgba(47,74,40,.14); }
+  .iv-names .iv-name[data-who="mike"]:hover::after{ content:" · no quote shown"; font-weight:500; opacity:.75; }
+  /* no single word left alone on the last line */
+  p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
+  h1, h2, h3{ text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -1231,7 +1246,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         </ul>
         <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a></p>
       </div>
-      <div class="live-phone"><iframe src="flosser-app/" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
+      <div class="live-phone"><iframe src="flosser-app/?v=3" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
     </div>
     </div>
   </section></div>
@@ -1428,14 +1443,14 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div class="sv-panel" id="si-inter" role="tabpanel" aria-labelledby="si-tab-inter" hidden>
       <h2 style="font-size:clamp(24px,3vw,34px); max-width:680px; margin-bottom:8px; color:#2F4A28;">Then I interviewed five people.</h2>
       <p class="iv-lead">I wanted to know why people struggle to floss. Is it forgetting, low motivation, not knowing how, or not seeing the point?</p>
-      <div class="iv-names"><span class="iv-k">Interviewed</span><span>Jessica</span><span>Gabe</span><span>Kathy</span><span>Rachel</span><span>Mike</span></div>
+      <div class="iv-names"><span class="iv-k">Interviewed</span><span class="iv-name" data-who="jessica" tabindex="0">Jessica</span><span class="iv-name" data-who="gabe" tabindex="0">Gabe</span><span class="iv-name" data-who="kathy" tabindex="0">Kathy</span><span class="iv-name" data-who="rachel" tabindex="0">Rachel</span><span class="iv-name" data-who="mike" tabindex="0">Mike</span></div>
       <div class="iv-grid">
-        <figure class="iv-q"><blockquote>"I need annoying reminders or I won't floss at all."</blockquote><figcaption>Jessica</figcaption></figure>
-        <figure class="iv-q"><blockquote>"I only floss at night, I just need a notification to make sure I don't forget."</blockquote><figcaption>Gabe</figcaption></figure>
-        <figure class="iv-q hl"><blockquote>"I will only use the app if it comes with the product."</blockquote><figcaption>Kathy</figcaption></figure>
-        <figure class="iv-q hl"><blockquote>"Dentists need to convince me to use the app."</blockquote><figcaption>Rachel</figcaption></figure>
+        <figure class="iv-q" data-who="jessica"><blockquote>"I need annoying reminders or I won't floss at all."</blockquote><figcaption>Jessica</figcaption></figure>
+        <figure class="iv-q" data-who="gabe"><blockquote>"I only floss at night, I just need a notification to make sure I don't forget."</blockquote><figcaption>Gabe</figcaption></figure>
+        <figure class="iv-q" data-who="kathy"><blockquote>"I will only use the app if it comes with the product."</blockquote><figcaption>Kathy</figcaption></figure>
+        <figure class="iv-q" data-who="rachel"><blockquote>"Dentists need to convince me to use the app."</blockquote><figcaption>Rachel</figcaption></figure>
         <div class="iv-side">
-          <div class="iv-card insight"><span class="iv-k">What Kathy and Rachel point to</span><p>People trust a flossing habit more when it comes with the floss or from their dentist. So the strongest version of Flosser is a companion that comes with a floss brand, or that a dental office gives patients.</p></div>
+          <div class="iv-card insight"><span class="iv-k">What these point to</span><p>People trust a flossing habit more when it comes with the floss or from their dentist. So the strongest version of Flosser is a companion that comes with a floss brand, or that a dental office gives patients.</p></div>
           <div class="iv-card"><span class="iv-k">Backed by research</span><p>A 2025 study of university students found the same pattern: limited knowledge, fatigue, busy schedules and cost.<sup class="src-n">9</sup></p><small>Azam et al., BMC Public Health, 2025</small></div>
         </div>
       </div>
@@ -2794,6 +2809,27 @@ window.lxSetup = function(){
   });
   var rsz; addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(size, 150); });
 });
+</script>
+<script>
+/* scale the 390 x 844 app screen to whatever size the phone frame is */
+(function(){
+  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var k=(p.clientWidth-16)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(30/k)+'px'; } }
+  var phones=[].slice.call(document.querySelectorAll('.live-phone'));
+  if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ fit(e.target); }); }); phones.forEach(function(p){ ro.observe(p); }); }
+  phones.forEach(fit); addEventListener('resize', function(){ phones.forEach(fit); });
+})();
+</script>
+<script>
+/* hover or focus a name in the interviews tab to light up what that person said */
+(function(){
+  var grid=document.querySelector('.iv-grid'); if(!grid) return;
+  function lit(who){ var qs=grid.querySelectorAll('.iv-q'); var any=false; [].forEach.call(qs,function(q){ var on=!!who && q.getAttribute('data-who')===who; q.classList.toggle('on',on); if(on) any=true; }); grid.classList.toggle('lit', !!who && any); }
+  [].forEach.call(document.querySelectorAll('.iv-name'), function(n){
+    var w=n.getAttribute('data-who');
+    n.addEventListener('mouseenter',function(){ lit(w); }); n.addEventListener('mouseleave',function(){ lit(null); });
+    n.addEventListener('focus',function(){ lit(w); }); n.addEventListener('blur',function(){ lit(null); });
+  });
+})();
 </script>
 </body>
 </html>

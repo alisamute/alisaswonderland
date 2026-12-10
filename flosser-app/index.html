@@ -25,7 +25,9 @@
   .demo button:hover{ border-color:var(--green); }
   .phone{ width:390px; height:min(820px, calc(100vh - 48px)); flex:none; background:var(--cream); border-radius:48px; overflow:hidden; position:relative; box-shadow:0 0 0 10px #1C2A20, 0 30px 70px rgba(28,42,32,.35); display:flex; flex-direction:column; }
   @media (max-width:760px){ body{ padding:0; background:var(--cream); } .side{ display:none; } .phone{ width:100%; height:100%; border-radius:0; box-shadow:none; } .mobile-demo{ display:flex !important; } }
-  .screen{ flex:1; overflow-y:auto; padding:56px 22px 20px; scrollbar-width:none; }
+  .screen{ flex:1; overflow-y:auto; padding:56px 22px 20px; scrollbar-width:none; display:flex; flex-direction:column; }
+  .screen > *{ flex:none; }
+  .screen > .tview{ flex:1; }
   .screen::-webkit-scrollbar{ display:none; }
   .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .logo{ font-weight:800; font-size:24px; color:var(--coral); letter-spacing:-.02em; }
@@ -53,10 +55,14 @@
   .nav button.on{ color:var(--coral); }
   h2{ font-size:24px; margin:0 0 6px; letter-spacing:-.01em; }
   .sub{ color:var(--muted); font-size:14px; margin:0 0 18px; line-height:1.5; }
-  .ring{ width:230px; height:230px; margin:6px auto 14px; position:relative; display:grid; place-items:center; }
-  .ring svg{ position:absolute; inset:0; transform:rotate(-90deg); }
-  .time{ font:500 48px var(--mono); }
-  .controls{ display:flex; justify-content:center; gap:16px; margin-bottom:14px; }
+  .tview{ min-height:100%; display:flex; flex-direction:column; }
+  .tmid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding-bottom:30px; }
+  .steps-toggle{ margin-top:0 !important; font-size:13px !important; }
+  .tmid .guide-card{ width:100%; }
+  .ring{ width:240px; height:240px; margin:0 auto; position:relative; display:grid; place-items:center; filter:drop-shadow(0 10px 24px rgba(28,42,32,.08)); }
+  .ring svg{ position:absolute; inset:0; transform:rotate(-90deg); width:100%; height:100%; }
+  .time{ font:500 48px var(--mono); position:relative; z-index:1; }
+  .controls{ display:flex; justify-content:center; gap:16px; margin:6px 0 0; }
   .round{ width:58px; height:58px; border-radius:50%; border:0; cursor:pointer; font-size:20px; display:grid; place-items:center; }
   .round.play{ background:var(--coral); color:#fff; }
   .round.alt{ background:var(--mint); color:var(--ink); }
@@ -217,15 +223,17 @@
       (done? '<button class="cta green" data-go="closet">Done for today ✓ · Visit the closet</button>' : '<button class="cta" data-go="timer">Start Flossing</button><button class="link" data-markdone>Already flossed? Mark today done</button>')+
       '<div class="mobile-demo"><button data-demo="reminder">🔔 Reminder</button><button data-demo="skip">🦠 Skip a day</button><button data-demo="reset">↺ Reset</button></div>';
   };
-  var T={left:120,run:false,h:null,step:0};
+  var T={left:120,run:false,h:null,step:0,guide:false};
   V.timer=function(){
-    var C=2*Math.PI*104, frac=T.left/120, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2), step=Math.min(GUIDE.length-1, Math.floor((120-T.left)/24));
-    return '<button class="back" data-go="home">← Back</button><h2>Two minutes, no rushing.</h2><p class="sub">The guide moves along with the timer, so you know what to do the whole time.</p>'+
-      '<div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="104" fill="none" stroke="#D6EDE2" stroke-width="12"/><circle id="arc" cx="115" cy="115" r="104" fill="none" stroke="#2F9A73" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-frac))+'"/></svg><span class="time" id="time" aria-live="off">'+m+':'+s+'</span></div>'+
+    var C=2*Math.PI*104, frac=T.left/120, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2);
+    return '<div class="tview"><div class="top"><button class="back" data-go="home" aria-label="Back to home" style="margin:0">←</button><span class="logo">flosser.</span><span class="streak">2 min</span></div>'+
+      '<div class="tmid"><div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="112" fill="#fff" stroke="#E7E2D6" stroke-width="2"/><circle cx="115" cy="115" r="96" fill="none" stroke="#D6EDE2" stroke-width="7"/><circle id="arc" cx="115" cy="115" r="96" fill="none" stroke="#2F9A73" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(2*Math.PI*96)+'" stroke-dashoffset="'+(2*Math.PI*96*(1-frac))+'"/></svg><span class="time" id="time" aria-live="off">'+m+':'+s+'</span></div>'+
       '<div class="controls"><button class="round play" data-play aria-label="'+(T.run?'Pause':'Start')+'">'+(T.run?'❚❚':'▶')+'</button><button class="round alt" data-restart aria-label="Restart">↺</button></div>'+
-      '<div class="guide-card" id="gcard"><div class="k">Guide · step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p><div class="steps-dots">'+GUIDE.map(function(_,i){ return '<i class="'+(i<=step?'on':'')+'"></i>'; }).join('')+'</div></div>'+
-      '<button class="link" data-finishnow>Finish early</button>';
+      '<button class="link" data-finishnow style="margin-top:0">Skip timer</button>'+
+      '<button class="link steps-toggle" data-guide>'+(T.guide?'Hide the steps':'Need a hand? Show the steps')+'</button>'+(T.guide? guideCard(curStep()) :'')+'</div></div>';
   };
+  function curStep(){ return Math.min(GUIDE.length-1, Math.floor((120-T.left)/(120/GUIDE.length))); }
+  function guideCard(step){ return '<div class="guide-card" id="gcard"><div class="k">Step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p></div>'; }
   V.guide=function(){
     return '<h2>How to floss</h2><p class="sub">Five steps. The same guide shows up inside the timer.</p><div class="glist">'+GUIDE.map(function(g,i){ return '<div class="gitem"><span class="gnum">'+(i+1)+'</span><div><b>'+g[0]+'</b><p>'+g[1]+'</p></div></div>'; }).join('')+'</div>'+
       '<button class="cta" data-go="timer" style="margin-top:18px">Start with the timer</button>';
@@ -259,9 +267,9 @@
   function go(v){ S.view=v; render(); $('screen').scrollTop=0; }
   function tick(){
     T.left--; if(T.left<=0){ T.left=0; stopTimer(); complete('Two minutes done. Chip is shining!'); return; }
-    var C=2*Math.PI*104, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2), step=Math.min(GUIDE.length-1, Math.floor((120-T.left)/24));
+    var C=2*Math.PI*96, m=Math.floor(T.left/60), s=('0'+(T.left%60)).slice(-2), step=curStep();
     $('time').textContent=m+':'+s; $('arc').setAttribute('stroke-dashoffset', C*(1-T.left/120));
-    if(step!==T.step){ T.step=step; $('gcard').outerHTML='<div class="guide-card" id="gcard"><div class="k">Guide · step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p><div class="steps-dots">'+GUIDE.map(function(_,i){ return '<i class="'+(i<=step?'on':'')+'"></i>'; }).join('')+'</div></div>'; }
+    if(step!==T.step){ T.step=step; if($('gcard')) $('gcard').outerHTML=guideCard(step); }
   }
   function stopTimer(){ clearInterval(T.h); T.run=false; }
   function complete(msg){ if(S.week[S.today]!=='done') S.nights++; S.week[S.today]='done'; S.missed=0; T.left=120; T.step=0; go('home'); toast(msg); }
@@ -277,6 +285,7 @@
     if(d.go){ go(d.go); return; }
     if(d.markdone!=null){ complete('Marked done. Nice!'); return; }
     if(d.play!=null){ if(T.run){ stopTimer(); } else { T.run=true; T.h=setInterval(tick,1000); } b.textContent=T.run?'❚❚':'▶'; b.setAttribute('aria-label',T.run?'Pause':'Start'); return; }
+    if(d.guide!=null){ T.guide=!T.guide; render(); return; }
     if(d.restart!=null){ stopTimer(); T.left=120; T.step=0; render(); return; }
     if(d.finishnow!=null){ stopTimer(); complete('Session logged. Chip is shining!'); return; }
     if(d.wear){ var c=CLOSET.filter(function(x){ return x[0]===d.wear; })[0]; if(S.nights<c[3]){ toast('Floss '+(c[3]-S.nights)+' more night'+(c[3]-S.nights===1?'':'s')+' to unlock'); return; } if(S.wear===d.wear){ S.wear='none'; render(); toast(c[1]+' taken off'); return; }
