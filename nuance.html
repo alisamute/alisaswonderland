@@ -1146,6 +1146,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   /* no single word left alone on the last line */
   p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
   h1, h2, h3{ text-wrap:balance; }
+  /* the "Try it right here" text lines up with the top of the phone, not its middle */
+  .pt-grid.coded, .live-app{ align-items:start !important; }
+  .pt-grid.coded .pt-copy, .live-app .live-copy{ padding-top:clamp(8px,3vh,28px); }
 </style>
 </head>
 <body>
