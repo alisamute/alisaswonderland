@@ -1042,9 +1042,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   /* slides with tabs start at the top, so the tab row stays put when you switch tabs */
   section.slide:has(> .sv-tabs), section.slide:has(> .pt-head){ justify-content:flex-start !important; }
   /* the embedded app is a real phone: 390 x 844 screen scaled to fit, never squashed */
-  .live-phone{ position:relative !important; width:auto !important; height:min(680px, calc(100vh - 280px)) !important; aspect-ratio:406 / 860; padding:8px !important; flex:none; }
+  .live-phone{ --ph:min(680px, calc(100vh - 280px)); position:relative !important; height:var(--ph) !important; width:calc(var(--ph) * 406 / 860) !important; max-width:none !important; padding:8px !important; flex:none !important; box-sizing:border-box; }
   .live-phone iframe{ position:absolute; top:8px; left:8px; width:390px !important; height:844px !important; transform-origin:0 0; }
-  @media (max-width:760px){ .live-phone{ height:auto !important; width:min(100%, 340px) !important; margin:0 auto; } }
+  @media (max-width:760px){ .live-phone{ --ph:min(640px, 150vw); margin:0 auto; } }
   /* no single word left alone on the last line */
   p, li, figcaption, blockquote, .lead, .try-why span{ text-wrap:pretty; }
   h1, h2, h3{ text-wrap:balance; }
