@@ -90,8 +90,9 @@
   .item.locked{ background:#F4F1EA; opacity:.6; cursor:default; }
   .item.locked svg{ filter:grayscale(1); }
   .item small{ font:500 11px var(--mono); color:var(--muted); }
-  .friend{ display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; }
-  .fav{ width:44px; height:44px; border-radius:50%; background:var(--mint); display:grid; place-items:center; font-weight:800; color:var(--green); }
+  .friend{ display:grid; grid-template-columns:52px 1fr auto; gap:12px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; }
+  .fav{ width:52px; height:52px; border-radius:50%; background:var(--bg,#E3F2E8); display:grid; place-items:center; overflow:hidden; }
+  .fav svg{ width:40px; height:auto; margin-top:-2px; }
   .friend b{ font-size:15px; }
   .friend small{ display:block; color:var(--muted); font-size:12.5px; }
   .nudge{ border:1.5px solid var(--green); color:var(--green); background:none; border-radius:100px; padding:7px 12px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
@@ -213,7 +214,8 @@
   ];
   var CLOSET=[['cool','Cool Chip','starter',0,'#FFF1C7'],['princess','Princess Chip','perfect week',7,'#FCE1EA'],['wizard','Wizard hat','14 nights',14,'#ECE7F8'],['diamond','Diamond aura','Diamond Grin',28,'#E2F3F9']];
   var TIERS=[['Bright Smile',0],['Pearl Shine',7],['Golden Grin',14],['Diamond Grin',28]];
-  var FRIENDS=[['MJ','Mike Johnson',7,true],['SS','Sarah Smith',4,false],['DL','David Lee',1,false]];
+  // [id, name, status, flossed today, outfit, grime 0-3, avatar bg]
+  var FRIENDS=[['MJ','Mike Johnson','7 of 7 days, perfect week',true,'cool',0,'#FFF1C7'],['SS','Sarah Smith','5 of 7 days this week',false,'princess',0,'#FCE1EA'],['DL','David Lee','2 days behind, Snaggle\'s creeping in',false,'none',3,'#EFE6D2']];
 
   var V={};
   V.home=function(){
@@ -249,7 +251,7 @@
   V.friends=function(){
     return '<h2>Friends activity</h2><p class="sub">You see each other\'s streaks. A nudge is a friendly "your turn", never a scolding.</p>'+
       '<div class="week" style="margin-bottom:16px">'+S.week.map(function(d,i){ return '<div class="day"><span class="dot'+(d==='done'?' done':'')+(i===S.today?' today':'')+'" style="width:30px;height:30px;font-size:12px">'+(d==='done'?'✓':i+1)+'</span></div>'; }).join('')+'</div>'+
-      FRIENDS.map(function(f){ var nudged=S.friends[f[0]]; return '<div class="friend"><span class="fav">'+f[0]+'</span><div><b>'+f[1]+'</b><small>'+f[2]+' day streak'+(f[3]?' · flossed today':' · not yet today')+'</small></div>'+(f[3]?'<span aria-label="Trophy">🏆</span>':'<button class="nudge" data-nudge="'+f[0]+'"'+(nudged?' disabled':'')+'>'+(nudged?'Nudged':'Nudge')+'</button>')+'</div>'; }).join('')+
+      FRIENDS.map(function(f){ var nudged=S.friends[f[0]]; return '<div class="friend"><span class="fav" style="--bg:'+f[6]+'" aria-hidden="true">'+chipSvg(f[5],f[4],f[5]?'':'happy')+'</span><div><b>'+f[1]+'</b><small>'+f[2]+'</small></div>'+(f[3]?'<span aria-label="Trophy">🏆</span>':'<button class="nudge" data-nudge="'+f[0]+'"'+(nudged?' disabled':'')+'>'+(nudged?'Nudged':'Nudge')+'</button>')+'</div>'; }).join('')+
       '<button class="invite" data-invite>+ Invite a friend</button>';
   };
   V.settings=function(){
