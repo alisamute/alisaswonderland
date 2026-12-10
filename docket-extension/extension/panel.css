@@ -141,3 +141,9 @@ details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
 .allsc .other { border-top: 1px solid var(--line-2); padding-top: 5px; margin-top: 5px; display: grid; gap: 2px; font-size: 13px; }
 .preview { border: 1px dashed var(--line); border-radius: 6px; padding: 6px 8px; display: grid; gap: 3px; background: var(--paper); }
 .preview .pv { display: grid; gap: 2px; }
+
+/* staged decisions: waiting a few minutes so a misclick can be reverted */
+.staged h3 { color: var(--yellow-ink); }
+.stg { background: #FEF6D3; border: 1px solid #F1DE8C; border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; margin-bottom: 8px; }
+.stg [data-left] { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+.stg .acts { display: flex; gap: 10px; align-items: center; }

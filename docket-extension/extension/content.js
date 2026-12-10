@@ -80,6 +80,7 @@
 
   // ---------- open / close / keyboard ----------
   function setOpen(v, focus = true) {
+    if (!v && open) commitAll();   // closing Docket saves anything still staged
     open = v; win.hidden = !v; launcher.setAttribute('aria-expanded', String(v));
     launcher.setAttribute('aria-label', v ? 'Close Docket' : 'Open Docket');
     if (v) { draw(); if (focus) win.querySelector('.close').focus({ preventScroll: true }); }
@@ -126,7 +127,7 @@
     $('.ping').hidden = !onPage.length;
     launcher.title = onPage.length ? `Docket: ${onPage.map((k) => k.name).join(', ')} on this page` : `Docket (${KEYS})`;
   }
-  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed) : []);
+  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed && !staged[d.appId]) : []);
   const owedCards = () => (s ? s.scorecards : []);
   const recStuck = () => (s && s.rec ? s.rec.chase.length + s.rec.waiting.filter((w) => w.days >= w.goal).length : 0);
   let revealed = {};   // appId → the other scorecards, once you've submitted yours
@@ -199,6 +200,12 @@
     if (pageOnly.length) parts.push(`<section><h3>On this page</h3><ul class="here">${pageOnly.map((k) => `
       <li><span><b>${esc(k.name)}</b> <span class="meta">${esc(k.job)} · ${esc(k.stage)}</span></span>
         <span class="st">${esc(k.status)} · ${days(k.days)}</span></li>`).join('')}</ul></section>`);
+
+    const st = Object.values(staged);
+    if (st.length) parts.push(`<section class="staged"><h3>Saving soon</h3>${st.map((x) => `
+      <div class="stg"><div><b>${esc(x.name)}</b> <span class="meta">${esc(x.what)}</span>
+        <div class="meta">Saves to Greenhouse in <span data-left="${x.appId}">${left(x)}</span>, or when you close Docket.</div></div>
+        <div class="acts"><button type="button" class="no small" data-revert="${x.appId}">Revert</button><button type="button" class="link" data-save-now="${x.appId}">Save now</button></div></div>`).join('')}</section>`);
 
     if (!s.jobs.length) { if (!s.scorecards.length && !s.rec && !Object.keys(revealed).length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
     else {
@@ -290,14 +297,17 @@
     }));
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
-      act(b, { type: 'docket:move', appId, from, to }, `Moved to ${b.dataset.toName}.`, { type: 'docket:move', appId, from: to, to: from, undo: true });
+      const d = s.decisions.find((x) => x.appId === appId);
+      stage(appId, d ? d.name : 'Candidate', `Moving to ${b.dataset.toName}`, { type: 'docket:move', appId, from, to }, `${d ? d.name.split(' ')[0] : 'Candidate'} moved to ${b.dataset.toName}.`);
     }));
     win.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => {
       // two-step: the first click asks, the second one saves (and can still be undone)
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `Confirm: reject ${b.dataset.name.split(' ')[0]}`; b.classList.add('danger'); return; }
       const appId = Number(b.dataset.reject);
-      act(b, { type: 'docket:reject', appId }, `${b.dataset.name.split(' ')[0]} marked as not moving forward.`, { type: 'docket:unreject', appId });
+      stage(appId, b.dataset.name, 'Not moving forward', { type: 'docket:reject', appId }, `${b.dataset.name.split(' ')[0]} marked as not moving forward.`);
     }));
+    win.querySelectorAll('[data-revert]').forEach((b) => b.addEventListener('click', () => revert(Number(b.dataset.revert))));
+    win.querySelectorAll('[data-save-now]').forEach((b) => b.addEventListener('click', () => commit(Number(b.dataset.saveNow))));
     win.querySelectorAll('[data-snooze]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.snooze);
       const until = new Date(); until.setDate(until.getDate() + 1); until.setHours(9, 0, 0, 0);
@@ -327,6 +337,35 @@
     }));
   }
   const reminder = (c) => `Hi ${c.interviewer ? c.interviewer.first : ''}, could you submit your ${c.round} scorecard for ${c.candidate} (${c.job})? It's been ${days(c.days)} and the team goal is ${c.goal} days. Thanks!`;
+
+  // ---------- staged decisions ----------
+  // Move and reject don't hit the ATS straight away. They wait here for 5 minutes (or until you close Docket),
+  // so a misclick can be reverted before anyone else sees it.
+  const HOLD = 5 * 60 * 1000;
+  const staged = {};   // appId → { appId, name, what, msg, ok, at }
+  const left = (x) => { const ms = Math.max(0, x.at + HOLD - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60; return `${m}:${String(sec).padStart(2, '0')}`; };
+  function stage(appId, name, what, msg, ok) {
+    staged[appId] = { appId, name, what, msg, ok, at: Date.now() };
+    badge(); draw();
+    say(`${what}: ${name.split(' ')[0]}. Saves in 5 minutes.`, { label: 'Revert', run: () => revert(appId) });
+  }
+  function revert(appId) {
+    const x = staged[appId]; if (!x) return;
+    delete staged[appId]; badge(); if (open) draw();
+    say(`Reverted. Nothing was sent for ${x.name.split(' ')[0]}.`);
+  }
+  async function commit(appId, quiet) {
+    const x = staged[appId]; if (!x) return;
+    delete staged[appId];
+    try { await ask(x.msg); await load(); if (!quiet) say(x.ok + ' Saved in Greenhouse.'); }
+    catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save: ${e.message}`); }
+  }
+  function commitAll() { const ids = Object.keys(staged).map(Number); ids.forEach((id) => commit(id, ids.length > 1)); if (ids.length > 1) say(`${ids.length} decisions saved in Greenhouse.`); }
+  setInterval(() => {
+    Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) commit(x.appId); });
+    if (open) win.querySelectorAll('[data-left]').forEach((n) => { const x = staged[n.dataset.left]; if (x) n.textContent = left(x); });
+  }, 1000);
+  window.addEventListener('pagehide', commitAll);   // leaving the page counts as closing Docket
 
   // every save shows what happened, with Undo for a few seconds when it can be reversed
   async function act(btn, msg, ok, undoMsg) {
