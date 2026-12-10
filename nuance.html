@@ -1178,6 +1178,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .nu-phones .live-phone{ background:#161513; box-shadow:0 0 0 1px rgba(201,149,94,.3), 0 30px 60px rgba(0,0,0,.45); border-radius:34px; }
   @media (max-width:1100px){ .nu-grid{ grid-template-columns:1fr; } .nu-phones{ justify-content:flex-start; } }
   @media (max-width:700px){ .nu-phones figure:nth-child(3){ display:none; } }
+  /* Figma screens in a phone frame, same shape as the coded phone */
+  .fig-phone{ --ph:min(440px, calc(100vh - 330px)); height:var(--ph); width:calc(var(--ph) * 406 / 860); padding:7px; border-radius:34px; background:#161513; box-shadow:0 0 0 1px rgba(201,149,94,.3), 0 30px 60px rgba(0,0,0,.45); box-sizing:border-box; }
+  .fig-phone img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:28px; }
+  .nu-phones figcaption{ margin-top:12px; font-family:'Lato',sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--linen) !important; }
+  .nu-phones figcaption span{ color:var(--amber); margin-right:4px; }
+  /* the coded phone a little smaller */
+  .nu-phones.single .live-phone{ --ph:min(560px, calc(100vh - 320px)) !important; }
 </style>
 </head>
 <body>
@@ -1262,9 +1269,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           <ol class="nu-flows"><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A888&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>01</span><div><b>Discover</b><p>Search and filter by your shade, values and skin type.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1348&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>02</span><div><b>Match</b><p>A short quiz finds your shade across brands.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1118&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>03</span><div><b>Routines</b><p>See which products clash, and fix them in one place.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=1191%3A262&amp;starting-point-node-id=1191%3A1533&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>04</span><div><b>Desktop web</b><p>The same app, laid out for a wider screen.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li></ol>
         </div>
         <div class="nu-phones">
-          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#discover" title="Nuance Discover screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>01 Discover</figcaption></figure>
-          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#match" title="Nuance shade quiz screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>02 Match</figcaption></figure>
-          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#routines" title="Nuance routine screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>03 Routines</figcaption></figure>
+          <figure><div class="fig-phone"><img src="img/nuance_fig_discover.jpg" alt="Figma: search results for concealer, with filters and product cards" loading="lazy"></div><figcaption><span>01</span> Discover</figcaption></figure>
+          <figure><div class="fig-phone"><img src="img/nuance_fig_match.jpg" alt="Figma: shade quiz, step 1, choosing where you fall on the skin tone spectrum" loading="lazy"></div><figcaption><span>02</span> Match</figcaption></figure>
+          <figure><div class="fig-phone"><img src="img/nuance_fig_routines.jpg" alt="Figma: Everyday Makeup routine with a concealer flagged as not compatible with skin prep" loading="lazy"></div><figcaption><span>03</span> Routines</figcaption></figure>
         </div>
       </div>
     </div>
