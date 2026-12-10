@@ -127,12 +127,12 @@
     $('.ping').hidden = !onPage.length;
     launcher.title = onPage.length ? `Docket: ${onPage.map((k) => k.name).join(', ')} on this page` : `Docket (${KEYS})`;
   }
-  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed && !staged[d.appId]) : []);
+  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed) : []);
   const owedCards = () => (s ? s.scorecards : []);
   const recStuck = () => (s && s.rec ? s.rec.chase.length + s.rec.waiting.filter((w) => w.days >= w.goal).length : 0);
   let revealed = {};   // appId → the other scorecards, once you've submitted yours
   function badge() {
-    const n = waiting().length + owedCards().length + recStuck();
+    const n = waiting().filter((d) => !staged[d.appId]).length + owedCards().length + recStuck();
     const c = $('.count'); c.hidden = !n; c.textContent = n;
     c.classList.toggle('late', waiting().some((d) => d.days > d.goal) || owedCards().some((x) => x.days > x.goal));
     if (lastCount !== null && n !== lastCount) live.textContent = `Docket: ${n} ${n === 1 ? 'thing' : 'things'} waiting on you.`;
@@ -201,15 +201,10 @@
       <li><span><b>${esc(k.name)}</b> <span class="meta">${esc(k.job)} · ${esc(k.stage)}</span></span>
         <span class="st">${esc(k.status)} · ${days(k.days)}</span></li>`).join('')}</ul></section>`);
 
-    const st = Object.values(staged);
-    if (st.length) parts.push(`<section class="staged"><h3>Saving soon</h3>${st.map((x) => `
-      <div class="stg"><div><b>${esc(x.name)}</b> <span class="meta">${esc(x.what)}</span>
-        <div class="meta">Saves to Greenhouse in <span data-left="${x.appId}">${left(x)}</span>, or when you close Docket.</div></div>
-        <div class="acts"><button type="button" class="no small" data-revert="${x.appId}">Revert</button><button type="button" class="link" data-save-now="${x.appId}">Save now</button></div></div>`).join('')}</section>`);
-
     if (!s.jobs.length) { if (!s.scorecards.length && !s.rec && !Object.keys(revealed).length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
     else {
-      parts.push(`<section><h3>${owed.length ? `${owed.length} ${owed.length === 1 ? 'decision' : 'decisions'} waiting on you` : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
+      const left = owed.filter((d) => !staged[d.appId]).length;
+      parts.push(`<section><h3>${left ? `${left} ${left === 1 ? 'decision' : 'decisions'} waiting on you` : owed.length ? 'All decided' : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
       if (s.chase.length) parts.push(`<section><h3>Holding things up</h3><ul class="chase">${s.chase.map((c, i) => `
         <li><div><b>${esc(c.interviewer ? c.interviewer.name : 'Someone')}</b> owes ${esc(c.round)} feedback on ${esc(c.candidate)}
           <span class="meta">${days(c.days)} ${tag(c.days, c.goal)}</span></div>
@@ -229,10 +224,10 @@
     return `<article class="card">
       <div class="r"><b class="nm">${esc(d.name)}</b>${here ? '<span class="here-tag">On this page</span>' : d.interviews.total ? `<span class="meta">${d.interviews.done}/${d.interviews.total} interviews</span>` : ''}</div>
       <div class="meta">${esc(d.stage)} · waiting ${days(d.days)} ${tag(d.days, d.goal)}${d.tally ? ` · ${esc(d.tally)}` : ''}</div>
-      <div class="acts">
+      ${staged[d.appId] ? `<div class="decided" role="status"><span class="ok" aria-hidden="true">✓</span><span>${esc(staged[d.appId].done)}</span><button type="button" class="link" data-revert="${d.appId}">Revert</button></div>` : `<div class="acts">
         ${d.next ? `<button type="button" class="go" data-move="${d.appId}" data-from="${d.stageId}" data-to="${d.next.id}" data-to-name="${esc(d.next.name)}">Move to ${esc(d.next.name)}</button>` : ''}
         <button type="button" class="no" data-reject="${d.appId}" data-name="${esc(d.name)}">Not moving forward</button>
-      </div>
+      </div>`}
       ${d.interviews.pending ? '<div class="partial">One interview or scorecard is still to come, so this can still change.</div>' : ''}
       ${d.cards && d.cards[0] ? `<div class="latest"><div class="meta">Latest · <b>${esc(d.cards[0].by)}</b> · ${esc(d.cards[0].round)} <span class="vote ${d.cards[0].positive ? 'pos' : 'neg'}">${esc(d.cards[0].rating)}</span></div>
         ${d.cards[0].strengths ? `<p><span>What went well:</span> ${esc(d.cards[0].strengths)}</p>` : ''}${d.cards[0].concerns ? `<p><span>Main concern:</span> ${esc(d.cards[0].concerns)}</p>` : ''}</div>
@@ -298,16 +293,15 @@
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
       const d = s.decisions.find((x) => x.appId === appId);
-      stage(appId, d ? d.name : 'Candidate', `Moving to ${b.dataset.toName}`, { type: 'docket:move', appId, from, to }, `${d ? d.name.split(' ')[0] : 'Candidate'} moved to ${b.dataset.toName}.`);
+      stage(appId, d ? d.name : 'Candidate', `Moved to ${b.dataset.toName}`, { type: 'docket:move', appId, from, to });
     }));
     win.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => {
       // two-step: the first click asks, the second one saves (and can still be undone)
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `Confirm: reject ${b.dataset.name.split(' ')[0]}`; b.classList.add('danger'); return; }
       const appId = Number(b.dataset.reject);
-      stage(appId, b.dataset.name, 'Not moving forward', { type: 'docket:reject', appId }, `${b.dataset.name.split(' ')[0]} marked as not moving forward.`);
+      stage(appId, b.dataset.name, 'Marked as not moving forward', { type: 'docket:reject', appId });
     }));
     win.querySelectorAll('[data-revert]').forEach((b) => b.addEventListener('click', () => revert(Number(b.dataset.revert))));
-    win.querySelectorAll('[data-save-now]').forEach((b) => b.addEventListener('click', () => commit(Number(b.dataset.saveNow))));
     win.querySelectorAll('[data-snooze]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.snooze);
       const until = new Date(); until.setDate(until.getDate() + 1); until.setHours(9, 0, 0, 0);
@@ -339,32 +333,28 @@
   const reminder = (c) => `Hi ${c.interviewer ? c.interviewer.first : ''}, could you submit your ${c.round} scorecard for ${c.candidate} (${c.job})? It's been ${days(c.days)} and the team goal is ${c.goal} days. Thanks!`;
 
   // ---------- staged decisions ----------
-  // Move and reject don't hit the ATS straight away. They wait here for 5 minutes (or until you close Docket),
-  // so a misclick can be reverted before anyone else sees it.
+  // Move and reject show as done straight away, with Revert on the card. The change is held back from the ATS
+  // for a few minutes (or until you close Docket), so a misclick can be reverted before anyone else sees it.
   const HOLD = 5 * 60 * 1000;
-  const staged = {};   // appId → { appId, name, what, msg, ok, at }
-  const left = (x) => { const ms = Math.max(0, x.at + HOLD - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60; return `${m}:${String(sec).padStart(2, '0')}`; };
-  function stage(appId, name, what, msg, ok) {
-    staged[appId] = { appId, name, what, msg, ok, at: Date.now() };
+  const staged = {};   // appId → { appId, name, done, msg, at }
+  function stage(appId, name, done, msg) {
+    staged[appId] = { appId, name, done, msg, at: Date.now() };
     badge(); draw();
-    say(`${what}: ${name.split(' ')[0]}. Saves in 5 minutes.`, { label: 'Revert', run: () => revert(appId) });
+    say(`${name.split(' ')[0]} ${done.charAt(0).toLowerCase() + done.slice(1)}.`, { label: 'Revert', run: () => revert(appId) });
   }
   function revert(appId) {
-    const x = staged[appId]; if (!x) return;
+    if (!staged[appId]) return;
     delete staged[appId]; badge(); if (open) draw();
-    say(`Reverted. Nothing was sent for ${x.name.split(' ')[0]}.`);
+    say('Reverted.');
   }
-  async function commit(appId, quiet) {
+  async function commit(appId) {
     const x = staged[appId]; if (!x) return;
     delete staged[appId];
-    try { await ask(x.msg); await load(); if (!quiet) say(x.ok + ' Saved in Greenhouse.'); }
-    catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save: ${e.message}`); }
+    try { await ask(x.msg); await load(); }
+    catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save ${x.name.split(' ')[0]}: ${e.message}`); }
   }
-  function commitAll() { const ids = Object.keys(staged).map(Number); ids.forEach((id) => commit(id, ids.length > 1)); if (ids.length > 1) say(`${ids.length} decisions saved in Greenhouse.`); }
-  setInterval(() => {
-    Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) commit(x.appId); });
-    if (open) win.querySelectorAll('[data-left]').forEach((n) => { const x = staged[n.dataset.left]; if (x) n.textContent = left(x); });
-  }, 1000);
+  function commitAll() { Object.keys(staged).map(Number).forEach(commit); }
+  setInterval(() => { Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) commit(x.appId); }); }, 5000);
   window.addEventListener('pagehide', commitAll);   // leaving the page counts as closing Docket
 
   // every save shows what happened, with Undo for a few seconds when it can be reversed
