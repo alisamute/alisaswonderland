@@ -263,7 +263,50 @@ self.HarvestMock = (() => {
                             : { entered_at: t, exited_at: null, days_in_stage: 0, current: true, updated_at: t });
     Object.assign(app, { job_interview_stage_id: to.id, stage_id: row.id, stage_name: to.name,
       needs_decision: back ? back.needs : to.name === 'Hiring Manager Review', updated_at: t, last_activity_at: t, _prev: back ? null : prev });
+    if (back) undoRound(db, back.round);
+    else prev.round = startRound(db, app, to, actor, t);
     return empty(204);
+  }
+
+  // demo pipeline: moving into an interview round hands the candidate to that round's interviewer, whose
+  // scorecard is then due (the interview counts as just held). Their scorecard sends the candidate back to the
+  // hiring manager (see createScorecard). Reference checks go to the recruiter the same way.
+  const ROUND_OWNER = {
+    11: { 'Recruiter Screen': 'recruiter', 'Portfolio Review': 'hm', 'Design Exercise': 'Rae Lindqvist', 'Team Panel': 'Marcus Webb', 'Reference Check': 'recruiter' },
+    12: { 'Recruiter Screen': 'recruiter', Coding: 'Ken Ito', 'System Design': 'Marcus Webb', 'Reference Check': 'recruiter' },
+    13: { 'Recruiter Screen': 'recruiter', 'Product Sense': 'Rae Lindqvist', Execution: 'Ken Ito', 'Reference Check': 'recruiter' },
+  };
+  function startRound(db, app, to, actor, t) {
+    const job = db.jobs.find((j) => j.id === app.job_id);
+    const owner = (ROUND_OWNER[job.department_id] || {})[to.name];
+    if (!owner) return null;
+    const cfv = (k) => job.custom_fields && job.custom_fields[k] ? job.custom_fields[k].value : null;
+    const userId = owner === 'recruiter' ? cfv('recruiter') : owner === 'hm' ? cfv('hiring_manager') : (db.users.find((u) => u.name === owner) || {}).id;
+    if (!userId) return null;
+    const ago = new Date(Date.now() - 3600000).toISOString(), end = new Date().toISOString();
+    let iv = db.interviews.find((i) => i.application_id === app.id && i._stage_id === to.id && i.status === 'scheduled');
+    if (iv) {
+      const was = { id: iv.id, status: iv.status, starts_at: iv.starts_at, ends_at: iv.ends_at };
+      Object.assign(iv, { status: 'awaiting_feedback', starts_at: ago, ends_at: end, updated_at: t });
+      return { existing: was };
+    }
+    iv = { id: db._seq++, application_id: app.id, job_id: app.job_id, job_interview_id: to.id * 10 + 2, organizer_id: cfv('recruiter'),
+      starts_at: ago, ends_at: end, scheduled_at: t, availability_received_at: null, all_day_start_on: null, all_day_end_on: null,
+      location: 'Video call', external_event_id: null, video_conferencing_url: null, status: 'awaiting_feedback', created_at: t, updated_at: t, _stage_id: to.id };
+    db.interviews.push(iv);
+    const row = { id: db._seq++, interview_id: iv.id, user_id: userId, scorecard_id: null };
+    db.interviewers.push(row);
+    return { created: iv.id, row: row.id };
+  }
+  function undoRound(db, round) {
+    if (!round) return;
+    if (round.created) {
+      db.interviews = db.interviews.filter((i) => i.id !== round.created);
+      db.interviewers = db.interviewers.filter((r) => r.id !== round.row);
+    } else if (round.existing) {
+      const iv = db.interviews.find((i) => i.id === round.existing.id);
+      if (iv) Object.assign(iv, round.existing);
+    }
   }
 
   function reject(db, id, body) {

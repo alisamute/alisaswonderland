@@ -70,7 +70,8 @@ self.SEED = {
         { round: 'Design exercise', by: 'rae', status: 'done', daysAgo: 10, scores: [5, 4, 3, 5], vote: 'Strong yes',
           plus: 'Best handling of edge cases this round, by a lot.', minus: 'Worked mostly alone. Checked in with us late.' },
         { round: 'Team panel', by: 'marcus', status: 'done', daysAgo: 5, scores: [5, 4, 4.2, 5], vote: 'Yes',
-          plus: 'Very strong with engineers on feasibility.', minus: 'PM on the panel felt he brushed off a product question.' } ] },
+          plus: 'Very strong with engineers on feasibility.', minus: 'PM on the panel felt he brushed off a product question.' } ,
+        { round: 'Reference check', by: 'sam', status: 'due', daysAgo: 1 } ] },
 
     { id: 'CAND-0420', job: 'REQ-2291', name: 'Hannah Okafor', background: '7 yrs · ex-Atlassian', location: 'Austin, TX',
       stage: 'Interviewing', waitingOn: 'rae', waitingDays: 3, appliedDays: 19,

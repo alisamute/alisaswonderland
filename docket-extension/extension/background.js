@@ -61,7 +61,9 @@ async function summary() {
     const best = [...sc].sort((x, y) => RANK[y.candidate_rating] - RANK[x.candidate_rating])[0];
     const worst = [...sc].sort((x, y) => RANK[x.candidate_rating] - RANK[y.candidate_rating])[0];
     const jobStages = stages.filter((s) => s.job_id === a.job_id).sort((x, y) => x.sort_order - y.sort_order);
-    const next = jobStages[jobStages.findIndex((s) => s.id === a.job_interview_stage_id) + 1];
+    const here = jobStages.findIndex((s) => s.id === a.job_interview_stage_id);
+    // the hiring manager is the one deciding, so "Hiring Manager Review" is never the next step to offer them
+    const next = jobStages.slice(here + 1).find((s) => s.name !== 'Hiring Manager Review');
     const tally = Object.entries(sc.reduce((m, s) => ((m[s.candidate_rating] = (m[s.candidate_rating] || 0) + 1), m), {}))
       .sort((x, y) => RANK[y[0]] - RANK[x[0]]).map(([k, n]) => `${n} ${RATING[k]}`).join(' · ');
     return {

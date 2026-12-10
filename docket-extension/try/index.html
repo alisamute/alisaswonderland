@@ -237,18 +237,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.6.8"></script>
+<script src="shim.js?v=0.6.9"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.6.8"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.6.8"></script>
-<script src="../extension/mock/harvest-client.js?v=0.6.8"></script>
-<script src="../extension/background.js?v=0.6.8"></script>
+<script src="../extension/mock/data.js?v=0.6.9"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.6.9"></script>
+<script src="../extension/mock/harvest-client.js?v=0.6.9"></script>
+<script src="../extension/background.js?v=0.6.9"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.6.8"></script>
+<script src="../extension/content.js?v=0.6.9"></script>
 
 <script>
 (() => {
