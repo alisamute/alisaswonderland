@@ -1072,6 +1072,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .live-phone{ background:#1C2A20; box-shadow:0 20px 50px rgba(28,42,32,.25); }
   .live-phone iframe{ background:#FBF7EF; }
   .live-copy b{ color:var(--pink); }
+  /* every slide keeps clear of the logo in the top-left corner (desktop) */
+  @media (min-width:761px){ section.slide:not([data-title="Cover"]){ padding-top:clamp(96px,13vh,124px) !important; } }
 </style>
 </head>
 <body>

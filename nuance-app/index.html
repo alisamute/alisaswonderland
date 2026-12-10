@@ -357,6 +357,18 @@
   document.addEventListener('submit',function(e){ if(e.target.id==='searchForm'){ e.preventDefault(); S.q=$('q').value.trim(); S.filter='All'; go('shop'); } });
   $('sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg') $('sheetBg').classList.remove('show'); });
   $('reset').addEventListener('click',function(){ S=fresh(); history=[]; render(); toast('Demo reset'); });
+  // open on a given screen: nuance-app/#discover, #match, #routines, #reviews
+  function fromHash(){
+    var h=(location.hash||'').slice(1);
+    if(h==='discover'){ S.filter='All'; S.q=''; S.view='shop'; }
+    else if(h==='match'){ S.quiz={step:0,tone:null,depth:null,type:null,values:[]}; S.view='quiz'; }
+    else if(h==='routines'){ S.view='routine'; }
+    else if(h==='reviews'){ S.product='p1'; S.pickShade=null; S.view='product'; }
+    else return false;
+    history.length=0; return true;
+  }
+  fromHash();
+  addEventListener('hashchange', function(){ if(fromHash()){ render(); screen.scrollTop=0; } });
   render();
 })();
 </script>
