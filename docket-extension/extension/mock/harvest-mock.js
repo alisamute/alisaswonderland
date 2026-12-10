@@ -331,6 +331,13 @@ self.HarvestMock = (() => {
       const iv = db.interviews.find((i) => i.application_id === app.id && i._stage_id === kit.job_interview_stage_id && i.status === 'awaiting_feedback');
       if (iv) { iv.status = 'complete'; iv.updated_at = t; const row = db.interviewers.find((r) => r.interview_id === iv.id && r.user_id === body.interviewer_id); if (row) row.scorecard_id = sc.id; }
       app.last_activity_at = t;
+      // with no other feedback still owed, the candidate goes back to the hiring manager to decide
+      const stillOwed = db.interviews.some((i) => i.application_id === app.id && i.status === 'awaiting_feedback');
+      if (!stillOwed && app.status === 'in_process' && !app.needs_decision) {
+        app.needs_decision = true; app.updated_at = t;
+        const cur = db.application_stages.find((r) => r.application_id === app.id && r.current);
+        if (cur) { cur.days_in_stage = 0; cur.updated_at = t; }
+      }
     }
     return json(201, strip(sc));
   }

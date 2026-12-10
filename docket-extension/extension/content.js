@@ -80,7 +80,7 @@
 
   // ---------- open / close / keyboard ----------
   function setOpen(v, focus = true) {
-    if (!v && open) commitAll();   // closing Docket saves anything still staged
+    if (!v && open) { commitAll(); unstick(); }   // closing Docket saves anything still staged; Revert stays a few seconds more
     open = v; win.hidden = !v; launcher.setAttribute('aria-expanded', String(v));
     launcher.setAttribute('aria-label', v ? 'Close Docket' : 'Open Docket');
     if (v) { draw(); if (focus) win.querySelector('.close').focus({ preventScroll: true }); }
@@ -127,12 +127,12 @@
     $('.ping').hidden = !onPage.length;
     launcher.title = onPage.length ? `Docket: ${onPage.map((k) => k.name).join(', ')} on this page` : `Docket (${KEYS})`;
   }
-  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed) : []);
+  const waiting = () => (s ? s.decisions.filter((d) => d.needsDecision && !d.snoozed && !staged[d.appId]) : []);
   const owedCards = () => (s ? s.scorecards : []);
   const recStuck = () => (s && s.rec ? s.rec.chase.length + s.rec.waiting.filter((w) => w.days >= w.goal).length : 0);
   let revealed = {};   // appId → the other scorecards, once you've submitted yours
   function badge() {
-    const n = waiting().filter((d) => !staged[d.appId]).length + owedCards().length + recStuck();
+    const n = waiting().length + owedCards().length + recStuck();
     const c = $('.count'); c.hidden = !n; c.textContent = n;
     c.classList.toggle('late', waiting().some((d) => d.days > d.goal) || owedCards().some((x) => x.days > x.goal));
     if (lastCount !== null && n !== lastCount) live.textContent = `Docket: ${n} ${n === 1 ? 'thing' : 'things'} waiting on you.`;
@@ -154,7 +154,7 @@
     const others = s.decisions.filter((d) => !d.needsDecision);
     const onPageIds = new Set(onPage.map((k) => k.appId));
     const cardIds = new Set(owed.map((d) => d.appId));
-    const pageOnly = onPage.filter((k) => !cardIds.has(k.appId));   // people already shown as a decision get a tag instead
+    const pageOnly = onPage.filter((k) => !cardIds.has(k.appId) && !staged[k.appId]);   // people already shown as a decision get a tag instead
     const parts = [];
 
     if (!s.flags.seenIntro) parts.push(`<section class="intro"><b>Docket keeps hiring moving.</b>
@@ -203,8 +203,7 @@
 
     if (!s.jobs.length) { if (!s.scorecards.length && !s.rec && !Object.keys(revealed).length) parts.push(`<p class="empty">Nothing is waiting on you right now. Docket will let you know when a scorecard or decision is yours.</p>`); }
     else {
-      const left = owed.filter((d) => !staged[d.appId]).length;
-      parts.push(`<section><h3>${left ? `${left} ${left === 1 ? 'decision' : 'decisions'} waiting on you` : owed.length ? 'All decided' : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
+      parts.push(`<section><h3>${owed.length ? `${owed.length} ${owed.length === 1 ? 'decision' : 'decisions'} waiting on you` : 'Nothing is waiting on you'}</h3>${owed.map((d) => card(d, onPageIds.has(d.appId))).join('') || '<p class="empty">Docket will let you know when a candidate is ready for you.</p>'}</section>`);
       if (s.chase.length) parts.push(`<section><h3>Holding things up</h3><ul class="chase">${s.chase.map((c, i) => `
         <li><div><b>${esc(c.interviewer ? c.interviewer.name : 'Someone')}</b> owes ${esc(c.round)} feedback on ${esc(c.candidate)}
           <span class="meta">${days(c.days)} ${tag(c.days, c.goal)}</span></div>
@@ -221,17 +220,13 @@
 
   // the main buttons sit right under the name so they're visible without scrolling
   function card(d, here) {
-    // once you've decided, the card shrinks to the name and the decision, with Revert. The rest no longer matters.
-    if (staged[d.appId]) return `<article class="card done">
-      <div class="r"><b class="nm">${esc(d.name)}</b><span class="meta">${esc(d.stage)}</span></div>
-      <div class="decided" role="status"><span class="ok" aria-hidden="true">✓</span><span>${esc(staged[d.appId].done)}</span><button type="button" class="link" data-revert="${d.appId}">Revert</button></div></article>`;
     return `<article class="card">
       <div class="r"><b class="nm">${esc(d.name)}</b>${here ? '<span class="here-tag">On this page</span>' : d.interviews.total ? `<span class="meta">${d.interviews.done}/${d.interviews.total} interviews</span>` : ''}</div>
       <div class="meta">${esc(d.stage)} · waiting ${days(d.days)} ${tag(d.days, d.goal)}${d.tally ? ` · ${esc(d.tally)}` : ''}</div>
-      ${staged[d.appId] ? `<div class="decided" role="status"><span class="ok" aria-hidden="true">✓</span><span>${esc(staged[d.appId].done)}</span><button type="button" class="link" data-revert="${d.appId}">Revert</button></div>` : `<div class="acts">
+      <div class="acts">
         ${d.next ? `<button type="button" class="go" data-move="${d.appId}" data-from="${d.stageId}" data-to="${d.next.id}" data-to-name="${esc(d.next.name)}">Move to ${esc(d.next.name)}</button>` : ''}
         <button type="button" class="no" data-reject="${d.appId}" data-name="${esc(d.name)}">Not moving forward</button>
-      </div>`}
+      </div>
       ${d.interviews.pending ? '<div class="partial">One interview or scorecard is still to come, so this can still change.</div>' : ''}
       ${d.cards && d.cards[0] ? `<div class="latest"><div class="meta">Latest · <b>${esc(d.cards[0].by)}</b> · ${esc(d.cards[0].round)} <span class="vote ${d.cards[0].positive ? 'pos' : 'neg'}">${esc(d.cards[0].rating)}</span></div>
         ${d.cards[0].strengths ? `<p><span>What went well:</span> ${esc(d.cards[0].strengths)}</p>` : ''}${d.cards[0].concerns ? `<p><span>Main concern:</span> ${esc(d.cards[0].concerns)}</p>` : ''}</div>
@@ -305,7 +300,6 @@
       const appId = Number(b.dataset.reject);
       stage(appId, b.dataset.name, 'Marked as not moving forward', { type: 'docket:reject', appId }, { type: 'docket:unreject', appId });
     }));
-    win.querySelectorAll('[data-revert]').forEach((b) => b.addEventListener('click', () => revert(Number(b.dataset.revert))));
     win.querySelectorAll('[data-snooze]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.snooze);
       const until = new Date(); until.setDate(until.getDate() + 1); until.setHours(9, 0, 0, 0);
@@ -337,16 +331,17 @@
   const reminder = (c) => `Hi ${c.interviewer ? c.interviewer.first : ''}, could you submit your ${c.round} scorecard for ${c.candidate} (${c.job})? It's been ${days(c.days)} and the team goal is ${c.goal} days. Thanks!`;
 
   // ---------- staged decisions ----------
-  // Move and reject show as done straight away, with Revert on the card. The change is held back from the ATS
+  // Move and reject take the candidate off your list straight away, with Revert in the message bar. The change is held back from the ATS
   // for a few minutes (or until you close Docket), so a misclick can be reverted before anyone else sees it.
   const HOLD = 5 * 60 * 1000;
   const staged = {};   // appId → { appId, name, done, msg, undo, at }
   const saved = {};    // decisions already sent, kept so Revert still works after Docket is closed
   function stage(appId, name, done, msg, undo) {
+    commitAll();   // only the latest decision is held back; anything before it goes through now
     delete saved[appId];
     staged[appId] = { appId, name, done, msg, undo, at: Date.now() };
     badge(); draw();
-    say(`${name.split(' ')[0]} ${done.charAt(0).toLowerCase() + done.slice(1)}.`, { label: 'Revert', run: () => revert(appId) });
+    say(`${name.split(' ')[0]} ${done.charAt(0).toLowerCase() + done.slice(1)}.`, { label: 'Revert', run: () => revert(appId), sticky: true });
   }
   async function revert(appId) {
     if (staged[appId]) { delete staged[appId]; badge(); if (open) draw(); say('Reverted.'); return; }
@@ -362,7 +357,7 @@
     catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save ${x.name.split(' ')[0]}: ${e.message}`); }
   }
   function commitAll() { Object.keys(staged).map(Number).forEach(commit); }
-  setInterval(() => { Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) commit(x.appId); }); }, 5000);
+  setInterval(() => { Object.values(staged).forEach((x) => { if (Date.now() - x.at >= HOLD) { commit(x.appId); unstick(); } }); }, 5000);
   window.addEventListener('pagehide', commitAll);   // leaving the page counts as closing Docket
 
   // every save shows what happened, with Undo for a few seconds when it can be reversed
@@ -376,6 +371,7 @@
 
   // ---------- helpers ----------
   let tt;
+  function unstick() { if (toastEl.classList.contains('on')) { clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 6500); } }
   function say(t, action) {
     toastEl.replaceChildren(document.createTextNode(t));
     toastEl.classList.toggle('has-action', !!action);
@@ -384,7 +380,7 @@
       b.addEventListener('click', () => { toastEl.classList.remove('on'); action.run(); });
       toastEl.append(b);
     }
-    toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), action ? 6500 : 3400);
+    toastEl.classList.add('on'); clearTimeout(tt); if (!(action && action.sticky)) tt = setTimeout(() => toastEl.classList.remove('on'), action ? 6500 : 3400);
   }
   function esc(x) { return String(x ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
   function days(n) { return n === 0 ? 'today' : n === 1 ? '1 day' : `${n} days`; }

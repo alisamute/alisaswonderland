@@ -237,18 +237,18 @@
 <datalist id="people-emails"></datalist>
 
 <!-- the real Docket extension code, running on this page -->
-<script src="shim.js?v=0.6.7"></script>
+<script src="shim.js?v=0.6.8"></script>
 <script>
   // the copy embedded in the case study skips the first-run welcome, so readers see decisions straight away
   if (new URLSearchParams(location.search).has('embed')) chrome.storage.local.set({ flags: { seenIntro: true } });
   window.__docketCtx = 'bg';
 </script>
-<script src="../extension/mock/data.js?v=0.6.7"></script>
-<script src="../extension/mock/harvest-mock.js?v=0.6.7"></script>
-<script src="../extension/mock/harvest-client.js?v=0.6.7"></script>
-<script src="../extension/background.js?v=0.6.7"></script>
+<script src="../extension/mock/data.js?v=0.6.8"></script>
+<script src="../extension/mock/harvest-mock.js?v=0.6.8"></script>
+<script src="../extension/mock/harvest-client.js?v=0.6.8"></script>
+<script src="../extension/background.js?v=0.6.8"></script>
 <script>window.__docketCtx = 'cs';</script>
-<script src="../extension/content.js?v=0.6.7"></script>
+<script src="../extension/content.js?v=0.6.8"></script>
 
 <script>
 (() => {
@@ -351,7 +351,7 @@
     $('#unread').hidden = !unread; $('#unread').textContent = unread;
     $('#mail-hint').textContent = `You're ${me.name}, ${me.title.toLowerCase()}. ${me.role === 'interviewer' ? 'Open Docket to see the scorecards you owe.' : 'Open an email: Docket notices which candidates it mentions.'}`;
     const count = (f) => { const o = folder; folder = f; const n = all.filter(inFolder).length; folder = o; return n; };
-    $('#folders').innerHTML = [['inbox', 'Inbox', unread], ['starred', 'Starred'], ['sent', 'Sent'], ['drafts', 'Drafts', count('drafts')], ['trash', 'Trash']]
+    $('#folders').innerHTML = [['inbox', 'Inbox'], ['starred', 'Starred'], ['sent', 'Sent'], ['drafts', 'Drafts'], ['trash', 'Trash']]
       .map(([k, l, n]) => `<button type="button" class="f" data-f="${k}" aria-current="${folder === k}"><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('');
     document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { folder = b.dataset.f; mailSel = null; renderMail(); }));
     const list = all.filter(inFolder).sort((a, b) => b.at - a.at);
