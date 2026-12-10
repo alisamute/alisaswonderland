@@ -147,3 +147,7 @@ details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
 .decided .ok { color: var(--green); font-weight: 700; }
 .decided span:nth-child(2) { flex: 1; }
 .decided .link { font-weight: 600; }
+
+/* anything you can click shows the hand cursor */
+button, summary, select, a[href], label[for], .link { cursor: pointer; }
+button[aria-disabled="true"] { cursor: default; }
