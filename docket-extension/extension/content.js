@@ -297,13 +297,13 @@
     win.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
       const appId = Number(b.dataset.move), from = Number(b.dataset.from), to = Number(b.dataset.to);
       const d = s.decisions.find((x) => x.appId === appId);
-      stage(appId, d ? d.name : 'Candidate', `Moved to ${b.dataset.toName}`, { type: 'docket:move', appId, from, to });
+      stage(appId, d ? d.name : 'Candidate', `Moved to ${b.dataset.toName}`, { type: 'docket:move', appId, from, to }, { type: 'docket:move', appId, from: to, to: from, undo: true });
     }));
     win.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => {
       // two-step: the first click asks, the second one saves (and can still be undone)
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `Confirm: reject ${b.dataset.name.split(' ')[0]}`; b.classList.add('danger'); return; }
       const appId = Number(b.dataset.reject);
-      stage(appId, b.dataset.name, 'Marked as not moving forward', { type: 'docket:reject', appId });
+      stage(appId, b.dataset.name, 'Marked as not moving forward', { type: 'docket:reject', appId }, { type: 'docket:unreject', appId });
     }));
     win.querySelectorAll('[data-revert]').forEach((b) => b.addEventListener('click', () => revert(Number(b.dataset.revert))));
     win.querySelectorAll('[data-snooze]').forEach((b) => b.addEventListener('click', () => {
@@ -340,21 +340,25 @@
   // Move and reject show as done straight away, with Revert on the card. The change is held back from the ATS
   // for a few minutes (or until you close Docket), so a misclick can be reverted before anyone else sees it.
   const HOLD = 5 * 60 * 1000;
-  const staged = {};   // appId → { appId, name, done, msg, at }
-  function stage(appId, name, done, msg) {
-    staged[appId] = { appId, name, done, msg, at: Date.now() };
+  const staged = {};   // appId → { appId, name, done, msg, undo, at }
+  const saved = {};    // decisions already sent, kept so Revert still works after Docket is closed
+  function stage(appId, name, done, msg, undo) {
+    delete saved[appId];
+    staged[appId] = { appId, name, done, msg, undo, at: Date.now() };
     badge(); draw();
     say(`${name.split(' ')[0]} ${done.charAt(0).toLowerCase() + done.slice(1)}.`, { label: 'Revert', run: () => revert(appId) });
   }
-  function revert(appId) {
-    if (!staged[appId]) return;
-    delete staged[appId]; badge(); if (open) draw();
-    say('Reverted.');
+  async function revert(appId) {
+    if (staged[appId]) { delete staged[appId]; badge(); if (open) draw(); say('Reverted.'); return; }
+    const x = saved[appId]; if (!x) return;   // already sent (Docket was closed): undo it in the ATS
+    delete saved[appId];
+    try { await ask(x.undo); await load(); say('Reverted.'); }
+    catch (e) { say(`Couldn't revert: ${e.message}`); }
   }
   async function commit(appId) {
     const x = staged[appId]; if (!x) return;
     delete staged[appId];
-    try { await ask(x.msg); await load(); }
+    try { await ask(x.msg); saved[appId] = x; await load(); }
     catch (e) { staged[appId] = x; badge(); if (open) draw(); say(`Couldn't save ${x.name.split(' ')[0]}: ${e.message}`); }
   }
   function commitAll() { Object.keys(staged).map(Number).forEach(commit); }
