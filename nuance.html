@@ -1185,6 +1185,10 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .nu-phones figcaption span{ color:var(--amber); margin-right:4px; }
   /* the coded phone a little smaller */
   .nu-phones.single .live-phone{ --ph:min(560px, calc(100vh - 320px)) !important; }
+  /* coded phone and Figma screens share one thin frame */
+  section.slide[data-title="Prototype"] .live-phone{ padding:4px !important; border-radius:32px !important; --screen-r:28px; background:#161513 !important; box-shadow:0 0 0 1px rgba(201,149,94,.3), 0 30px 60px rgba(0,0,0,.45) !important; }
+  .fig-phone{ padding:4px !important; border-radius:32px !important; }
+  .fig-phone img{ border-radius:28px !important; }
 </style>
 </head>
 <body>
@@ -2309,7 +2313,7 @@ window.lxSetup = function(){
 <script>
 /* scale the 390 x 844 app screen to whatever size the phone frame is */
 (function(){
-  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var k=(p.clientWidth-16)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(30/k)+'px'; } }
+  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var cs=getComputedStyle(p), pad=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.getPropertyValue('--screen-r'))||30; f.style.top=f.style.left=pad+'px'; var k=(p.clientWidth-2*pad)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(r/k)+'px'; } }
   var phones=[].slice.call(document.querySelectorAll('.live-phone'));
   if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ fit(e.target); }); }); phones.forEach(function(p){ ro.observe(p); }); }
   phones.forEach(fit); addEventListener('resize', function(){ phones.forEach(fit); });

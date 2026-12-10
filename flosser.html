@@ -1158,6 +1158,8 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .ex-copy .ex-sub, .live-copy .ex-sub{ margin:0 0 4px; }
   @media (max-width:1100px){ section[data-title="The Experience"] .live-app{ grid-template-columns:1fr; } }
   section[data-title="The Experience"] .live-app .live-phone{ --ph:min(560px, calc(100vh - 320px)) !important; }
+  /* coded phone framed like the screen pictures */
+  section[data-title="The Experience"] .live-phone{ padding:0 !important; --screen-r:28px; border-radius:28px !important; background:#FBF7EF !important; border:1px solid var(--line); box-shadow:0 20px 40px rgba(0,0,0,.08) !important; overflow:hidden; }
 </style>
 </head>
 <body>
@@ -2838,7 +2840,7 @@ window.lxSetup = function(){
 <script>
 /* scale the 390 x 844 app screen to whatever size the phone frame is */
 (function(){
-  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var k=(p.clientWidth-16)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(30/k)+'px'; } }
+  function fit(p){ var f=p.querySelector('iframe'); if(!f) return; var cs=getComputedStyle(p), pad=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.getPropertyValue('--screen-r'))||30; f.style.top=f.style.left=pad+'px'; var k=(p.clientWidth-2*pad)/390; if(k>0){ f.style.transform='scale('+k+')'; f.style.borderRadius=(r/k)+'px'; } }
   var phones=[].slice.call(document.querySelectorAll('.live-phone'));
   if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(function(e){ fit(e.target); }); }); phones.forEach(function(p){ ro.observe(p); }); }
   phones.forEach(fit); addEventListener('resize', function(){ phones.forEach(fit); });
