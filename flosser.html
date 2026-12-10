@@ -1123,6 +1123,40 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   /* the "Try it right here" text lines up with the top of the phone, not its middle */
   .pt-grid.coded, .live-app{ align-items:start !important; }
   .pt-grid.coded .pt-copy, .live-app .live-copy{ padding-top:clamp(8px,3vh,28px); }
+  /* the three screens match the coded phone's size */
+  #ex-screens div[style*="width:min(180px,27vw)"]{ width:min(225px,21vw,calc((100vh - 330px) * 0.47)) !important; border-radius:30px !important; }
+  #ex-screens div[style*="max-width:min(200px,28vw)"]{ max-width:min(250px,24vw) !important; }
+  #ex-screens > h2{ margin-bottom:6px !important; }
+  .ex-sub{ font-size:14px; color:var(--muted); max-width:720px; margin:0 0 18px; line-height:1.55; }
+  #ex-screens > div[style*="gap:36px"]{ gap:clamp(24px,4vw,56px) !important; }
+  #ex-screens .meta-label{ margin-top:14px !important; }
+  /* screens tab mirrors the coded tab: words on the left, big phones on the right */
+  .ex-grid{ display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:start; max-width:1160px; }
+  .ex-copy{ padding-top:clamp(8px,3vh,28px); }
+  .ex-steps{ list-style:none; margin:16px 0 22px; padding:0; }
+  .ex-steps li{ display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start; padding:11px 0; border-bottom:1px solid var(--line); }
+  .ex-steps li:last-child{ border-bottom:0; }
+  .ex-steps span{ font-family:'Manrope',sans-serif; font-weight:800; font-size:13px; color:var(--pink); padding-top:2px; }
+  .ex-steps p{ margin:0; font-size:14px; line-height:1.55; color:var(--ink); }
+  .ex-steps b{ font-weight:800; }
+  .ex-phones{ display:flex; gap:clamp(14px,2vw,26px); justify-content:center; align-items:flex-start; }
+  .ex-phones figure{ margin:0; text-align:center; }
+  .ex-phones img{ display:block; height:min(503px, calc(100vh - 280px)); width:auto; border-radius:28px; border:1px solid var(--line); box-shadow:0 20px 40px rgba(0,0,0,.08); }
+  .ex-phones figcaption{ margin-top:10px; font-family:'Manrope',sans-serif; font-weight:800; font-size:12px; color:var(--pink); }
+  @media (max-width:1100px){ .ex-grid{ grid-template-columns:1fr; } .ex-phones img{ height:auto; width:min(220px,28vw); } }
+  .ex-phones figure{ flex:1 1 0; min-width:0; max-width:232px; }
+  .ex-phones img{ width:100% !important; height:auto !important; max-height:calc(100vh - 290px); object-fit:contain; }
+  /* screens + coded tabs share one layout; bigger phones; solid Figma button */
+  .ex-grid{ grid-template-columns:minmax(0,340px) minmax(0,1fr) !important; gap:clamp(24px,3vw,44px) !important; }
+  .ex-phones{ gap:16px !important; }
+  .ex-phones figure{ max-width:240px !important; }
+  section[data-title="The Experience"] .fig-btn{ background:#3F5636; color:#fff; border-color:#3F5636; }
+  section[data-title="The Experience"] .fig-btn:hover{ background:#2F4A28; border-color:#2F4A28; color:#fff; }
+  section[data-title="The Experience"] .live-app{ display:grid !important; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:clamp(24px,3vw,44px) !important; max-width:1160px; }
+  section[data-title="The Experience"] .live-app .live-phone{ justify-self:center; }
+  section[data-title="The Experience"] .live-copy h2{ font-size:clamp(24px,3vw,32px) !important; margin:0 0 8px !important; }
+  .ex-copy .ex-sub, .live-copy .ex-sub{ margin:0 0 4px; }
+  @media (max-width:1100px){ section[data-title="The Experience"] .live-app{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -1205,51 +1239,38 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <button class="sv-tab" type="button" role="tab" id="ex-tab-app" aria-controls="ex-app" aria-selected="false">Coded prototype</button>
     </div>
     <div class="sv-panel" id="ex-screens" role="tabpanel" aria-labelledby="ex-tab-screens">
-    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px; color:#2F4A28;">Three screens, one loop.</h2>
-    <div style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
-
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_home.png" alt="Flosser home screen showing Chip the tooth mascot, a 1-day streak, and the week's flossing checklist" style="width:100%; height:auto; display:block;">
+      <div class="ex-grid">
+        <div class="ex-copy">
+          <h2 style="font-size:clamp(24px,3vw,32px); margin:0 0 8px;">Three screens, one loop.</h2>
+          <p class="ex-sub">Remember, floss, get rewarded, come back tomorrow.</p>
+          <ol class="ex-steps">
+            <li><span>01</span><p><b>Home</b> opens straight to Chip and today's streak, with no setup screen in the way.</p></li>
+            <li><span>02</span><p><b>Timer &amp; guide</b>: two minutes on the clock, so you don't rush.</p></li>
+            <li><span>03</span><p><b>Friends</b> shows everyone's streak, so you keep each other going.</p></li>
+          </ol>
+          <a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="fig-btn" target="_blank" rel="noopener">View the Figma prototype &#8599;</a>
         </div>
-        <div class="meta-label" style="margin-top:12px;">Home</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">Opens straight to Chip and today's streak, no setup screen in the way.</p>
-      </div>
-
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_timer.png" alt="Flosser timer screen with a 2-minute countdown ring and skip-timer option" style="width:100%; height:auto; display:block;">
+        <div class="ex-phones">
+          <figure><img loading="lazy" decoding="async" src="img/flosser_home.png" alt="Flosser home screen showing Chip the tooth mascot, a 1-day streak, and the week's flossing checklist"><figcaption>01</figcaption></figure>
+          <figure><img loading="lazy" decoding="async" src="img/flosser_timer.png" alt="Flosser timer screen with a 2-minute countdown ring and skip-timer option"><figcaption>02</figcaption></figure>
+          <figure><img loading="lazy" decoding="async" src="img/flosser_friends.png" alt="Flosser friends activity screen showing each friend's weekly flossing streak"><figcaption>03</figcaption></figure>
         </div>
-        <div class="meta-label" style="margin-top:12px;">Timer &amp; Guide</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">A two-minute timer so you don't rush.</p>
       </div>
-
-      <div style="text-align:center; max-width:min(200px,28vw);">
-        <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
-          <img loading="lazy" decoding="async" src="img/flosser_friends.png" alt="Flosser friends activity screen showing each friend's weekly flossing streak" style="width:100%; height:auto; display:block;">
-        </div>
-        <div class="meta-label" style="margin-top:12px;">Friends</div>
-        <p style="font-size:11.5px; color:var(--muted); margin:2px 0 0;">See how friends are keeping up with their streaks, so you can hold each other&nbsp;accountable.</p>
-      </div>
-
-    </div>
-    <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
-      <p class="try-row" style="margin-top:18px;"><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="fig-btn" target="_blank" rel="noopener">View the Figma prototype &#8599;</a></p>
     </div>
     <div class="sv-panel" id="ex-app" role="tabpanel" aria-labelledby="ex-tab-app" hidden>
     <div class="live-app" style="margin-top:0; text-align:left;">
       <div class="live-copy">
         <h2 style="font-size:clamp(24px,3vw,32px); margin:0 0 10px;">Try it right here.</h2>
-        <p style="color:var(--muted);">The real, coded app, running in the page. Things to try:</p>
-        <ul>
-          <li>Tap <b>Start Flossing</b>: the guide moves along with the two-minute timer</li>
-          <li>Tap <b>⚙</b> and preview tonight's <b>reminder</b></li>
-          <li>Open the <b>closet</b> and dress Chip up</li>
-          <li><b>Nudge</b> a friend who hasn't flossed yet</li>
-        </ul>
+        <p class="ex-sub">The real, coded app, running in the page.</p>
+        <ol class="ex-steps">
+          <li><span>01</span><p>Tap <b>Start Flossing</b> and run the two-minute timer</p></li>
+          <li><span>02</span><p>Tap <b>⚙</b> and preview tonight's <b>reminder</b></p></li>
+          <li><span>03</span><p>Open the <b>closet</b> and dress Chip up</p></li>
+          <li><span>04</span><p><b>Nudge</b> a friend who hasn't flossed yet</p></li>
+        </ol>
         <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a></p>
       </div>
-      <div class="live-phone"><iframe src="flosser-app/?v=3" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
+      <div class="live-phone"><iframe src="flosser-app/?v=4" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
     </div>
     </div>
   </section></div>

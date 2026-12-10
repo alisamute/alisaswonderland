@@ -1149,6 +1149,35 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   /* the "Try it right here" text lines up with the top of the phone, not its middle */
   .pt-grid.coded, .live-app{ align-items:start !important; }
   .pt-grid.coded .pt-copy, .live-app .live-copy{ padding-top:clamp(8px,3vh,28px); }
+  /* prototype slide, mirroring Flosser: words on the left, phones on the right */
+  section.slide[data-title="Prototype"] .sv-tabs{ margin:0 0 22px; }
+  .nu-grid{ display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:start; max-width:1160px; }
+  .nu-copy{ padding-top:clamp(4px,2vh,20px); }
+  .nu-copy h2{ font-size:clamp(26px,3vw,36px); line-height:1.12; margin:0 0 6px; }
+  .nu-copy h2 em{ color:var(--amber); }
+  .nu-sub{ margin:0 0 14px; font-size:13.5px; opacity:.65; }
+  .nu-flows{ list-style:none; margin:0 0 22px; padding:0; }
+  .nu-flows li{ border-bottom:1px solid rgba(241,229,218,.12); }
+  .nu-flows li:last-child{ border-bottom:0; }
+  .nu-flows a, .nu-flows .row{ display:grid; grid-template-columns:34px 1fr auto; gap:12px; align-items:baseline; padding:12px 6px; color:inherit; text-decoration:none; border-radius:10px; transition:background .2s; }
+  .nu-flows a:hover{ background:rgba(201,149,94,.08); }
+  .nu-flows a:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+  .nu-flows span{ font-family:'Playfair Display',serif; font-style:italic; font-size:18px; color:var(--amber); }
+  .nu-flows b{ font-family:'Playfair Display',serif; font-weight:400; font-size:18px; display:block; }
+  .nu-flows p{ margin:2px 0 0; font-size:13px; line-height:1.5; opacity:.72; }
+  .nu-flows i{ font-style:normal; font-family:'Lato',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); opacity:.55; transition:opacity .2s; }
+  .nu-flows a:hover i{ opacity:1; }
+  .nu-flows.plain .row{ grid-template-columns:34px 1fr; }
+  .nu-flows.plain p{ margin:0; font-size:14px; opacity:.9; }
+  .nu-flows.plain b{ display:inline; font-family:inherit; font-size:inherit; font-weight:700; color:var(--amber); }
+  .nu-phones{ display:flex; gap:clamp(14px,2vw,24px); justify-content:center; align-items:flex-start; }
+  .nu-phones figure{ margin:0; text-align:center; }
+  .nu-phones figcaption{ margin-top:10px; font-family:'Lato',sans-serif; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); }
+  .live-phone.mini{ --ph:min(430px, calc(100vh - 330px)) !important; background:#161513 !important; }
+  .live-phone.mini iframe{ pointer-events:none; }
+  .nu-phones .live-phone{ background:#161513; box-shadow:0 0 0 1px rgba(201,149,94,.3), 0 30px 60px rgba(0,0,0,.45); border-radius:34px; }
+  @media (max-width:1100px){ .nu-grid{ grid-template-columns:1fr; } .nu-phones{ justify-content:flex-start; } }
+  @media (max-width:700px){ .nu-phones figure:nth-child(3){ display:none; } }
 </style>
 </head>
 <body>
@@ -1218,42 +1247,42 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </div>
 
   <!-- 4. what they told us -->
-  <div class="slide-shell" style="background:#231C19;"><section class="slide" data-title="Prototype" style="background:#231C19;">
+  <div class="slide-shell"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
-    <div class="pt-head">
-      <h2>The final design, <em>designed and coded.</em></h2>
-      <div class="sv-tabs" role="tablist" aria-label="Prototype">
-        <button class="sv-tab on" type="button" role="tab" id="pt-tab-design" aria-controls="pt-design" aria-selected="true">The design</button>
-        <button class="sv-tab" type="button" role="tab" id="pt-tab-coded" aria-controls="pt-coded" aria-selected="false">Coded prototype</button>
-      </div>
+    <div class="sv-tabs" role="tablist" aria-label="Prototype">
+      <button class="sv-tab on" type="button" role="tab" id="pt-tab-design" aria-controls="pt-design" aria-selected="true">The design</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-coded" aria-controls="pt-coded" aria-selected="false">Coded prototype</button>
     </div>
 
     <div class="sv-panel" id="pt-design" role="tabpanel" aria-labelledby="pt-tab-design">
-      <div class="pt-grid">
-        <figure class="pt-shot"><img loading="lazy" decoding="async" src="img/nuancecover.png" alt="Nuance on a laptop and a phone: the dark home screen with Your Beauty, Elevated, a search bar and the Take the Quiz card"></figure>
-        <div class="pt-side"><ol class="pt-list pt-links">
-          <li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A888&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>01</span><div><b>Discover</b><p>Search and filter by your shade, values and skin type.</p></div><i aria-hidden="true">Open in Figma &#8599;</i></a></li>
-          <li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1348&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>02</span><div><b>Match</b><p>A short quiz finds your shade across brands.</p></div><i aria-hidden="true">Open in Figma &#8599;</i></a></li>
-          <li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1118&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>03</span><div><b>Routines</b><p>See which products clash, and fix them in one place.</p></div><i aria-hidden="true">Open in Figma &#8599;</i></a></li>
-          <li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=1191%3A262&amp;starting-point-node-id=1191%3A1533&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>04</span><div><b>Desktop web</b><p>The same app, laid out for a wider screen.</p></div><i aria-hidden="true">Open in Figma &#8599;</i></a></li>
-        </ol></div>
+      <div class="nu-grid">
+        <div class="nu-copy">
+          <h2>The final design, <em>flow by flow.</em></h2>
+          <p class="nu-sub">Each flow opens in the Figma prototype.</p>
+          <ol class="nu-flows"><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-888&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A888&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>01</span><div><b>Discover</b><p>Search and filter by your shade, values and skin type.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1348&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1348&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>02</span><div><b>Match</b><p>A short quiz finds your shade across brands.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=952-1118&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=952%3A289&amp;starting-point-node-id=952%3A1118&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>03</span><div><b>Routines</b><p>See which products clash, and fix them in one place.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li><li><a href="https://www.figma.com/proto/cYMT4dbsNI1j46kN3urhUU/HCI-UX-CLASS--Makeup-?node-id=1191-1533&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=1191%3A262&amp;starting-point-node-id=1191%3A1533&amp;show-proto-sidebar=1" target="_blank" rel="noopener"><span>04</span><div><b>Desktop web</b><p>The same app, laid out for a wider screen.</p></div><i aria-hidden="true">Figma &#8599;</i></a></li></ol>
+        </div>
+        <div class="nu-phones">
+          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#discover" title="Nuance Discover screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>01 Discover</figcaption></figure>
+          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#match" title="Nuance shade quiz screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>02 Match</figcaption></figure>
+          <figure><div class="live-phone mini"><iframe src="nuance-app/?v=4#routines" title="Nuance routine screen" loading="lazy" tabindex="-1"></iframe></div><figcaption>03 Routines</figcaption></figure>
+        </div>
       </div>
     </div>
 
     <div class="sv-panel" id="pt-coded" role="tabpanel" aria-labelledby="pt-tab-coded" hidden>
-      <div class="pt-grid coded">
-        <div class="pt-copy">
-          <h3>Try it <em>right here.</em></h3>
-          <p>The real, coded app, running in the page.</p>
-          <ol class="pt-list compact">
-            <li><span>01</span><div><p>Take the <b>4-question shade quiz</b></p></div></li>
-            <li><span>02</span><div><p>Open a product: <b>your match</b> and reviews from <b>people like you</b></p></div></li>
-            <li><span>03</span><div><p>Find the <b>hidden sponsored review</b> and tap "Why?"</p></div></li>
-            <li><span>04</span><div><p>Add the retinol cream and watch the <b>clash warning</b></p></div></li>
+      <div class="nu-grid">
+        <div class="nu-copy">
+          <h2>Try it <em>right here.</em></h2>
+          <p class="nu-sub">The real, coded app, running in the page.</p>
+          <ol class="nu-flows plain">
+            <li><div class="row"><span>01</span><p>Take the <b>4-question shade quiz</b></p></div></li>
+            <li><div class="row"><span>02</span><p>Open a product: <b>your match</b> and reviews from <b>people like you</b></p></div></li>
+            <li><div class="row"><span>03</span><p>Find the <b>hidden sponsored review</b> and tap "Why?"</p></div></li>
+            <li><div class="row"><span>04</span><p>Add the retinol cream and watch the <b>clash warning</b></p></div></li>
           </ol>
           <a class="code-btn" href="nuance-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a>
         </div>
-        <div class="live-phone"><iframe src="nuance-app/?v=3" title="Nuance coded app, interactive" loading="lazy"></iframe></div>
+        <div class="nu-phones single"><div class="live-phone"><iframe src="nuance-app/?v=4#home" title="Nuance coded app, interactive" loading="lazy"></iframe></div></div>
       </div>
     </div>
   </section></div>
@@ -2263,7 +2292,7 @@ window.lxSetup = function(){
   var tab=document.getElementById('pt-tab-coded'); if(!tab) return;
   [].forEach.call(document.querySelectorAll('.pt-links [data-screen]'), function(b){
     b.addEventListener('click', function(){
-      var f=document.querySelector('#pt-coded iframe'), url='nuance-app/?v=3#'+b.getAttribute('data-screen');
+      var f=document.querySelector('#pt-coded iframe'), url='nuance-app/?v=4#'+b.getAttribute('data-screen');
       if(f.hasAttribute('data-src')) f.setAttribute('data-src', url); else f.setAttribute('src', url);
       tab.click(); tab.focus();
     });
