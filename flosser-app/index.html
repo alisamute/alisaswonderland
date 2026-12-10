@@ -33,7 +33,7 @@
   .streak{ background:var(--ink); color:#fff; border-radius:100px; padding:7px 13px; font:500 13px var(--mono); display:flex; gap:6px; align-items:center; }
   .gear{ width:40px; height:40px; border-radius:50%; background:var(--mint); border:0; display:grid; place-items:center; cursor:pointer; font-size:18px; color:var(--ink); }
   .chip-wrap{ display:grid; place-items:center; margin:6px 0 4px; position:relative; }
-  .chip-wrap svg{ width:190px; height:auto; overflow:visible; }
+  .chip-wrap svg{ width:170px; height:auto; overflow:visible; }
   .bubble{ position:relative; background:var(--paper); border:2.5px solid var(--ink); border-radius:20px; padding:14px 18px; text-align:center; font-size:15px; line-height:1.4; margin:10px 8px 18px; }
   .bubble::after{ content:""; position:absolute; left:50%; top:-12px; width:18px; height:18px; background:var(--paper); border-left:2.5px solid var(--ink); border-top:2.5px solid var(--ink); transform:translateX(-50%) rotate(45deg); }
   .week{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:18px; }
@@ -72,12 +72,18 @@
   .gnum{ width:44px; height:44px; border-radius:12px; background:var(--mint); display:grid; place-items:center; font-weight:800; color:var(--green); }
   .gitem b{ font-size:15px; }
   .gitem p{ margin:3px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; }
-  .closet{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .item{ background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:12px 8px; display:grid; justify-items:center; gap:6px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--ink); }
-  .item.on{ border-color:var(--green); background:var(--mint); }
-  .item.locked{ opacity:.55; cursor:default; }
-  .item svg{ width:54px; height:44px; }
-  .item small{ font-weight:500; color:var(--muted); font-size:11px; }
+  .closet{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tierbar{ height:6px; border-radius:3px; background:var(--green-l); overflow:hidden; margin-top:4px; }
+  .tierbar i{ display:block; height:100%; background:var(--green); border-radius:3px; }
+  .tiers{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 16px; font:500 11px/1.3 var(--mono); color:var(--muted); }
+  .tiers .on{ color:var(--ink); }
+  .item{ background:var(--tint,var(--paper)); border:2px solid transparent; border-radius:18px; padding:14px 8px 12px; display:grid; justify-items:center; gap:4px; font:inherit; cursor:pointer; color:var(--ink); }
+  .item b{ font-size:14px; }
+  .item svg.mini{ width:64px; height:auto; }
+  .item.on{ border-color:var(--green); }
+  .item.locked{ background:#F4F1EA; opacity:.6; cursor:default; }
+  .item.locked svg{ filter:grayscale(1); }
+  .item small{ font:500 11px var(--mono); color:var(--muted); }
   .friend{ display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; }
   .fav{ width:44px; height:44px; border-radius:50%; background:var(--mint); display:grid; place-items:center; font-weight:800; color:var(--green); }
   .friend b{ font-size:15px; }
@@ -148,8 +154,9 @@
 (function(){
   var KEY='flosser-app:v1', S;
   var DAYS=['S','M','T','W','T','F','S'];
-  function fresh(){ return {week:['done','done',null,null,null,null,null], today:2, missed:0, view:'home', wear:'none', reminder:'21:30', remindOn:true, friends:{}, guideSeen:false}; }
+  function fresh(){ return {week:['done','done',null,null,null,null,null], today:2, missed:0, nights:2, view:'home', wear:'none', reminder:'21:30', remindOn:true, friends:{}, guideSeen:false}; }
   try{ S=JSON.parse(localStorage.getItem(KEY))||fresh(); }catch(e){ S=fresh(); }
+  if(S.nights==null) S.nights=2; if(['none','cool','princess','wizard','diamond'].indexOf(S.wear)<0) S.wear='none';
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   var $=function(id){ return document.getElementById(id); };
   function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(function(){ el.classList.remove('show'); },2000); }
@@ -168,25 +175,27 @@
   };
   function line(){ if(S.week[S.today]==='done') return LINES.done[S.today%2]; var g=grime(); return LINES[g][g===0?S.today%2:0]; }
 
-  function hat(w){
-    if(w==='cap') return '<path d="M52 38c4-20 52-20 56 0z" fill="#F26B4F" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/><path d="M104 36h22" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>';
-    if(w==='crown') return '<path d="M56 36 62 12l14 14 4-18 4 18 14-14 6 24z" fill="#F5C542" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/>';
-    if(w==='bow') return '<path d="M80 30 60 18v26zM80 30l20-12v26z" fill="#F29BB2" stroke="#1C2A20" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="30" r="6" fill="#F29BB2" stroke="#1C2A20" stroke-width="5"/>';
-    if(w==='shades') return '<g transform="translate(0,58)"><rect x="48" y="0" width="26" height="16" rx="6" fill="#1C2A20"/><rect x="86" y="0" width="26" height="16" rx="6" fill="#1C2A20"/><path d="M74 6h12" stroke="#1C2A20" stroke-width="4"/></g>';
+  // Chip: the same tooth as the case study and the Figma prototype (90 x 100 drawing)
+  var INK='#1C2A20';
+  function accessory(w){
+    if(w==='cool') return '<rect x="21" y="39" width="21" height="13" rx="5" fill="'+INK+'"/><rect x="48" y="39" width="21" height="13" rx="5" fill="'+INK+'"/><path d="M42 44h6" stroke="'+INK+'" stroke-width="3"/><path d="M25 42l5 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M45 72l-9-5v10zM45 72l9-5v10z" fill="#4A6FA5" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><circle cx="45" cy="72" r="2.6" fill="#4A6FA5" stroke="'+INK+'" stroke-width="2"/>';
+    if(w==='princess') return '<path d="M30 7 33 -9 40 1 45 -13 50 1 57 -9 60 7z" fill="#F5C542" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/><circle cx="45" cy="-13" r="2.4" fill="#F29BB2"/><path d="M45 74l-8-5v10zM45 74l8-5v10z" fill="#F29BB2" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
+    if(w==='wizard') return '<path d="M18 12 Q45 2 72 12 L54 -30 Q50 -34 47 -28z" fill="#7E6BC4" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="45" cy="12" rx="30" ry="5" fill="#6A58B0" stroke="'+INK+'" stroke-width="2.6"/><path d="M48 -10l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#F5C542"/><circle cx="40" cy="2" r="1.6" fill="#F5C542"/>';
+    if(w==='diamond') return '<path d="M78 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#7FD3F0"/><path d="M8 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#7FD3F0"/><path d="M82 70l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#B9E8F7"/>';
     return '';
   }
-  function chip(){
-    var g=grime(), happy=S.week[S.today]==='done' || g===0;
-    var spots=[[58,92,7],[104,118,9],[70,140,6],[96,80,5],[52,128,8],[110,96,6]].slice(0,g*2);
-    var mouth= g>=2 ? '<path d="M64 112q16-10 32 0" fill="none" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>' : '<path d="M62 106q18 16 36 0" fill="none" stroke="#1C2A20" stroke-width="6" stroke-linecap="round"/>';
+  function chipSvg(g, wear, cls){
     var body=['#FFFFFF','#F3F0E2','#E6E1C6','#D8D2A8'][g];
-    var shine= g===0 ? '<path d="M48 54q4-14 18-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><path d="M128 40l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#F5C542"/>' : '';
-    return '<svg viewBox="20 0 120 200" class="'+(happy?'happy':'')+'" role="img" aria-label="Chip the tooth, '+['clean and shiny','a little dull','getting grimy','grimy'][g]+'">'+
-      '<path d="M80 24c-30 0-48 18-46 46 2 24 10 50 14 80 2 16 6 30 14 30 9 0 10-14 12-30 1-9 3-14 6-14s5 5 6 14c2 16 3 30 12 30 8 0 12-14 14-30 4-30 12-56 14-80 2-28-16-46-46-46z" fill="'+body+'" stroke="#1C2A20" stroke-width="6" stroke-linejoin="round"/>'+
-      spots.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#8C8A4E" opacity=".75"/>'; }).join('')+
-      '<circle cx="64" cy="82" r="7" fill="#1C2A20"/><circle cx="96" cy="82" r="7" fill="#1C2A20"/>'+
-      '<circle cx="50" cy="96" r="9" fill="#F8C4BA" opacity=".9"/><circle cx="110" cy="96" r="9" fill="#F8C4BA" opacity=".9"/>'+mouth+shine+hat(S.wear)+'</svg>';
+    var spots=[[24,38,4],[66,62,5],[37,82,3.5],[59,28,3],[20,64,4.5],[62,84,3.5]].slice(0,g*2);
+    var mouth= g>=2 ? '<path d="M34 65 Q45 57 56 65" fill="none" stroke="'+INK+'" stroke-width="3.6" stroke-linecap="round"/>' : '<path d="M33 60 Q45 70 57 60" fill="none" stroke="'+INK+'" stroke-width="3.6" stroke-linecap="round"/>';
+    var aura= wear==='diamond' ? '<ellipse cx="45" cy="52" rx="50" ry="54" fill="#DDF3FB"/>' : '';
+    return '<svg viewBox="-10 -36 110 140" class="'+(cls||'')+'" role="img" aria-label="Chip the tooth, '+['clean and shiny','a little dull','getting grimy','grimy'][g]+'">'+aura+
+      '<path d="M45 4 C70 4 82 24 80 46 C78 66 70 96 58 96 C50 96 48 74 45 74 C42 74 40 96 32 96 C20 96 12 66 10 46 C8 24 20 4 45 4 Z" fill="'+body+'" stroke="'+INK+'" stroke-width="4.2" stroke-linejoin="round"/>'+
+      spots.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#8C8A4E" opacity=".7"/>'; }).join('')+
+      '<circle cx="19" cy="55" r="7" fill="#FFC2B4" opacity=".9"/><circle cx="71" cy="55" r="7" fill="#FFC2B4" opacity=".9"/>'+
+      '<circle cx="33" cy="46" r="5" fill="'+INK+'"/><circle cx="57" cy="46" r="5" fill="'+INK+'"/>'+mouth+accessory(wear)+'</svg>';
   }
+  function chip(){ var g=grime(); return chipSvg(g, S.wear, (S.week[S.today]==='done'||g===0)?'happy':''); }
 
   var GUIDE=[
     ['Break off about 45 cm','Wind most of it around your middle fingers, leaving a few centimetres to work with.'],
@@ -195,7 +204,8 @@
     ['Do the tooth next to it','Same gap, other side. Then move to a clean bit of floss for the next gap.'],
     ['Don\'t forget the back','The back teeth are where most people skip. Chip notices.']
   ];
-  var CLOSET=[['none','Just Chip',0],['cap','Cap',1],['bow','Bow',3],['shades','Shades',5],['crown','Crown',7]];
+  var CLOSET=[['cool','Cool Chip','starter',0,'#FFF1C7'],['princess','Princess Chip','perfect week',7,'#FCE1EA'],['wizard','Wizard hat','14 nights',14,'#ECE7F8'],['diamond','Diamond aura','Diamond Grin',28,'#E2F3F9']];
+  var TIERS=[['Bright Smile',0],['Pearl Shine',7],['Golden Grin',14],['Diamond Grin',28]];
   var FRIENDS=[['MJ','Mike Johnson',7,true],['SS','Sarah Smith',4,false],['DL','David Lee',1,false]];
 
   var V={};
@@ -221,10 +231,11 @@
       '<button class="cta" data-go="timer" style="margin-top:18px">Start with the timer</button>';
   };
   V.closet=function(){
-    var t=total();
-    return '<h2>Chip\'s closet</h2><p class="sub">Every night you floss unlocks something. You\'ve flossed '+t+' night'+(t===1?'':'s')+' this week.</p>'+
-      '<div class="chip-wrap" style="margin-bottom:12px">'+chip()+'</div><div class="closet">'+CLOSET.map(function(c){ var locked=t<c[2], on=S.wear===c[0];
-        return '<button class="item'+(on?' on':'')+(locked?' locked':'')+'" data-wear="'+c[0]+'"'+(locked?' aria-disabled="true"':'')+'><svg viewBox="40 0 80 70">'+(c[0]==='none'?'<circle cx="80" cy="36" r="18" fill="none" stroke="#6E7A70" stroke-width="4" stroke-dasharray="6 6"/>':hat(c[0]))+'</svg>'+c[1]+'<small>'+(locked?'🔒 '+c[2]+' nights':on?'Wearing':'Tap to wear')+'</small></button>'; }).join('')+'</div>';
+    var n=S.nights, pct=Math.min(100, n/28*100);
+    return '<h2>Chip\'s closet</h2><p class="sub">Every night you floss moves you up a tier. '+n+' night'+(n===1?'':'s')+' so far.</p>'+
+      '<div class="tierbar"><i style="width:'+pct+'%"></i></div><div class="tiers">'+TIERS.map(function(t){ return '<span class="'+(n>=t[1]?'on':'')+'">'+t[0].replace(' ','<br>')+'</span>'; }).join('')+'</div>'+
+      '<div class="closet">'+CLOSET.map(function(c){ var locked=n<c[3], on=S.wear===c[0];
+        return '<button class="item'+(on?' on':'')+(locked?' locked':'')+'" style="--tint:'+c[4]+'" data-wear="'+c[0]+'"'+(locked?' aria-disabled="true"':'')+'>'+chipSvg(0,c[0],'mini')+'<b>'+c[1]+'</b><small>'+(on?'equipped':locked?'🔒 '+c[2]:c[2])+'</small></button>'; }).join('')+'</div>';
   };
   V.friends=function(){
     return '<h2>Friends activity</h2><p class="sub">You see each other\'s streaks. A nudge is a friendly "your turn", never a scolding.</p>'+
@@ -253,7 +264,7 @@
     if(step!==T.step){ T.step=step; $('gcard').outerHTML='<div class="guide-card" id="gcard"><div class="k">Guide · step '+(step+1)+' of '+GUIDE.length+'</div><b>'+GUIDE[step][0]+'</b><p>'+GUIDE[step][1]+'</p><div class="steps-dots">'+GUIDE.map(function(_,i){ return '<i class="'+(i<=step?'on':'')+'"></i>'; }).join('')+'</div></div>'; }
   }
   function stopTimer(){ clearInterval(T.h); T.run=false; }
-  function complete(msg){ S.week[S.today]='done'; S.missed=0; T.left=120; T.step=0; go('home'); toast(msg); }
+  function complete(msg){ if(S.week[S.today]!=='done') S.nights++; S.week[S.today]='done'; S.missed=0; T.left=120; T.step=0; go('home'); toast(msg); }
   function nextDay(){ if(S.today>=6){ S.week=[null,null,null,null,null,null,null]; S.today=0; } else S.today++; }
   function showNotif(){
     var txt= grime()>=2 ? 'Snaggle\'s been busy. Two minutes and Chip starts clearing.' : 'Chip\'s ready when you are. Two minutes and you\'re clear for the day.';
@@ -268,12 +279,13 @@
     if(d.play!=null){ if(T.run){ stopTimer(); } else { T.run=true; T.h=setInterval(tick,1000); } b.textContent=T.run?'❚❚':'▶'; b.setAttribute('aria-label',T.run?'Pause':'Start'); return; }
     if(d.restart!=null){ stopTimer(); T.left=120; T.step=0; render(); return; }
     if(d.finishnow!=null){ stopTimer(); complete('Session logged. Chip is shining!'); return; }
-    if(d.wear){ var c=CLOSET.filter(function(x){ return x[0]===d.wear; })[0]; if(total()<c[2]){ toast('Floss '+(c[2]-total())+' more night'+(c[2]-total()===1?'':'s')+' to unlock'); return; } S.wear=d.wear; render(); toast(c[0]==='none'?'Back to plain Chip':'Chip is wearing the '+c[1].toLowerCase()); return; }
+    if(d.wear){ var c=CLOSET.filter(function(x){ return x[0]===d.wear; })[0]; if(S.nights<c[3]){ toast('Floss '+(c[3]-S.nights)+' more night'+(c[3]-S.nights===1?'':'s')+' to unlock'); return; } if(S.wear===d.wear){ S.wear='none'; render(); toast(c[1]+' taken off'); return; }
+      S.wear=d.wear; render(); toast(c[1]+' equipped'); return; }
     if(d.nudge){ S.friends[d.nudge]=true; render(); toast('Nudge sent: "your turn!"'); return; }
     if(d.invite!=null){ toast('Invite link copied (demo)'); return; }
     if(d.demo==='reminder'){ showNotif(); return; }
     if(d.demo==='skip'){ if(S.week[S.today]!=='done') S.week[S.today]='miss'; S.missed++; nextDay(); go('home'); toast(grime()>=2?'Snaggle moved in. Look at Chip.':'A day skipped. Chip looks a bit dull.'); return; }
-    if(d.demo==='week'){ for(var i=0;i<=S.today;i++) S.week[i]='done'; S.missed=0; render(); toast('Week filled. Check the closet!'); return; }
+    if(d.demo==='week'){ for(var i=0;i<=S.today;i++){ if(S.week[i]!=='done') S.nights++; S.week[i]='done'; } S.nights=Math.max(S.nights, S.nights+0); S.missed=0; render(); toast('Week filled. Check the closet!'); return; }
     if(d.demo==='reset'){ stopTimer(); S=fresh(); T.left=120; render(); toast('Demo reset'); return; }
   });
   $('lockNotif').addEventListener('click',function(){ $('lock').classList.remove('show'); go('timer'); });

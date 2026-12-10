@@ -1225,7 +1225,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       <div class="card rb-c-purple"><div class="tag">What I kept</div><p>Following people and the For You feed stay, as ways to find things worth saving. They feed the pinboard instead of replacing it.</p></div>
       <div class="card rb-c-cyan"><div class="tag">Where pins come from</div><p>"Save to Reboot" works from YouTube, Reddit, TikTok and screenshots, with credit to the creator. So the app is useful from day one, even before anyone posts original guides.</p></div>
     </div>
-    <p style="max-width:720px; margin-top:18px; font-size:13.5px; opacity:.75;">Still to prove: that gamers really lose things they save today. That's the first question in the next round of interviews.</p>
+    
   </section></div>
   <!-- 5. research & competitors -->
   <div class="slide-shell panel"><section class="slide" data-title="Research">
@@ -1378,12 +1378,6 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <div class="slide-shell panel"><section class="slide" data-title="More Feedback">
     <div class="eyebrow">More Feedback</div>
 
-    <div class="sv-tabs" role="tablist" aria-label="More Feedback">
-      <button class="sv-tab on" type="button" role="tab" id="fb-tab-foryou" aria-controls="fb-foryou" aria-selected="true">The For You feed</button>
-      <button class="sv-tab" type="button" role="tab" id="fb-tab-timeline" aria-controls="fb-timeline" aria-selected="false">The approach</button>
-      <button class="sv-tab" type="button" role="tab" id="fb-tab-again" aria-controls="fb-again" aria-selected="false">Asking again</button>
-    </div>
-
     <div class="sv-panel" id="fb-foryou" role="tabpanel" aria-labelledby="fb-tab-foryou">
       <div class="fy-wrap fy-top-align">
             <div>
@@ -1415,66 +1409,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           </div>
     </div>
 
-    <div class="sv-panel" id="fb-timeline" role="tabpanel" aria-labelledby="fb-tab-timeline" hidden>
-      <div class="fy-wrap fy-top-align">
-            <div>
-            <h2 class="chrome-text" style="font-size:30px; max-width:680px; font-weight:400;">Less pinboard, more timeline.</h2>
-            <p class="lead" style="max-width:640px; margin-top:10px;">The same friend said Reboot should feel less like a pinboard and more like a feed of real players. A lot of gamers don't use Pinterest at all. So now every post comes from a person, with a caption and replies, instead of an anonymous pin. Reboot keeps its name.</p>
-      
-              <div class="tw-compare">
-                <div class="card"><div class="tag">Before &middot; like Pinterest</div><h3>A grid of pins</h3><ul>
-                  <li>Images without a person attached.</li>
-                  <li>Saving to boards is the main action.</li>
-                  <li>Works best for artsy browsing.</li></ul></div>
-                <div class="card now"><div class="tag">Now &middot; a timeline of posts</div><h3>Posts from gamers</h3><ul>
-                  <li data-lk="post">Every post has a person, a caption and a time.</li>
-                  <li data-lk="acts">Reply, repost, heart, and save.</li>
-                  <li data-lk="tabs">A Following tab next to For You.</li>
-                  <li data-lk="thread">Guides can be threads, one step per post.</li></ul></div>
-              </div>
-              <div class="fy-rule" style="border-color:var(--pink); background:rgba(255,61,154,.06);"><b style="color:var(--pink);">What stays:</b> Boards are still there for saving and sharing ideas. Only the feed changes.</div>
-            </div>
-            <div>
-              <div class="fy-phone" aria-hidden="true">
-                <div class="fy-tabs" data-lt="tabs"><span class="on">For You</span><span>Following</span></div>
-                <div class="fy-tuned">Tuned to: <i>Creative shots</i><i>Guides</i><u>Edit</u></div>
-                <div class="fy-feed">
-                  <div class="fy-post"><span class="fy-av g2"></span><div>
-                    <div class="fy-who" data-lt="post"><b>pixelframe</b> <span>@pixelframe &middot; 2h</span></div>
-                    <div class="fy-txt" data-lt="post">Photo mode at sunset. No filters, just waited for the light.</div>
-                    <div class="fy-img g2"></div>
-                    <div class="fy-acts" data-lt="acts"><span>&#8617; 14</span><span>&#8635; 32</span><span>&#9825; 210</span><span>Save</span></div>
-                    <div class="fy-why">Because you like: Creative shots</div></div></div>
-                  <div class="fy-post"><span class="fy-av g1"></span><div>
-                    <div class="fy-who" data-lt="post"><b>questnotes</b> <span>@questnotes &middot; 5h</span></div>
-                    <div class="fy-txt" data-lt="post thread">Every hidden shrine in the first area, in order. Thread 1/6</div>
-                    <div class="fy-img g6" style="height:44px;"></div>
-                    <div class="fy-acts" data-lt="acts"><span>&#8617; 41</span><span>&#8635; 88</span><span>&#9825; 530</span><span>Save</span></div>
-                    <div class="fy-why">Because you like: Guides</div></div></div>
-                </div>
-              </div>
-              <p class="fy-cap">Concept for the next version. The Figma prototype doesn't have this yet.</p>
-            </div>
-          </div>
-    </div>
-
-    <div class="sv-panel" id="fb-again" role="tabpanel" aria-labelledby="fb-tab-again" hidden>
-      <h2 class="chrome-text" style="font-size:30px; max-width:680px; font-weight:400;">Does it feel like yours now?</h2>
-          <p class="lead" style="max-width:640px; margin-top:10px;">Next, I'll show the coded version to about 5 gamers I don't know. I want to check that the changes work for people who aren't my friends, and find new problems.</p>
-          <div class="two-col top" style="margin-top:26px; gap:40px;">
-            <div class="col">
-              <div class="meta-label" style="margin-bottom:12px;">What I'm asking</div>
-              <ol class="ask-list">
-                <li><span>Scroll For You for a minute. Is there anything in it you'd never look at?</span></li>
-                <li><span>Hide a topic you don't care about. Was Not for me easy to find?</span></li>
-                <li><span>Save something, then find it again. Was it easy?</span></li>
-                <li><span>Would you follow people on Reboot, or only scroll For You?</span></li>
-                <li><span>Is there anything new that feels off?</span></li>
-              </ol>
-            </div>
-          </div>
-    </div>
-  </section></div>
+    </section></div>
 <div class="slide-shell"><section class="slide" data-title="Branding Guidelines">
     <div class="eyebrow">Branding Guidelines</div>
     <div class="hud-frame rb-brand" style="margin-top:16px; border-radius:8px; overflow:hidden;">
@@ -1501,7 +1436,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <div class="slide-shell panel"><section class="slide panel" data-title="Sources">
     <div class="eyebrow">Sources</div>
     <h2 style="font-family:'Outfit',sans-serif; font-weight:700; font-size:clamp(24px,3vw,34px); line-height:1.2; margin:6px 0 22px;">Sources.</h2>
-    <div class="sv-grid"><div class="sv-group"><div class="sv-label">Competitors</div><ul><li><span class="sv-dot"></span><span><a href="https://help.pinterest.com/en/article/create-a-board-section" target="_blank" rel="noopener">Pinterest Help, Create a board section</a></span></li><li><span class="sv-dot"></span><span><a href="https://github.com/framedsc/HallOfFramed" target="_blank" rel="noopener">HallOfFramed, community screenshot gallery (GitHub)</a></span></li><li><span class="sv-dot"></span><span><a href="https://support.reddithelp.com/hc/en-us/articles/360043043412-What-is-a-custom-feed-and-how-do-I-make-one" target="_blank" rel="noopener">Reddit Help, What is a custom feed?</a></span></li><li><span class="sv-dot"></span><span><a href="https://steamcommunity.com/guides/" target="_blank" rel="noopener">Steam Community Guides</a></span></li></ul></div><div class="sv-group"><div class="sv-label">Books</div><ul><li><span class="sv-dot"></span><span>Jenifer Tidwell et al., Designing Interfaces (O'Reilly)</span></li></ul></div><div class="sv-group"><div class="sv-label">My own research</div><ul><li><span class="sv-dot"></span><span>Focus group with 3 gamers, March 2026</span></li><li><span class="sv-dot"></span><span>Interviews with gamers I don't know: next</span></li></ul></div></div>
+    <div class="sv-grid"><div class="sv-group"><div class="sv-label">Competitors</div><ul><li><span class="sv-dot"></span><span><a href="https://help.pinterest.com/en/article/create-a-board-section" target="_blank" rel="noopener">Pinterest Help, Create a board section</a></span></li><li><span class="sv-dot"></span><span><a href="https://github.com/framedsc/HallOfFramed" target="_blank" rel="noopener">HallOfFramed, community screenshot gallery (GitHub)</a></span></li><li><span class="sv-dot"></span><span><a href="https://support.reddithelp.com/hc/en-us/articles/360043043412-What-is-a-custom-feed-and-how-do-I-make-one" target="_blank" rel="noopener">Reddit Help, What is a custom feed?</a></span></li><li><span class="sv-dot"></span><span><a href="https://steamcommunity.com/guides/" target="_blank" rel="noopener">Steam Community Guides</a></span></li></ul></div><div class="sv-group"><div class="sv-label">Books</div><ul><li><span class="sv-dot"></span><span>Jenifer Tidwell et al., Designing Interfaces (O'Reilly)</span></li></ul></div><div class="sv-group"><div class="sv-label">My own research</div><ul><li><span class="sv-dot"></span><span>Focus group with 3 gamers, March 2026</span></li></ul></div></div>
       
       <nav class="cs-end" aria-label="Case study navigation">
       <a href="index.html#work"><span aria-hidden="true">&larr;</span> All Case Studies</a>
@@ -2054,7 +1989,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
       panels.forEach(function (q, j) { q.hidden = j !== i; });
       tall = Math.max(tall, p.offsetHeight);
     });
-    panels.forEach(function (p, i) { p.hidden = was[i]; p.style.minHeight = tall + 'px'; });
+    // only even out the tabs when the tallest one fits on a screen; otherwise each keeps its own height so short tabs stay centred
+    var even = tall <= window.innerHeight * 0.8;
+    panels.forEach(function (p, i) { p.hidden = was[i]; p.style.minHeight = even ? tall + 'px' : ''; });
   }
   function show(id) {
     tabs.forEach(function (t) {

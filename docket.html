@@ -1943,7 +1943,9 @@ if (scrollCue){
       panels.forEach(function (q, j) { q.hidden = j !== i; });
       tall = Math.max(tall, p.offsetHeight);
     });
-    panels.forEach(function (p, i) { p.hidden = was[i]; p.style.minHeight = tall + 'px'; });
+    // only even out the tabs when the tallest one fits on a screen; otherwise each keeps its own height so short tabs stay centred
+    var even = tall <= window.innerHeight * 0.8;
+    panels.forEach(function (p, i) { p.hidden = was[i]; p.style.minHeight = even ? tall + 'px' : ''; });
   }
   function show(id) {
     tabs.forEach(function (t) {
