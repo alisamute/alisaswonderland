@@ -1033,7 +1033,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .live-copy p{ margin:0 0 10px; opacity:.85; line-height:1.6; }
   .live-copy ul{ margin:0; padding-left:18px; display:grid; gap:6px; font-size:14.5px; }
   .live-copy b{ color:var(--cyan); }
-  .live-phone{ flex:none; width:330px; height:min(640px, 78vh); border-radius:38px; overflow:hidden; padding:8px; background:#050506;
+  .live-phone{ flex:none; width:330px; height:min(600px, 66vh); border-radius:38px; overflow:hidden; padding:8px; background:#050506;
     box-shadow:0 0 0 1px #3a3946, 0 0 34px rgba(255,61,154,.25), 0 30px 60px rgba(0,0,0,.5); }
   .live-phone iframe{ width:100%; height:100%; border:0; border-radius:30px; display:block; background:#0B0B0D; }
   @media (max-width:760px){ .live-phone{ width:100%; max-width:360px; margin:0 auto; } }
@@ -1128,7 +1128,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <!-- 4. the big idea -->
   <div class="slide-shell panel"><section class="slide" data-title="Prototype">
     <div class="eyebrow">Prototype</div>
-    <div class="live-app">
+    <div class="sv-tabs" role="tablist" aria-label="Prototype">
+      <button class="sv-tab on" type="button" role="tab" id="pt-tab-coded" aria-controls="pt-coded" aria-selected="true">Coded prototype</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-explore" aria-controls="pt-explore" aria-selected="false">Explore</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-boards" aria-controls="pt-boards" aria-selected="false">Boards</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-guides" aria-controls="pt-guides" aria-selected="false">Guides</button>
+      <button class="sv-tab" type="button" role="tab" id="pt-tab-motion" aria-controls="pt-motion" aria-selected="false">Motion</button>
+    </div>
+
+    <div class="sv-panel" id="pt-coded" role="tabpanel" aria-labelledby="pt-tab-coded">
+    <div class="live-app" style="margin-top:0;">
       <div class="live-copy">
         <h2 style="font-size:clamp(26px,3.2vw,38px); margin:0 0 10px;">Try it right here.</h2>
         <p>This is the real, coded app, running in the page. Saving and liking are the core:</p>
@@ -1138,19 +1147,13 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
           <li><b>Save</b> them into boards with 📌</li>
           <li><b>Open</b> a guide or the skill tree, the add-ons</li>
         </ul>
-        <div class="code-cta" style="margin-top:16px;"><a class="code-btn" href="reboot-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a><span>The Figma prototype is on the tabs below</span></div>
+        <div class="code-cta" style="margin-top:16px;"><a class="code-btn" href="reboot-app/" target="_blank" rel="noopener">Open it full screen &rarr;</a><span>The Figma prototype is on the other tabs</span></div>
       </div>
       <div class="live-phone"><iframe src="reboot-app/" title="Reboot coded app, interactive" loading="lazy"></iframe></div>
     </div>
-
-    <div class="sv-tabs" role="tablist" aria-label="Prototype">
-      <button class="sv-tab on" type="button" role="tab" id="pt-tab-explore" aria-controls="pt-explore" aria-selected="true">Explore</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-boards" aria-controls="pt-boards" aria-selected="false">Boards</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-guides" aria-controls="pt-guides" aria-selected="false">Guides</button>
-      <button class="sv-tab" type="button" role="tab" id="pt-tab-motion" aria-controls="pt-motion" aria-selected="false">Motion</button>
     </div>
 
-    <div class="sv-panel" id="pt-explore" role="tabpanel" aria-labelledby="pt-tab-explore">
+    <div class="sv-panel" id="pt-explore" role="tabpanel" aria-labelledby="pt-tab-explore" hidden>
       <div class="two-col">
             <div class="col" style="max-width:420px;">
               <h2 style="font-size:38px; line-height:1.15;">Explore what you like.</h2>

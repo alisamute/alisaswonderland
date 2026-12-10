@@ -1066,7 +1066,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   .live-copy{ flex:1 1 300px; max-width:440px; }
   .live-copy p{ margin:0 0 10px; line-height:1.6; }
   .live-copy ul{ margin:0; padding-left:18px; display:grid; gap:6px; font-size:14.5px; line-height:1.5; }
-  .live-phone{ flex:none; width:330px; height:min(640px, 78vh); border-radius:38px; overflow:hidden; padding:8px; }
+  .live-phone{ flex:none; width:330px; height:min(600px, 66vh); border-radius:38px; overflow:hidden; padding:8px; }
   .live-phone iframe{ width:100%; height:100%; border:0; border-radius:30px; display:block; }
   @media (max-width:760px){ .live-phone{ width:100%; max-width:360px; margin:0 auto; } }
   .live-phone{ background:#1C2A20; box-shadow:0 20px 50px rgba(28,42,32,.25); }
@@ -1149,6 +1149,11 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   <!-- 16. prototype -->
   <div class="slide-shell"><section class="slide" data-title="The Experience">
     <div class="eyebrow">The final design</div>
+    <div class="sv-tabs" role="tablist" aria-label="The final design">
+      <button class="sv-tab on" type="button" role="tab" id="ex-tab-screens" aria-controls="ex-screens" aria-selected="true">The screens</button>
+      <button class="sv-tab" type="button" role="tab" id="ex-tab-app" aria-controls="ex-app" aria-selected="false">Coded prototype</button>
+    </div>
+    <div class="sv-panel" id="ex-screens" role="tabpanel" aria-labelledby="ex-tab-screens">
     <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px; color:#2F4A28;">Three screens, one loop.</h2>
     <div style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
 
@@ -1178,7 +1183,9 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
 
     </div>
     <p style="font-size:13px; color:var(--muted); max-width:640px; margin:26px auto 0; text-align:center;">I added four features. A reminder, so you don't forget. A timer, so you don't rush. Friends, so you don't want to be the one who skipped. And Chip, a mascot who gives you a reason to come back&nbsp;tomorrow.</p>
-    <div class="live-app" style="margin-top:34px; text-align:left;">
+    </div>
+    <div class="sv-panel" id="ex-app" role="tabpanel" aria-labelledby="ex-tab-app" hidden>
+    <div class="live-app" style="margin-top:0; text-align:left;">
       <div class="live-copy">
         <h2 style="font-size:clamp(24px,3vw,32px); margin:0 0 10px;">Try it right here.</h2>
         <p style="color:var(--muted);">The real, coded app, running in the page. Things to try:</p>
@@ -1191,6 +1198,7 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
         <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a><a href="https://www.figma.com/proto/XsnrzTOWaJteE5XCSivBek/Flooser-Remake?node-id=4-1758" class="link" target="_blank" rel="noopener">View the Figma prototype &rarr;</a></p>
       </div>
       <div class="live-phone"><iframe src="flosser-app/" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
+    </div>
     </div>
   </section></div>
 
