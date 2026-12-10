@@ -221,6 +221,10 @@
 
   // the main buttons sit right under the name so they're visible without scrolling
   function card(d, here) {
+    // once you've decided, the card shrinks to the name and the decision, with Revert. The rest no longer matters.
+    if (staged[d.appId]) return `<article class="card done">
+      <div class="r"><b class="nm">${esc(d.name)}</b><span class="meta">${esc(d.stage)}</span></div>
+      <div class="decided" role="status"><span class="ok" aria-hidden="true">✓</span><span>${esc(staged[d.appId].done)}</span><button type="button" class="link" data-revert="${d.appId}">Revert</button></div></article>`;
     return `<article class="card">
       <div class="r"><b class="nm">${esc(d.name)}</b>${here ? '<span class="here-tag">On this page</span>' : d.interviews.total ? `<span class="meta">${d.interviews.done}/${d.interviews.total} interviews</span>` : ''}</div>
       <div class="meta">${esc(d.stage)} · waiting ${days(d.days)} ${tag(d.days, d.goal)}${d.tally ? ` · ${esc(d.tally)}` : ''}</div>
