@@ -1123,28 +1123,6 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   /* the "Try it right here" text lines up with the top of the phone, not its middle */
   .pt-grid.coded, .live-app{ align-items:start !important; }
   .pt-grid.coded .pt-copy, .live-app .live-copy{ padding-top:clamp(8px,3vh,28px); }
-  /* prototype slide: warm coral instead of green, phones presented on a soft stage */
-  section[data-title="The Experience"] h2{ color:#232620 !important; }
-  section[data-title="The Experience"] .sv-tab.on{ background:#232620; border-color:#232620; color:#fff; }
-  section[data-title="The Experience"] .fig-btn{ color:#B74C2C; border-color:#E2B3A3; }
-  section[data-title="The Experience"] .fig-btn:hover{ background:#B74C2C; border-color:#B74C2C; color:#fff; }
-  section[data-title="The Experience"] .stage{ position:relative; border-radius:28px; background:radial-gradient(120% 90% at 50% 100%, #F7D9CC 0%, #FBEFE8 55%, #FCF5F0 100%); padding:28px; display:grid; place-items:center; }
-  section[data-title="The Experience"] .stage-wide{ padding:26px 28px 22px; max-width:960px; margin:0 auto; }
-  section[data-title="The Experience"] .live-phone{ background:#1F1F1F !important; box-shadow:0 30px 60px rgba(120,60,40,.22) !important; }
-  section[data-title="The Experience"] .live-app{ display:grid !important; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:clamp(32px,5vw,72px) !important; max-width:1100px; }
-  section[data-title="The Experience"] .live-copy{ max-width:none !important; }
-  .try-steps{ list-style:none; margin:18px 0 22px; padding:0; display:grid; gap:0; }
-  .try-steps li{ display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); }
-  .try-steps li:last-child{ border-bottom:0; }
-  .try-steps span{ font-family:'Manrope',sans-serif; font-weight:800; font-size:13px; color:#B74C2C; letter-spacing:.04em; }
-  .try-steps p{ margin:0; font-size:14.5px; line-height:1.5; color:var(--ink); }
-  .try-steps b{ color:#B74C2C; }
-  @media (max-width:900px){ section[data-title="The Experience"] .live-app{ grid-template-columns:1fr; } }
-  .stage .live-phone{ --ph:min(620px, calc(100vh - 340px)) !important; }
-  #ex-screens div[style*="width:min(180px,27vw)"]{ width:min(150px,22vw,16.5vh) !important; }
-  section[data-title="The Experience"] .stage-wide{ padding:20px 24px 16px !important; }
-  #ex-screens > h2{ margin-bottom:16px !important; }
-  #ex-screens > p{ margin-top:10px !important; }
 </style>
 </head>
 <body>
@@ -1220,15 +1198,15 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
   </div>
 
   <!-- 16. prototype -->
-  <div class="slide-shell"><section class="slide" data-title="The Experience">
+  <div class="slide-shell" style="background:#FBF2EB;"><section class="slide" data-title="The Experience">
     <div class="eyebrow">The final design</div>
     <div class="sv-tabs" role="tablist" aria-label="The final design">
       <button class="sv-tab on" type="button" role="tab" id="ex-tab-screens" aria-controls="ex-screens" aria-selected="true">The screens</button>
       <button class="sv-tab" type="button" role="tab" id="ex-tab-app" aria-controls="ex-app" aria-selected="false">Coded prototype</button>
     </div>
     <div class="sv-panel" id="ex-screens" role="tabpanel" aria-labelledby="ex-tab-screens">
-    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px;">Three screens, one loop.</h2>
-    <div class="stage stage-wide" style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
+    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:640px; margin-bottom:30px; color:#2F4A28;">Three screens, one loop.</h2>
+    <div style="display:flex; gap:36px; justify-content:center; flex-wrap:wrap;">
 
       <div style="text-align:center; max-width:min(200px,28vw);">
         <div style="width:min(180px,27vw); border-radius:26px; border:1px solid var(--line); margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.08); overflow:hidden; line-height:0;">
@@ -1262,16 +1240,16 @@ body .portfolio-nav:not(.nav-hidden) .nav-home,body .portfolio-nav.nav-peek .nav
     <div class="live-app" style="margin-top:0; text-align:left;">
       <div class="live-copy">
         <h2 style="font-size:clamp(24px,3vw,32px); margin:0 0 10px;">Try it right here.</h2>
-        <p style="color:var(--muted); margin:0;">The real, coded app, running in the page.</p>
-        <ol class="try-steps">
-          <li><span>01</span><p>Tap <b>Start Flossing</b> and run the two-minute timer</p></li>
-          <li><span>02</span><p>Tap <b>⚙</b> and preview tonight's <b>reminder</b></p></li>
-          <li><span>03</span><p>Open the <b>closet</b> and dress Chip up</p></li>
-          <li><span>04</span><p><b>Nudge</b> a friend who hasn't flossed yet</p></li>
-        </ol>
+        <p style="color:var(--muted);">The real, coded app, running in the page. Things to try:</p>
+        <ul>
+          <li>Tap <b>Start Flossing</b>: the guide moves along with the two-minute timer</li>
+          <li>Tap <b>⚙</b> and preview tonight's <b>reminder</b></li>
+          <li>Open the <b>closet</b> and dress Chip up</li>
+          <li><b>Nudge</b> a friend who hasn't flossed yet</li>
+        </ul>
         <p class="try-row" style="justify-content:flex-start; margin-top:16px;"><a href="flosser-app/" class="proto-btn" target="_blank" rel="noopener">Open it full screen &rarr;</a></p>
       </div>
-      <div class="stage"><div class="live-phone"><iframe src="flosser-app/?v=3" title="Flosser coded app, interactive" loading="lazy"></iframe></div></div>
+      <div class="live-phone"><iframe src="flosser-app/?v=3" title="Flosser coded app, interactive" loading="lazy"></iframe></div>
     </div>
     </div>
   </section></div>
